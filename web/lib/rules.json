@@ -7,14 +7,14 @@
   "streakRule": "Your payday streak counts the days you bought $5 or more through Tropa Club (same-day buys count once). One such buy in any rolling 14 days keeps it alive. Each calendar month has one free skip: a gap of up to 28 days survives if that month's skip is unused.",
   "streakShort": "Your payday streak counts the days you buy $5 or more through Tropa Club, as long as you buy at least once every 14 days, with one free skip a calendar month (a gap of up to 28 days).",
   "weeklyRunRule": "A ticket's “weeks in a row” is a different count from the payday streak: calendar weeks (Monday to Sunday, UTC) in a row in which the wallet's balance of that token grew, from any buy or transfer in, read from public Base data for every holder.",
-  "realFanLine": "A real fan (real holder) holds $10 or more of the token. That is a different line from the $5 that counts as played in a gameweek.",
+  "realFanLine": "A real holder holds $10 or more of the token. That is a different line from the $5 that counts as played in a gameweek.",
   "caps": {
     "played": 1,
     "heldD7": 0.5,
     "scout": 0.25,
     "scoutPerGw": 4,
     "perGw": 2.5,
-    "copy": "Caps are points. They can't be bought, sold or transferred. Season 1 Caps count toward the planned $TROPA airdrop.",
+    "copy": "Caps are points, earned only by a verified stock-token buy of $5 or more and holding it; they can't be bought directly or transferred. Season 1 Caps count toward the planned $TROPA airdrop.",
     "copyLink": {
       "label": "See the terms.",
       "href": "/season#terms"
@@ -30,10 +30,10 @@
     "copy": "Each credited friend earns you Caps, and Season 1 Caps count toward the planned $TROPA airdrop. Nothing is paid in cash.",
     "funderRule": "No credit for a friend funded with ETH, USDC or WETH from the scout's wallet, or sharing a first sender (the first wallet to send it ETH, USDC or WETH) with the scout or with another of the scout's credited friends."
   },
-  "fixtureRule": "Each week from Mon Nov 30, clubs of 3 or more are paired with a club of a similar size. 3 points if more of your club played than theirs: the share of members who bought $5 or more that week. If the two are within 1 percentage point, the club with more members still holding last week's buy at day 7 takes the 3 points, and if that is level too it is 1 point each. Any club where 80% or more of members bought also gets 1 bonus point. Returns decide nothing.",
+  "fixtureRule": "Every gameweek from GW1 (Mon Nov 30), clubs of 3 or more are paired with a club of a similar size. 3 points if more of your club played than theirs: the share of members who bought $5 or more that week. If the two are within 1 percentage point, the club with more members still holding last week's buy at day 7 takes the 3 points, and if that is level too it is 1 point each. Any club where 80% or more of members bought also gets 1 bonus point. Returns decide nothing.",
   "fixtureShort": "3 points if more of your club played than theirs.",
   "fixtureSteps": {
-    "lead": "Each week from Mon Nov 30, clubs of 3 or more are paired with a club of a similar size. The pairing is decided in this order:",
+    "lead": "Every gameweek from GW1 (Mon Nov 30), clubs of 3 or more are paired with a club of a similar size. The pairing is decided in this order:",
     "steps": [
       "More of your club played: the share of members who bought $5 or more that week. The club with the higher share takes 3 points.",
       "Within 1 percentage point: the club with more members still holding last week's buy at day 7 takes the 3 points.",
@@ -41,7 +41,7 @@
     ],
     "after": "Any club where 80% or more of members bought also gets 1 bonus point. Returns decide nothing."
   },
-  "regionLine": "Buying, clubs and call-ups aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere.",
+  "regionLine": "Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere.",
   "season1": {
     "id": "S1",
     "name": "Season 1",
@@ -49,10 +49,11 @@
     "headline": "Season 1: earn Caps, share the $TROPA airdrop.",
     "banner": "Verified buys of $5 or more earn Caps toward the planned $TROPA airdrop.",
     "startAt": "2026-11-24T14:30:00.000Z",
-    "endAt": "2026-12-04T21:00:00.000Z",
+    "endAt": "2026-12-11T21:00:00.000Z",
     "gameweeks": [
       "GW0",
-      "GW1"
+      "GW1",
+      "GW2"
     ],
     "provisionalHours": 24,
     "social": {
@@ -66,12 +67,12 @@
       {
         "at": "2026-11-24T14:30:00.000Z",
         "title": "Season 1 opens",
-        "text": "Buying opens. From the first verified buy, Caps start counting."
+        "text": "Buying opened at 14:30 UTC. Caps count from the first verified buy."
       },
       {
-        "at": "2026-12-04T21:00:00.000Z",
+        "at": "2026-12-11T21:00:00.000Z",
         "title": "Season 1 ends: the snapshot",
-        "text": "At the close on Fri Dec 4 (the end of GW1) the Caps table is snapshotted. Holding at day 7 and credited friends are checked 7 days after each buy, so Season 1 buys made by Dec 4 still add those Caps until Fri Dec 11; provisional new wallets are decided then too. All of it is settled before allocations are published."
+        "text": "At the close on Fri Dec 11 (the end of GW2) the Caps table is snapshotted. Holding at day 7 and credited friends are checked 7 days after each buy, so Season 1 buys made by Dec 11 still add those Caps until Fri Dec 18; provisional new wallets are decided then too. All of it is settled before allocations are published."
       },
       {
         "at": null,
@@ -94,7 +95,7 @@
       "There's no guarantee it launches, or that it will have any value. Not financial advice.",
       "Not available to US persons or in sanctioned regions; the same region rules apply to claims.",
       "Wallets that fail our checks (shared funders, wash trades, buys that don't verify) get no allocation. Team wallets are excluded.",
-      "Caps themselves can't be bought, sold or transferred.",
+      "Caps are earned only by a verified stock-token buy of $5 or more and holding it; they can't be bought directly or transferred.",
       "Terms may be updated before the snapshot; changes are announced on @tropaclubxyz."
     ],
     "socialTerms": [

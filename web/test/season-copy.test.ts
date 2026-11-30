@@ -27,7 +27,7 @@ describe('Season 1 airdrop copy', () => {
       "There's no guarantee it launches, or that it will have any value. Not financial advice.",
       'Not available to US persons or in sanctioned regions; the same region rules apply to claims.',
       "Wallets that fail our checks (shared funders, wash trades, buys that don't verify) get no allocation. Team wallets are excluded.",
-      "Caps themselves can't be bought, sold or transferred.",
+      "Caps are earned only by a verified stock-token buy of $5 or more and holding it; they can't be bought directly or transferred.",
       'Terms may be updated before the snapshot; changes are announced on @tropaclubxyz.',
     ]);
   });
@@ -41,6 +41,16 @@ describe('Season 1 airdrop copy', () => {
     expect(CAPS_COPY).toContain('planned $TROPA airdrop');
     expect(CAPS_COPY_LINK).toEqual({ label: 'See the terms.', href: TERMS_HREF });
     expect(TERMS_HREF).toBe('/season#terms');
+  });
+  it('runs Season 1 to the GW2 close, Fri Dec 11 21:00 UTC (extended on Nov 30)', () => {
+    expect(rules.season1.startAt).toBe('2026-11-24T14:30:00.000Z');
+    expect(rules.season1.endAt).toBe('2026-12-11T21:00:00.000Z');
+    expect(rules.season1.gameweeks).toEqual(['GW0', 'GW1', 'GW2']);
+    const end = rules.season1.timeline.find((t) => t.title.startsWith('Season 1 ends'))!;
+    expect(end.at).toBe(rules.season1.endAt);
+    expect(end.text).toContain('Fri Dec 11');
+    expect(end.text).toContain('Fri Dec 18');
+    expect(JSON.stringify(rules)).not.toMatch(/Dec 4|GW0 and GW1/);
   });
   it('prints the ticket Caps line with the Season 1 rank', () => {
     expect(capsPointsLine({ caps: 3.5, rank: 12 })).toBe('3.5 Caps · rank #12 in Season 1');

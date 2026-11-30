@@ -12,7 +12,7 @@ export const SEASON1 = {
   id: 'S1' as SeasonId,
   name: s1.name,
   startAt: Math.floor(Date.parse(s1.startAt) / 1000),
-  /** The snapshot: the end of GW1 (Fri Dec 4 16:00 ET). */
+  /** The snapshot: the end of GW2 (Fri Dec 11 16:00 ET, 21:00 UTC). Extended on Nov 30 from the GW1 close (Dec 4). */
   endAt: Math.floor(Date.parse(s1.endAt) / 1000),
   gameweeks: s1.gameweeks as readonly string[],
   provisionalSec: s1.provisionalHours * 3600,

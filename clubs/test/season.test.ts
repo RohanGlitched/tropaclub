@@ -193,3 +193,31 @@ describe('funding from the chain: native ETH and age', () => {
     expect(await r.firstSeen(W)).toEqual({ at: null, olderThanWindow: true });
   });
 });
+
+describe('season 1: extended to GW2 (Nov 30)', () => {
+  it('runs GW0, GW1 and GW2 and ends at the GW2 close, Fri Dec 11 21:00 UTC', async () => {
+    const { gameweekById } = await import('../src/calendar');
+    const { seasonOfGw } = await import('../src/season');
+    expect(SEASON1.gameweeks).toEqual(['GW0', 'GW1', 'GW2']);
+    expect(SEASON1.endAt).toBe(gameweekById('GW2').cutAt);
+    expect(SEASON1.endAt).toBe(at('2026-12-11T21:00:00Z'));
+    expect(seasonOfGw('GW2')).toBe('S1');
+    expect(seasonOfGw('GW3')).toBeNull();
+  });
+
+  it('counts a GW2 buy toward Season 1 Caps, and a GW3 buy toward no season', async () => {
+    const { svc, clock, buy, store } = world();
+    const t2 = at('2026-12-08T15:00:00Z');
+    clock.set(t2 + 60);
+    await buy(A, t2);
+    const t3 = at('2026-12-15T15:00:00Z');
+    clock.set(t3 + 60);
+    await buy(B, t3);
+    clock.set(t3 + 120);
+    await svc.awardCaps();
+    const a = await store.query<CapDoc>(CAPS_COL, { where: [['wallet', '==', A]] });
+    expect(a.find((c) => c.reason === 'played')).toMatchObject({ gw: 'GW2', season: 'S1' });
+    const b = await store.query<CapDoc>(CAPS_COL, { where: [['wallet', '==', B]] });
+    expect(b.filter((c) => c.season === 'S1')).toEqual([]);
+  });
+});
