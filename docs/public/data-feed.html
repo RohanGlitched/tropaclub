@@ -63,11 +63,11 @@
     <article class="article">
       <h1>Public data feed</h1>
       <p class="lede">Everything on the grounds and stock rankings is read from four kinds of static JSON file. They are public, need no key and are refreshed every six hours.</p>
-      <p class="page-meta">Updated Nov 22 2026</p>
+      <p class="page-meta">Updated Nov 30 2026</p>
       <nav class="toc-inline" aria-label="On this page"><h2>On this page</h2><ol><li class=""><a href="#urls">Base URL and files</a></li><li class=""><a href="#example">Example fetch</a></li><li class=""><a href="#caching">Caching and freshness</a></li><li class=""><a href="#schema">Schema</a></li><li class="sub"><a href="#index-fields">index.json fields</a></li><li class="sub"><a href="#seat-fields">tokens/&lt;symbol&gt;.json fields</a></li><li class="sub"><a href="#wallet-fields">wallets/&lt;2hex&gt;.json fields</a></li><li class="sub"><a href="#stats-fields">stats.json fields</a></li><li class="sub"><a href="#sample">Sample shapes</a></li><li class=""><a href="#stability">Versioning and stability</a></li><li class=""><a href="#licence">Licence</a></li></ol></nav>
       
 <div class="callout soon" role="note"><p class="callout-title">Status</p>
-<p>The first files appear after the first scheduled run following launch. Until a run has finished, a URL below can return <code>404</code>. Once published, <code>index.json</code> carries the time of the last snapshot in <code>asOf</code>.</p>
+<p>The files are published on a schedule. If a run has not finished, a URL below can return <code>404</code>. <code>index.json</code> carries the time of the last snapshot in <code>asOf</code>.</p>
 </div>
 
 <h2 id="urls">Base URL and files<a class="anchor" href="#urls" aria-label="Link to Base URL and files">#</a></h2>
@@ -76,8 +76,8 @@
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrolls sideways on small screens"><table>
   <thead><tr><th>File</th><th>What it holds</th><th>Typical size</th></tr></thead>
   <tbody>
-    <tr><td><code>index.json</code></td><td>The stock rankings: one summary per stock token, sorted by real fans.</td><td>Small</td></tr>
-    <tr><td><code>tokens/&lt;symbol&gt;.json</code></td><td>Every seat of one token, real fans first in rank order, then ghosts. Symbols keep their case, for example <code>tokens/NVDAc.json</code>.</td><td>Up to a few MB for the largest grounds</td></tr>
+    <tr><td><code>index.json</code></td><td>The stock rankings: one summary per stock token, sorted by real holders.</td><td>Small</td></tr>
+    <tr><td><code>tokens/&lt;symbol&gt;.json</code></td><td>Every seat of one token, real holders first in rank order, then ghosts. Symbols keep their case, for example <code>tokens/NVDAc.json</code>.</td><td>Up to a few MB for the largest grounds</td></tr>
     <tr><td><code>wallets/&lt;2hex&gt;.json</code></td><td>A shard of the wallet lookup. The two hex digits are the first two after <code>0x</code> in the lowercase address, so there are 256 shards.</td><td>Small</td></tr>
     <tr><td><code>stats.json</code></td><td>Global numbers: unique holders, real wallets, weekly buyers by week.</td><td>Small</td></tr>
   </tbody>
@@ -152,7 +152,7 @@
 <span class="tk-k">export</span> <span class="tk-k">interface</span> TokenSeatsFile {
   asOf: <span class="tk-k">string</span>;
   symbol: <span class="tk-k">string</span>;
-  seats: Seat[];             <span class="tk-c">// real fans first in rank order (rank = index+1), then ghosts</span>
+  seats: Seat[];             <span class="tk-c">// real holders first in rank order (rank = index+1), then ghosts</span>
 }
 
 <span class="tk-k">export</span> <span class="tk-k">type</span> BestStatKey = <span class="tk-s">'earliest'</span> | <span class="tk-s">'longestHold'</span> | <span class="tk-s">'entryVsMedian'</span> | <span class="tk-s">'heldThroughGap'</span> | <span class="tk-s">'streak'</span>;
@@ -161,9 +161,9 @@
   symbol: <span class="tk-k">string</span>;
   usd: <span class="tk-k">number</span>;
   kind: SeatKind;
-  rank: <span class="tk-k">number</span> | <span class="tk-k">null</span>;       <span class="tk-c">// rank among real fans (null if ghost)</span>
+  rank: <span class="tk-k">number</span> | <span class="tk-k">null</span>;       <span class="tk-c">// rank among real holders (null if ghost)</span>
   <span class="tk-k">of</span>: <span class="tk-k">number</span>;                <span class="tk-c">// realFans for that token</span>
-  bestStat: { key: BestStatKey; label: <span class="tk-k">string</span>; pct: <span class="tk-k">number</span> } | <span class="tk-k">null</span>; <span class="tk-c">// &quot;top pct%&quot; among real fans</span>
+  bestStat: { key: BestStatKey; label: <span class="tk-k">string</span>; pct: <span class="tk-k">number</span> } | <span class="tk-k">null</span>; <span class="tk-c">// &quot;top pct%&quot; among real holders</span>
 }
 
 <span class="tk-k">export</span> <span class="tk-k">interface</span> WalletSummary {
@@ -198,7 +198,7 @@
     <tr><td><code>navUsd</code></td><td>Coinbase&rsquo;s <code>nav_price</code> where the API publishes one (only a minority of tokens do).</td></tr>
     <tr><td><code>multiplier</code></td><td>The ERC-8056 <code>uiMultiplier</code>. Dividends are paid as shares through increases of this number. Above 1 means the token has had a split or stock dividend.</td></tr>
     <tr><td><code>holdersTotal</code></td><td>Wallets with a nonzero balance: all holders, the number a block explorer shows. It includes pools and contracts.</td></tr>
-    <tr><td><code>realFans</code></td><td>Real fans as defined in <a href="the-ground.html#thresholds">thresholds</a>: the real holders.</td></tr>
+    <tr><td><code>realFans</code></td><td>Real holders as defined in <a href="the-ground.html#thresholds">thresholds</a>: the real holders.</td></tr>
     <tr><td><code>ghosts</code></td><td><code>dust</code>: people&rsquo;s wallets under $10. <code>farmerOnly</code>: wallets that only ever received giveaways. <code>contracts</code>: pools plus other contracts. With <code>realFans</code> these add up to <code>holdersTotal</code>.</td></tr>
     <tr><td><code>attendancePct</code></td><td><code>realFans / holdersTotal * 100</code>, one decimal.</td></tr>
     <tr><td><code>top10SharePct</code>, <code>top10ShareExPoolsPct</code></td><td>The share of supply held by the ten largest balances, with and without liquidity pools.</td></tr>
@@ -213,14 +213,14 @@
   <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
   <tbody>
     <tr><td><code>asOf</code>, <code>symbol</code></td><td>Snapshot time and the token this file is about.</td></tr>
-    <tr><td><code>seats[]</code></td><td>Real fans first, in rank order, so rank is the array index plus one. Ghosts follow in this order: dust, farmer, contract, pool, with larger balances first inside each kind.</td></tr>
+    <tr><td><code>seats[]</code></td><td>Real holders first, in rank order, so rank is the array index plus one. Ghosts follow in this order: dust, farmer, contract, pool, with larger balances first inside each kind.</td></tr>
     <tr><td><code>a</code></td><td>The wallet address, lowercase.</td></tr>
     <tr><td><code>k</code></td><td>The seat kind: <code>real</code>, <code>dust</code>, <code>farmer</code>, <code>contract</code> or <code>pool</code>.</td></tr>
     <tr><td><code>usd</code></td><td>Current value at <code>priceUsd</code>, rounded to cents.</td></tr>
     <tr><td><code>firstBuy</code></td><td>Unix seconds of the wallet&rsquo;s first inbound transfer of this token, or <code>null</code>.</td></tr>
     <tr><td><code>holdDays</code></td><td>Days of the current unbroken nonzero holding. The main ranking key.</td></tr>
     <tr><td><code>streakWeeks</code></td><td>Consecutive ISO weeks (Monday to Sunday, UTC), ending this week or last week, in which the wallet&rsquo;s balance of the token grew on net, from any buy or transfer in. <code>0</code> if none. This is the ticket&rsquo;s &ldquo;weeks in a row&rdquo;, not the club payday streak.</td></tr>
-    <tr><td><code>entryVsMedianPct</code></td><td>The wallet&rsquo;s average entry price against the median real fan&rsquo;s, in percent. Negative means a cheaper entry. <code>null</code> when there are no priced buys.</td></tr>
+    <tr><td><code>entryVsMedianPct</code></td><td>The wallet&rsquo;s average entry price against the median real holder&rsquo;s, in percent. Negative means a cheaper entry. <code>null</code> when there are no priced buys.</td></tr>
     <tr><td><code>heldThroughGap</code></td><td><code>true</code> if the wallet held across at least one weekend reopen gap.</td></tr>
   </tbody>
 </table></div>
@@ -230,8 +230,8 @@
   <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
   <tbody>
     <tr><td>(object keys)</td><td>Lowercase wallet addresses. A shard holds every wallet whose address starts with those two hex digits and that holds any stock token, ghosts included. An address that is not in its shard holds none.</td></tr>
-    <tr><td><code>tokens[]</code></td><td>One entry per token held, largest value first. Each has <code>symbol</code>, <code>usd</code>, <code>kind</code>, and for real fans <code>rank</code> out of <code>of</code> (the token&rsquo;s <code>realFans</code>). <code>rank</code> is <code>null</code> for ghosts.</td></tr>
-    <tr><td><code>bestStat</code></td><td>The wallet&rsquo;s strongest claim on that token: <code>key</code> is one of <code>earliest</code>, <code>longestHold</code>, <code>entryVsMedian</code>, <code>heldThroughGap</code> or <code>streak</code>, <code>label</code> is display text, and <code>pct</code> reads as &ldquo;top pct%&rdquo; among real fans. <code>null</code> for ghosts.</td></tr>
+    <tr><td><code>tokens[]</code></td><td>One entry per token held, largest value first. Each has <code>symbol</code>, <code>usd</code>, <code>kind</code>, and for real holders <code>rank</code> out of <code>of</code> (the token&rsquo;s <code>realFans</code>). <code>rank</code> is <code>null</code> for ghosts.</td></tr>
+    <tr><td><code>bestStat</code></td><td>The wallet&rsquo;s strongest claim on that token: <code>key</code> is one of <code>earliest</code>, <code>longestHold</code>, <code>entryVsMedian</code>, <code>heldThroughGap</code> or <code>streak</code>, <code>label</code> is display text, and <code>pct</code> reads as &ldquo;top pct%&rdquo; among real holders. <code>null</code> for ghosts.</td></tr>
     <tr><td><code>totalUsd</code></td><td>Value of all stock tokens the wallet holds at the snapshot prices.</td></tr>
     <tr><td><code>firstSeen</code></td><td>Unix seconds of the wallet&rsquo;s earliest first inbound transfer across tokens.</td></tr>
   </tbody>
@@ -329,7 +329,8 @@
     </div>
     <div class="footer-fine">
       <p>Not investment advice. Stock tokens track the share price. They are not shares, carry no vote and give no claim on the company. Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders. Tropa Club is not affiliated with or endorsed by the companies.</p>
-      <p>Buying, clubs and call-ups aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere. &copy; 2026 Tropa Club.</p>
+      <p>Not affiliated with or endorsed by Base or Coinbase.</p>
+      <p>Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere. &copy; 2026 Tropa Club.</p>
     </div>
   </div>
 </footer>

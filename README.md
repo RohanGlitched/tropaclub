@@ -4,6 +4,8 @@
 
 Tropa Club is a free place to invest with friends. People start a club in a group chat, pick stocks together, and follow the club through weekly gameweeks, a league table and a Matchday card. The stocks are Coinbase B20 stock tokens on Base. Everyone buys from their own wallet, and Tropa Club never holds anyone's funds.
 
+Not affiliated with or endorsed by Base or Coinbase.
+
 - Site: https://tropaclub.xyz
 - Docs: https://docs.tropaclub.xyz
 - X: https://x.com/tropaclubxyz
@@ -11,7 +13,7 @@ Tropa Club is a free place to invest with friends. People start a club in a grou
 
 ## How it works
 
-1. **Indexer** (`indexer/`). Every 6 hours it counts every holder of each B20 stock token on Base, sorts real fans from dust, giveaway wallets, contracts and pools, and publishes the result as public JSON.
+1. **Indexer** (`indexer/`). Every 6 hours it counts every holder of each B20 stock token on Base, sorts real holders from dust, giveaway wallets, contracts and pools, and publishes the result as public JSON.
 2. **The Ground** (`web/`). Each stock gets a ground: one seat per holder wallet, real fans lit up, and a matchday ticket for each wallet.
 3. **Clubs** (`clubs/`). Group-chat clubs with seats, weekly gameweeks, fixtures, the league, Matchday and payday streaks. State lives in Firestore.
 4. **Buying and attribution** (`buy/`). A buy goes through the KyberSwap router into Aerodrome Slipstream pools. Each transaction carries our Builder Code (`bc_vdp89s9b`) as an ERC-8021 data suffix. A buy only counts for a club once its receipt checks out:
@@ -19,6 +21,15 @@ Tropa Club is a free place to invest with friends. People start a club in a grou
    - the payment went to the router side, and the stock came out of a verified Aerodrome pool;
    - the fill was within 10% of the Chainlink mark in market hours, or 20% outside them;
    - the cost basis recorded is the higher of the mark and the fill, so a stale mark can never inflate a return.
+
+## Season 1 and Caps
+
+Caps are points. They are earned only by a verified stock-token buy of $5 or more and holding it; they can't be bought directly or transferred. Credited friends, a founder Cap and a few small, capped social quests also earn Caps, and the social quests only count once the wallet has a verified buy.
+
+Season 1 runs Tue Nov 24 to Fri Dec 11 2026 (GW0 to GW2). Season 1 Caps count toward a planned $TROPA airdrop. $TROPA has not launched and may never launch or have any value. Nothing here is financial advice. Not for US persons or sanctioned regions.
+
+- Live table and terms: https://tropaclub.xyz/season
+- Rules in full: https://docs.tropaclub.xyz/season-1-airdrop
 
 ## Repository layout
 

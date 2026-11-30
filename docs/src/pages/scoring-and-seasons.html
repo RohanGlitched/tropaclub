@@ -1,4 +1,4 @@
-<!--meta {"slug":"scoring-and-seasons","nav":"Scoring and seasons","title":"Scoring and seasons","description":"Gameweeks on the NYSE calendar, what counts as played, weekly fixtures and points, open club rankings, streaks, Caps (season points) and the Season 1 airdrop, Scouts and the Founders' Pennant crest. Nothing is tied to returns.","updated":"Nov 22 2026"}-->
+<!--meta {"slug":"scoring-and-seasons","nav":"Scoring and seasons","title":"Scoring and seasons","description":"Gameweeks on the NYSE calendar, what counts as played, weekly fixtures and points, open club rankings, streaks, Caps (season points) and the Season 1 airdrop, Scouts and the Founders' Pennant crest. Nothing is tied to returns.","updated":"Nov 30 2026"}-->
 <p class="lede">Tropa Club keeps score in gameweeks: trading weeks that follow the New York Stock Exchange calendar. You played a gameweek if you bought ${{playUsd}} or more through Tropa Club inside it. Clubs are scored on how many members bought, with one fixture a week from week 1 (GW1, Mon Nov 30).</p>
 
 <h2 id="clubs">Club types</h2>
@@ -23,15 +23,16 @@
 <ul>
   <li><strong>Buy window.</strong> A buy counts for the gameweek whose window it falls in. A window opens at the previous gameweek&rsquo;s final close and shuts at its own final close. A buy on Saturday counts for the <em>next</em> gameweek.</li>
   <li><strong>Matchday card.</strong> Your club&rsquo;s weekly card: who has bought this gameweek, who hasn&rsquo;t, and the turnout. It is refreshed after each US trading day closes (4:00 pm ET, or 1:00 pm ET on a half-day).</li>
-  <li><strong>GW0 is the practice week.</strong> Its window opens on Tue Nov 24 2026 at 00:00 ET, and buying opens on Tue Nov 24, 14:30 UTC. It has a table but no fixtures.</li>
+  <li><strong>GW0 is the practice week.</strong> Its window opened on Tue Nov 24 2026 at 00:00 ET, and buying opened on Tue Nov 24, 14:30 UTC. It has a table but no fixtures.</li>
+  <li><strong>Season 1</strong> is the first Caps season: {{season1.startAt|utc}} to {{season1.endAt|utc}}, covering GW0, GW1 and GW2. It was extended on Nov 30 to add GW2. See <a href="season-1-airdrop.html">Season 1 airdrop</a>.</li>
   <li><strong>Season 0</strong> runs from Nov 24 2026 to the close on Fri Jan 29 2027: GW0 to GW9.</li>
 </ul>
 <table class="wide">
   <thead><tr><th>Gameweek</th><th>Dates</th><th>Trading days</th><th>Calendar notes</th></tr></thead>
   <tbody>
-    <tr><td>GW0</td><td class="nw">Nov 24 &ndash; Nov 27</td><td class="num">3</td><td>Thu Nov 26 closed (Thanksgiving). Fri Nov 27 closes at 1:00 pm ET. Practice week, no fixtures.</td></tr>
-    <tr><td>GW1</td><td class="nw">Nov 30 &ndash; Dec 4</td><td class="num">5</td><td>First gameweek with fixtures.</td></tr>
-    <tr><td>GW2</td><td class="nw">Dec 7 &ndash; Dec 11</td><td class="num">5</td><td></td></tr>
+    <tr><td>GW0</td><td class="nw">Nov 24 &ndash; Nov 27</td><td class="num">3</td><td>Thu Nov 26 closed (Thanksgiving). Fri Nov 27 closes at 1:00 pm ET. Practice week, no fixtures. Part of Season 1.</td></tr>
+    <tr><td>GW1</td><td class="nw">Nov 30 &ndash; Dec 4</td><td class="num">5</td><td>First gameweek with fixtures (started Mon Nov 30). Part of Season 1.</td></tr>
+    <tr><td>GW2</td><td class="nw">Dec 7 &ndash; Dec 11</td><td class="num">5</td><td>Last gameweek of Season 1: it ends at the Fri Dec 11 close, 21:00 UTC.</td></tr>
     <tr><td>GW3</td><td class="nw">Dec 14 &ndash; Dec 18</td><td class="num">5</td><td></td></tr>
     <tr><td>GW4</td><td class="nw">Dec 21 &ndash; Dec 24</td><td class="num">4</td><td>Thu Dec 24 closes at 1:00 pm ET. Fri Dec 25 closed.</td></tr>
     <tr><td>GW5</td><td class="nw">Dec 28 &ndash; Dec 31</td><td class="num">4</td><td>Fri Jan 1 closed.</td></tr>
@@ -65,7 +66,7 @@
 <p>A club&rsquo;s Matchday card also shows the <strong>median return of the members who bought that gameweek</strong>, as a status only. It decides no fixture and no table: those go by turnout (below). Open clubs show no return.</p>
 
 <h2 id="fixtures">Fixtures</h2>
-<p>A fixture is a weekly pairing. Fixtures start in GW1 (Mon Nov 30 2026). Each week, private and pick-up clubs that have at least three members when the pairs are made are paired with a club of a similar size. {{fixtureShort}} Turnout is the share of a club&rsquo;s members who bought $5 or more through Tropa Club that week. It is for bragging rights only: no prize depends on it, and returns decide nothing. Open clubs are never paired.</p>
+<p>A fixture is a weekly pairing. Fixtures started in GW1 (Mon Nov 30 2026). Each week, private and pick-up clubs that have at least three members when the pairs are made are paired with a club of a similar size. {{fixtureShort}} Turnout is the share of a club&rsquo;s members who bought $5 or more through Tropa Club that week. It is for bragging rights only: no prize depends on it, and returns decide nothing. Open clubs are never paired.</p>
 <h3 id="pairing">Pairing</h3>
 <p>Clubs are grouped into size bands of 3 to 5, 6 to 10, 11 to 20 and 21 or more members. Within a band the pairing is a shuffle seeded by the gameweek and the band, so it is reproducible. If a band has an odd club, it moves up into the next band. The last club left gets a bye.</p>
 <h3 id="order">Who takes the points, in order</h3>
@@ -89,7 +90,7 @@
 </table>
 <p>If nobody in a club bought, it has no score and the other club takes the 3 points. If nobody in either club bought, the fixture is void and each gets zero. A club left without a pair (a bye) can still take the bonus point. The league table orders clubs by points.</p>
 
-<h2 id="callups">Nudges (call-ups)</h2>
+<h2 id="callups">Nudges</h2>
 <p>A member who has bought this gameweek can tap a teammate on the Bench on the Matchday card. That opens a ready-made WhatsApp or Telegram message: &ldquo;we need you for the 80% bonus this week&rdquo;. It is a nudge between friends and carries no prize. Limits: one nudge per teammate per gameweek from each sender, and nudges are hidden wherever buying is unavailable.</p>
 
 <h2 id="supporters">Open club rankings</h2>
@@ -111,7 +112,7 @@
 <p><strong>Not the same as a ticket&rsquo;s &ldquo;weeks in a row&rdquo;.</strong> {{weeklyRunRule}}</p>
 
 <h2 id="caps">Points (Caps)</h2>
-<p><strong>Caps (season points)</strong> are points. You get Caps for buying each gameweek, for still holding a week later and for friends who count. They are earned from verified onchain actions, a buy through Tropa Club that passed every check above, at small fixed values with a fixed most per wallet per gameweek. Season 1 adds a founder Cap and a few social quests. Season 1 Caps count toward the planned $TROPA airdrop: see <a href="season-1-airdrop.html">Season 1 airdrop</a> for the terms. The table is on <a href="https://tropaclub.xyz/league?tab=caps">the league page</a>.</p>
+<p><strong>Caps (season points)</strong> are points. Caps are earned only by a verified stock-token buy of $5 or more and holding it; they can&rsquo;t be bought directly or transferred. You get Caps for buying each gameweek, for still holding a week later and for friends who count. They are earned from verified onchain actions, a buy through Tropa Club that passed every check above, at small fixed values with a fixed most per wallet per gameweek. Season 1 adds a founder Cap and a few social quests. Season 1 Caps count toward the planned $TROPA airdrop: see <a href="season-1-airdrop.html">Season 1 airdrop</a> for the terms. The table is on <a href="https://tropaclub.xyz/league?tab=caps">the league page</a>.</p>
 <table>
   <thead><tr><th>For</th><th class="num">Caps</th></tr></thead>
   <tbody>
@@ -156,5 +157,5 @@
 </callout>
 
 <h2 id="pennant">Founders&rsquo; Pennant</h2>
-<p>The <strong>Founders&rsquo; Pennant</strong> is an onchain crest, an attestation on Base through the Ethereum Attestation Service, with no money in it. It goes to every member who bought in GW0 (Nov 24 to Nov 27) and still held the position seven days after their first buy. Every eligible member gets the same crest, with no ranking.</p>
+<p>The <strong>Founders&rsquo; Pennant</strong> is an onchain crest, an attestation on Base through the Ethereum Attestation Service, with no money in it. It is planned and has not been issued yet. It goes to every member who bought in GW0 (Nov 24 to Nov 27) and still held the position seven days after their first buy. Every eligible member gets the same crest, with no ranking.</p>
 <p>No partner perk is shown here or on the site until one is signed. If a partner perk is agreed, it is paid by the partner through its own tool to an eligibility list we publish, and Tropa Club never holds those funds. Crests for table positions in later gameweeks and seasons are planned, and they carry no money either.</p>

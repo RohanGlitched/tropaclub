@@ -242,7 +242,7 @@ function shell(pages, p, content, toc) {
     <article class="article">
       <h1>${esc(p.title)}</h1>
       <p class="lede">${p.lede}</p>
-      <p class="page-meta">Updated ${esc(p.updated || 'Nov 22 2026')}</p>
+      <p class="page-meta">Updated ${esc(p.updated || 'Nov 30 2026')}</p>
       ${tocInline}
       ${content}
       ${pager}
@@ -264,6 +264,7 @@ function shell(pages, p, content, toc) {
     </div>
     <div class="footer-fine">
       <p>Not investment advice. Stock tokens track the share price. They are not shares, carry no vote and give no claim on the company. Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders. Tropa Club is not affiliated with or endorsed by the companies.</p>
+      <p>Not affiliated with or endorsed by Base or Coinbase.</p>
       <p>${fillRules('{{regionLine}}')} &copy; 2026 Tropa Club.</p>
     </div>
   </div>
@@ -304,7 +305,7 @@ function build() {
     title: 'Page not found',
     description: 'This page does not exist in the Tropa Club docs.',
     lede: 'The page you asked for is not here. Try the search, or start from the overview.',
-    updated: 'Nov 22 2026',
+    updated: 'Nov 30 2026',
     body: '<p><a href="index.html">Go to the overview</a>, or pick a page from the menu.</p>',
   };
   const nfp = { ...pages, '404': nf };
