@@ -2,7 +2,7 @@
  * /stats numbers. Exclusion-list wallets are removed everywhere; Bench seats are reported separately
  * from Playing members; only user-signed buys count (never our own attestations).
  */
-import { LAUNCH_AT, SEASON } from './calendar';
+import { LAUNCH_AT, SEASON, currentGameweek } from './calendar';
 import { type CohortSubject, heldAt, rate } from './cohort';
 import type { ClubsContext } from './context';
 import { loadLedger, type WalletLedger } from './ledger';
@@ -28,7 +28,20 @@ export interface StatsSnapshot {
   belowMinBuys: number;
   washBuys: number;
   seats: { bench: number; playing: number; walletsBench: number; walletsPlaying: number };
-  clubs: { private: number; pickup: number; stock: number; playingClubs: number };
+  clubs: {
+    private: number;
+    pickup: number;
+    stock: number;
+    /**
+     * Friend clubs (private and pick-up) with 3 or more members who played in `gw`: a verified,
+     * qualifying buy inside that gameweek's buy window. Bench seats never count; neither does size.
+     */
+    clubsWith3Played: number;
+    /** Friend clubs with at least 3 members, whether or not they bought (the size a fixture needs). */
+    clubsWith3Members: number;
+    /** The gameweek the played count is for (the one in play at asOf), or null outside the season. */
+    gw: string | null;
+  };
   retention: RetentionCell[];
   /** GW0 Playing joiners only (pre-registered cohort for D+7). */
   gw0Retention: RetentionCell[];
@@ -91,6 +104,13 @@ export async function computeStats(ctx: ClubsContext, opts: { now?: number } = {
   for (const b of qualifying) if (b.blockTime >= LAUNCH_AT) perWallet.set(b.wallet, (perWallet.get(b.wallet) ?? 0) + 1);
   const twoPlus = [...perWallet.values()].filter((n) => n >= 2).length;
 
+  // members who played the gameweek in play: a qualifying (verified, attributed, >= $5, not wash) buy in its window
+  const gwNow = currentGameweek(now);
+  const playedNow = new Set(gwNow ? qualifying.filter((b) => b.blockTime > gwNow.buyFrom && b.blockTime <= gwNow.cutAt).map((b) => b.wallet) : []);
+  const friendClubs = clubs.filter((c) => c.kind !== 'stock');
+  const playedByClub = new Map<string, number>();
+  for (const m of members) if (!ex.has(m.wallet) && playedNow.has(m.wallet)) playedByClub.set(m.clubId, (playedByClub.get(m.clubId) ?? 0) + 1);
+
   const live = members.filter((m) => !ex.has(m.wallet));
   const bench = live.filter((m) => m.seat === 'bench');
   const playing = live.filter((m) => m.seat === 'playing');
@@ -115,7 +135,9 @@ export async function computeStats(ctx: ClubsContext, opts: { now?: number } = {
       private: clubs.filter((c) => c.kind === 'private').length,
       pickup: clubs.filter((c) => c.kind === 'pickup').length,
       stock: clubs.filter((c) => c.kind === 'stock' && c.memberCount > 0).length,
-      playingClubs: clubs.filter((c) => c.kind !== 'stock' && c.memberCount >= 3).length,
+      clubsWith3Played: friendClubs.filter((c) => (playedByClub.get(c.id) ?? 0) >= 3).length,
+      clubsWith3Members: friendClubs.filter((c) => c.memberCount >= 3).length,
+      gw: gwNow?.id ?? null,
     },
     retention: retentionTable(subjects, now),
     gw0Retention: retentionTable(gw0Subjects, now),
@@ -127,6 +149,7 @@ export async function computeStats(ctx: ClubsContext, opts: { now?: number } = {
       'Exclusion-list wallets removed from every number',
       'Held = position since the first buy still >= 50% of that buy',
       'Bench seats reported separately from Playing members',
+      'A club counts as playing only with 3+ members who bought in that gameweek',
       'Only user-signed buys counted; our attestations never count',
     ],
   };

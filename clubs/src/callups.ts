@@ -29,7 +29,7 @@ function closeCopy(t: number): string {
 }
 
 export async function sendCallup(ctx: ClubsContext, input: { clubId: string; from: string; to: string; country: string | null }): Promise<CallupShare> {
-  if (!callupsVisible(ctx, input.country)) throw new ClubsError('region_blocked', 'Call-ups are not available in your region.', 403);
+  if (!callupsVisible(ctx, input.country)) throw new ClubsError('region_blocked', 'Nudges are not available in your region.', 403);
   const from = normAddr(input.from);
   const to = normAddr(input.to);
   if (from === to) throw new ClubsError('bad_callup', 'You cannot call yourself up.');

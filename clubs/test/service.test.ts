@@ -226,6 +226,10 @@ describe.each(stores)('clubs engine on $name store', ({ make }) => {
     expect((await svc.recordBuy({ txHash: tx10, wallet: E, clubId: berlin.id })).ok).toBe(true);
     expect((await svc.recordBuy({ txHash: tx11, wallet: F, clubId: berlin.id })).ok).toBe(true);
 
+    // playing clubs: only clubs with 3+ members who bought in this gameweek (Berlin: D, E, F; Lagos: A only)
+    clock.set(at('2026-12-04T20:00:00Z'));
+    expect((await svc.getStats()).clubs).toMatchObject({ clubsWith3Played: 1, clubsWith3Members: 2, gw: 'GW1' });
+
     // ---------------------------------------------------------------- GW1 final: fixture result + league table
     clock.set(at('2026-12-04T22:00:00Z'));
     const s1 = await svc.settleGameweek('GW1');
@@ -266,6 +270,8 @@ describe.each(stores)('clubs engine on $name store', ({ make }) => {
     expect(st.repeatBuy[0]).toEqual({ gw: 'GW0', nextGw: 'GW1', buyers: 2, repeat: 1, rate: 0.5 });
     expect(st.twoPlus).toEqual({ buyers: 4, twoPlus: 1, share: 0.25 });
     expect(st.seats).toMatchObject({ bench: 1, playing: 5, walletsPlaying: 4 });
+    // after the GW1 close GW2 is in play and nobody has bought in it yet: Bench and old buys never make a club "playing"
+    expect(st.clubs).toMatchObject({ clubsWith3Played: 0, clubsWith3Members: 2, gw: 'GW2' });
     expect(st.exclusions.map((e) => e.wallet)).toEqual([F]);
     expect(st.attributedVia).toEqual({ tx: 7, userop: 1 });
 
