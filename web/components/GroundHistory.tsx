@@ -35,7 +35,7 @@ export default function GroundHistory({ history, symbol, club, week: mw = null }
             <span className="tag tag-quiet">7 days</span>
             Net change <b className="num">{signed(mw.net)}</b> real holders
             {mw.then > 0 && <> (<span className="num">{signedPct(Math.round((mw.net / mw.then) * 1000) / 10)}</span>)</>}: from <span className="num">{fmtInt(mw.then)}</span> at {fmtDate(mw.from, true)} to <span className="num">{fmtInt(mw.now)}</span> at {fmtDate(mw.to, true)}.
-            {' '}<span className="num">{fmtInt(mw.newReal)}</span> new real holders arrived in that time (gross); the rest of the difference is wallets that sold or fell under the $10 line. The same baseline as <a href="/attendance#movers">this week&rsquo;s movers</a>.
+            {' '}<span className="num">{fmtInt(mw.newReal)}</span> of today&rsquo;s real holders first got {symbol} in that time (new real holders, gross); the net change also counts wallets that left, and wallets that crossed the $10 line either way. The same baseline as <a href="/attendance#movers">this week&rsquo;s movers</a>.
           </p>
         ) : week && (
           <p className="hh-week">

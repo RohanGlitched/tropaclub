@@ -2222,6 +2222,10 @@ h1 .tag.demo-tag {
     display: block;
     padding-top: clamp(24px, 3vw, 40px);
   }
+  .clubs-head-card .club-preview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
   .clubs-head-card .caption {
     margin-top: 10px;
   }

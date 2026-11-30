@@ -2964,11 +2964,9 @@ code {
 
 /* the computed "Now" line (components/NowLine.tsx) */
 .now-line {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 0;
+  display: block;
   margin-top: 16px;
+  line-height: 1.6;
   font-size: 0.9375rem;
   max-width: none;
 }
