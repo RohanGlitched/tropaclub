@@ -13,7 +13,7 @@ import { replayRange, makeTs, el } from './window.ts';
 import { AttCollector, HOURLY_KEEP, capture, finalize, livePricer, pruneHourly, mergeBackfill, buildAttendanceHistory, serializeAttendance, buildMovers } from './attendance.ts';
 import { ensureCodes } from './codes.ts';
 import { buildOutputs, addressesNeedingCodes, type PriceInfo } from './output.ts';
-import { runChecks, printCounts, checkAttendance } from './checks.ts';
+import { runChecks, printCounts, checkAttendance, publishedNvdaReal } from './checks.ts';
 import { uploadMany, download } from './gcs.ts';
 import { dayIdx } from './time.ts';
 
@@ -183,7 +183,7 @@ async function main() {
 
   const out = buildOutputs(s, meta, prices, pools, s.cursorTs, s.cursor);
   printCounts(out);
-  const errors = await runChecks(s, out, meta, s.cursor);
+  const errors = await runChecks(s, out, meta, s.cursor, await publishedNvdaReal());
   if (errors.length) {
     for (const e of errors) console.error('CHECK FAILED:', e);
     throw new Error(`${errors.length} sanity checks failed; nothing published`);

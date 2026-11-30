@@ -257,6 +257,11 @@ export interface MoversWindow {
   byChangePct: MoverRow[];            // top 10 by % change, grounds with realFansThen >= pctMinBase
   pctMinBase: number;
   byNewRealFans: MoverRow[];          // top 10 by newRealFans
+  /**
+   * Every ground on this window's one baseline: [real fans then, real fans now, new real fans]. The
+   * ground pages read their 7-day change from here, so every page shows the same numbers.
+   */
+  bySymbol?: Record<string, [number, number, number]>;
   totals: {
     realFansNow: number; realFansThen: number; realFansChange: number;   // sums over grounds
     holdersNow: number; holdersThen: number; holdersChange: number;      // sums over grounds

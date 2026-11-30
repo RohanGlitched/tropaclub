@@ -1,12 +1,46 @@
 // Sanity checks that fail the run loudly before anything is published.
 import { batch } from './rpc.ts';
-import { SUPPLY_TOLERANCE, NVDA_REAL_RANGE } from './config.ts';
+import os from 'node:os';
+import path from 'node:path';
+import fs from 'node:fs';
+import { SUPPLY_TOLERANCE, NVDA_REAL_RANGE, NVDA_MAX_RUN_MOVE, PUBLIC_PREFIX } from './config.ts';
+import { download } from './gcs.ts';
 import type { State } from './state.ts';
 import type { Outputs } from './output.ts';
 import type { ApiToken } from './tokens.ts';
 import type { AttendanceHistoryFile } from '../../shared/types.ts';
 
-export async function runChecks(s: State, out: Outputs, meta: Map<string, ApiToken>, block: number): Promise<string[]> {
+/**
+ * NVDAc's real-holder count in the index.json published now (before this run uploads), or null when
+ * there is none yet or it cannot be read. Only the relative check below depends on it.
+ */
+export async function publishedNvdaReal(): Promise<{ realFans: number; asOf: string } | null> {
+  try {
+    const local = path.join(os.tmpdir(), `tropa-prev-index-${process.pid}.json`);
+    if (!(await download(PUBLIC_PREFIX + 'index.json', local))) return null;
+    const idx = JSON.parse(fs.readFileSync(local, 'utf8')) as { asOf?: string; tokens?: { symbol: string; realFans: number }[] };
+    fs.rmSync(local, { force: true });
+    const nv = idx.tokens?.find((t) => t.symbol === 'NVDAc');
+    return nv && typeof nv.realFans === 'number' && nv.realFans > 0 ? { realFans: nv.realFans, asOf: String(idx.asOf ?? '') } : null;
+  } catch (e) {
+    console.warn('warn: could not read the published index.json for the NVDAc move check:', (e as Error).message);
+    return null;
+  }
+}
+
+/** The NVDAc checks: the absolute floor and ceiling, then the move since the last published count. */
+export function nvdaChecks(realFans: number | null, prev: { realFans: number; asOf: string } | null): string[] {
+  if (realFans == null) return ['NVDAc missing'];
+  const errors: string[] = [];
+  if (realFans < NVDA_REAL_RANGE[0] || realFans > NVDA_REAL_RANGE[1]) errors.push(`NVDAc realFans ${realFans} outside ${NVDA_REAL_RANGE.join('-')}`);
+  if (prev) {
+    const move = Math.abs(realFans - prev.realFans) / prev.realFans;
+    if (move > NVDA_MAX_RUN_MOVE) errors.push(`NVDAc realFans ${realFans} moved ${(move * 100).toFixed(1)}% from the published ${prev.realFans} (${prev.asOf}); more than ${NVDA_MAX_RUN_MOVE * 100}% in one run`);
+  }
+  return errors;
+}
+
+export async function runChecks(s: State, out: Outputs, meta: Map<string, ApiToken>, block: number, prev: { realFans: number; asOf: string } | null = null): Promise<string[]> {
   const errors: string[] = [];
   const warnings: string[] = [];
   const hexBlock = '0x' + block.toString(16);
@@ -52,10 +86,10 @@ export async function runChecks(s: State, out: Outputs, meta: Map<string, ApiTok
   });
   console.log(`checks: balanceOf spot-checked ${reqs.length} (token, wallet) pairs, ${bad} mismatches`);
 
-  // 4. NVDAc real fans in the expected range (research: 1,613 on Nov 21)
+  // 4. NVDAc real fans inside the absolute range (research: 1,613 on Nov 21), and within 30% of the last published count
   const nv = out.index.tokens.find((x) => x.symbol === 'NVDAc');
-  if (!nv) errors.push('NVDAc missing');
-  else if (nv.realFans < NVDA_REAL_RANGE[0] || nv.realFans > NVDA_REAL_RANGE[1]) errors.push(`NVDAc realFans ${nv.realFans} outside ${NVDA_REAL_RANGE.join('-')}`);
+  errors.push(...nvdaChecks(nv ? nv.realFans : null, prev));
+  if (nv && prev) console.log(`checks: NVDAc real holders ${nv.realFans}, published ${prev.realFans} (${prev.asOf})`);
 
   // 5. seat kinds sum to holders
   for (const x of out.index.tokens) {

@@ -290,9 +290,11 @@ export function buildMovers(s: State, out: Outputs, now: AttSnap, pools: Set<str
     let newWallets = 0, newBuyerWallets = 0;
     for (const [a, ws] of out.wallets) if (ws.firstSeen !== null && ws.firstSeen > base.ts && isWallet(a)) newWallets++;
     for (const [a, fb] of s.firstBuyAny) if (fb > base.ts && isWallet(a) && !isBot(a, dayIdx(fb))) newBuyerWallets++;
+    const bySymbol: Record<string, [number, number, number]> = {};
+    for (const r of [...rows].sort(bySym)) bySymbol[r.symbol] = [r.realFansThen, r.realFansNow, r.newRealFans];
     windows.push({
       window: w, from: iso(base.ts), to: out.index.asOf, hours: r1((s.cursorTs - base.ts) / 3600), baselineBlock: base.block,
-      byChange: byChange.slice(0, 10), byChangePct: byChangePct.slice(0, 10), pctMinBase: PCT_MIN_BASE, byNewRealFans: byNew.slice(0, 10),
+      byChange: byChange.slice(0, 10), byChangePct: byChangePct.slice(0, 10), pctMinBase: PCT_MIN_BASE, byNewRealFans: byNew.slice(0, 10), bySymbol,
       totals: {
         realFansNow: sum(now, 1), realFansThen: sum(base, 1), realFansChange: sum(now, 1) - sum(base, 1),
         holdersNow: sum(now, 0), holdersThen: sum(base, 0), holdersChange: sum(now, 0) - sum(base, 0),
@@ -313,13 +315,13 @@ function notableLines(windows: MoversWindow[], all: Record<string, MoverRow[]>, 
     if (gain && gain[0].change > 0) {
       const n = gain[0].change;
       lines.push({ key: `top-gain-${w}`, window: w, symbol: gain[0].symbol, value: n,
-        text: `${names(gain.map((r) => r.symbol))} ${gain.length > 1 ? 'each ' : ''}gained ${fmt(n)} real ${pl(n, 'holder', 'holders')} ${span(w)}, the most of any ground.` });
+        text: `${names(gain.map((r) => r.symbol))} ${gain.length > 1 ? 'each ' : ''}gained a net ${fmt(n)} real ${pl(n, 'holder', 'holders')} ${span(w)} (new real holders minus those who left), the most of any ground.` });
     }
     const nw = leaders(W.byNewRealFans, (r) => r.newRealFans);
     if (nw && nw[0].newRealFans > 0) {
       const n = nw[0].newRealFans;
       lines.push({ key: `top-new-${w}`, window: w, symbol: nw[0].symbol, value: n,
-        text: `${names(nw.map((r) => r.symbol))} ${nw.length > 1 ? 'each ' : ''}added ${fmt(n)} new real ${pl(n, 'holder', 'holders')} ${span(w)}, the most of any ground.` });
+        text: `${names(nw.map((r) => r.symbol))} ${nw.length > 1 ? 'each ' : ''}added ${fmt(n)} new real ${pl(n, 'holder', 'holders')} ${span(w)} (gross, before those who left), the most of any ground.` });
     }
     const pct = W.byChangePct[0];
     if (pct && pct.changePct !== null && pct.changePct > 0 && (W.byChangePct[1]?.changePct ?? -1) !== pct.changePct) {
@@ -336,9 +338,9 @@ function notableLines(windows: MoversWindow[], all: Record<string, MoverRow[]>, 
     const t = W.totals;
     const grounds = out.index.tokens.length;
     lines.push({ key: `total-${w}`, window: w, value: t.realFansChange,
-      text: `Across all ${grounds} grounds there are ${fmt(t.realFansNow)} real holder seats, ${t.realFansChange >= 0 ? 'up' : 'down'} ${fmt(t.realFansChange)} ${span(w)}.` });
+      text: `Across all ${grounds} grounds there are ${fmt(t.realFansNow)} real holder seats, a net ${t.realFansChange >= 0 ? 'rise' : 'fall'} of ${fmt(t.realFansChange)} ${span(w)}.` });
     if (t.newWallets > 0) lines.push({ key: `new-wallets-${w}`, window: w, value: t.newWallets,
-      text: `${fmt(t.newWallets)} ${pl(t.newWallets, 'wallet', 'wallets')} received ${pl(t.newWallets, 'its', 'their')} first stock token ${span(w)} and still ${pl(t.newWallets, 'holds', 'hold')} it.` });
+      text: `${fmt(t.newWallets)} ${pl(t.newWallets, 'wallet', 'wallets')} received ${pl(t.newWallets, 'its', 'their')} first stock token ${span(w)}, by a buy or any transfer in, and still ${pl(t.newWallets, 'holds', 'hold')} it.` });
   }
   const big = out.index.tokens.filter((x) => x.holdersTotal >= 100).sort((x, y) => y.attendancePct - x.attendancePct || y.realFans - x.realFans);
   if (big.length && (big[1]?.attendancePct ?? -1) !== big[0].attendancePct) {
