@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSeats } from '@/lib/client';
 import { fmtDate, fmtInt, shortAddr } from '@/lib/format';
 import { seatLabel } from '@/lib/stadium';
@@ -10,6 +10,22 @@ import { seatLabel } from '@/lib/stadium';
 export default function FrontRow({ symbol, club, total, realFans, seatsBase }: { symbol: string; club: string; total: number; realFans: number; seatsBase?: string | null }) {
   const s = useSeats(symbol, true, seatsBase);
   const real = useMemo(() => s.seats.slice(0, Math.min(realFans, s.seats.length)).filter((x) => x.k === 'real'), [s.seats, realFans]);
+  // Basenames for the ten shown, fetched after the list draws: the short address shows until then
+  const [names, setNames] = useState<Record<string, string>>({});
+  const top10 = useMemo(() => real.slice(0, 10).map((x) => x.a).join(','), [real]);
+  useEffect(() => {
+    if (!top10) return;
+    let live = true;
+    fetch(`/api/names?w=${top10}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { names?: Record<string, string> } | null) => {
+        if (live && j?.names) setNames(j.names);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [top10]);
   const facts = useMemo(() => {
     if (!real.length) return null;
     const days = real.map((x) => x.holdDays).sort((a, b) => a - b);
@@ -46,7 +62,7 @@ export default function FrontRow({ symbol, club, total, realFans, seatsBase }: {
             <li key={x.a}>
               <span className="front-rank num">{i + 1}</span>
               <span className="front-who">
-                <Link href={`/ticket/${x.a}`} className="num" prefetch={false}>{shortAddr(x.a)}</Link>
+                <Link href={`/ticket/${x.a}`} className="num" prefetch={false}>{names[x.a.toLowerCase()] ?? shortAddr(x.a)}</Link>
                 <small>Block {l?.block}, row {l?.row}, seat {l?.seat}</small>
               </span>
               <span className="front-held">

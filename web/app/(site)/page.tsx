@@ -16,12 +16,16 @@ import PageSections from '@/components/nav/PageSections';
 import Anchor from '@/components/nav/Anchor';
 import { getExamples, getIndex, getMovers, getStats, pickHomeNotable } from '@/lib/server/data';
 import { HomeNotable } from '@/components/Movers';
+import NowLine from '@/components/NowLine';
+import { BaseWide } from '@/components/ExamplePanel';
+import { splitWeeks } from '@/lib/weeks';
 import { SEASON1, SEASON_PATH, TERMS_HREF } from '@/lib/season';
 import { groundPath, kitFor, shortName } from '@/lib/clubs';
 import { fmtDate, fmtInt, fmtPct, fmtUsd } from '@/lib/format';
 import { LAUNCH_AT, PAUSED_MESSAGE, PAY_WITH, PLAY_USD, REGION_LINE, TAGLINE, TWO_THINGS, buyState, groundName, seasonPhase, utcDay } from '@/lib/site';
 
-export const revalidate = 60;
+// Rendered per request: the live counts and the "Now" line must never be a copy from the build.
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: { absolute: 'Tropa Club: who really holds each stock token' },
   description: TAGLINE,
@@ -43,7 +47,8 @@ export default async function Home() {
   const specimen: WalletTokenEntry = { symbol: top.symbol, usd: 0, kind: 'real', rank: specimenRank, of: top.realFans, bestStat: { key: 'longestHold', label: 'Longest hold', pct: Math.max(1, Math.round((specimenRank / Math.max(1, top.realFans)) * 100)) } };
   const seats = tokens.reduce((a, t) => a + t.realFans, 0);
   const sumHeld = tokens.reduce((a, t) => a + t.holdersTotal, 0);
-  const lastWeek = stats.weeklyBuyers[stats.weeklyBuyers.length - 1];
+  // headline numbers use the last complete week; the week still running is only drawn as "so far"
+  const { complete, last: lastWeek, partial } = splitWeeks(stats.weeklyBuyers, stats.asOf || index.asOf);
   const median = lastWeek && lastWeek.medianBuyUsd > 0 ? lastWeek.medianBuyUsd : null;
   const top10 = tokens.slice(0, 7).map((t) => t.top10SharePct).filter((n) => isFinite(n));
   const rail = tokens.filter((t) => t.realFans > 0).slice(0, 12);
@@ -86,6 +91,7 @@ export default async function Home() {
               <div className="s1-home-text">
                 <p className="s1-home-when"><span className="tag">{SEASON1.name}</span>{utcDay(SEASON1.startAt)} to {utcDay(SEASON1.endAt)}</p>
                 <h2 id="season-h" className="h3">{SEASON1.headline}</h2>
+                <NowLine className="now-line-home" />
                 <p>{SEASON1.banner} Playing, holding and friends count, never the size of a buy. $TROPA is a planned token: there&rsquo;s no guarantee it launches or has any value.</p>
               </div>
               <p className="s1-home-go">
@@ -163,7 +169,7 @@ export default async function Home() {
                 A <Term id="club">club</Term> is you and your friends each buying about $10 of stock tokens a week, from your own wallets. Tropa Club shows who bought each week, keeps your streaks and keeps a cost-basis record. Starting a club is free and needs no buy.
               </p>
               <p><strong>No shared pot. No fee. We never hold your money.</strong></p>
-              <p className="opens"><BuyWhen state={state} />{state === 'paused' ? ' ' : '. '}{REGION_LINE}</p>
+              <p className="opens"><BuyWhen state={state} />{state === 'before' ? '. ' : ' '}{REGION_LINE}</p>
             </div>
             <ol className="steps">
               <li>
@@ -228,6 +234,7 @@ export default async function Home() {
             <div className="section-head">
               <h2>What the count found<Anchor id="evidence" label="What the count found" /></h2>
               <p>Every transfer of every stock token since the first mint on 12 Aug 2026, replayed into balances and checked against supply.</p>
+              <p><BaseWide /></p>
             </div>
             <dl className="figures">
               <div>
@@ -243,7 +250,7 @@ export default async function Home() {
               <div>
                 <dt>Median weekly buy, all tokens</dt>
                 <dd className="num">{median != null ? fmtUsd(median, median < 100 ? 2 : 0) : '—'}</dd>
-                <p>{median != null ? <>The middle buyer&rsquo;s total for the week of {fmtDate(lastWeek!.weekStart)}, bots removed. {median <= 25 ? 'Small and regular is the norm, which is where “about $10 a week” comes from.' : 'Half of all buyers spent less than this.'}</> : 'Published with the next count.'}</p>
+                <p>{median != null ? <>The middle buyer&rsquo;s total for the full week of {fmtDate(lastWeek!.weekStart)}, bots removed. {median <= 25 ? 'Most weekly buys are small.' : 'Half of all buyers spent less than this.'}</> : 'Published with the next count.'}</p>
               </div>
               <div>
                 <dt>Share held by the top 10 wallets</dt>
@@ -255,11 +262,11 @@ export default async function Home() {
               <div className="split-text">
                 <h3>New buyers keep arriving</h3>
                 <p>
-                  {lastWeek ? <>In the week of {fmtDate(lastWeek.weekStart)}, {fmtInt(lastWeek.buyers)} wallets bought a stock token on an exchange, and {fmtInt(lastWeek.newBuyers)} of them had never bought one before.</> : 'Weekly buyer counts will appear here.'}{' '}
-                  A club is a reason to come back the week after.
+                  {lastWeek ? <>In the full week of {fmtDate(lastWeek.weekStart)}, {fmtInt(lastWeek.buyers)} wallets on Base bought a stock token on an exchange, and {fmtInt(lastWeek.newBuyers)} of them had never bought one before.</> : 'Weekly buyer counts will appear here.'}{' '}
+                  {partial ? <>This week so far ({fmtDate(partial.weekStart)} on): {fmtInt(partial.buyers)}. </> : null}A club is a reason to come back the week after.
                 </p>
               </div>
-              <WeeklyChart weeks={stats.weeklyBuyers} />
+              <WeeklyChart weeks={complete} partial={partial} />
             </div>
           </div>
         </section>

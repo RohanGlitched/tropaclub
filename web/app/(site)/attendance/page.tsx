@@ -13,7 +13,8 @@ import { groundPath, kitFor, shortName } from '@/lib/clubs';
 import { groundName } from '@/lib/site';
 import { fmtDate, fmtInt, fmtPct } from '@/lib/format';
 
-export const revalidate = 60;
+// Rendered per request: the live counts must never be a copy from the build.
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Stock rankings: real holders of every stock token on Base',
   description: 'All 90 Coinbase stock tokens on Base, ranked by how many real holders they have: all holders, real holders, real share, weekly buyers and new buyers.',
@@ -134,7 +135,7 @@ export default async function AttendancePage() {
               <h2>How to read it<Anchor id="read" label="How to read it" /></h2>
               <dl className="defs">
                 <div><dt>All holders</dt><dd>Every wallet with a balance above zero. The number a block explorer calls &ldquo;holders&rdquo;.</dd></div>
-                <div><dt>Real holders (real fans)</dt><dd>Wallets holding $10 or more that belong to a person and did more than receive a giveaway.</dd></div>
+                <div><dt>Real holders</dt><dd>Wallets holding $10 or more that belong to a person and did more than receive a giveaway.</dd></div>
                 <div><dt>Real share (attendance)</dt><dd>Real holders divided by all holders.</dd></div>
                 <div><dt>Buyers, 7 days</dt><dd>Distinct wallets that bought on an exchange (a DEX) in the last week. Bots with more than 50 swaps are left out. Buyers in 7 days can be more than holders: some bought and sold again.</dd></div>
                 <div><dt>New buyers, 7 days</dt><dd>Of those, wallets buying that token for the first time.</dd></div>

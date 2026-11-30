@@ -15,6 +15,7 @@ import { crestOf, tryClubs } from '@/lib/server/clubs';
 import { getIndex } from '@/lib/server/data';
 import PreSeason from '@/components/PreSeason';
 import { requestRegion } from '@/lib/server/geo';
+import { basenames } from '@/lib/server/basename';
 import { sessionWallet } from '@/lib/server/session';
 import { fmtDate, fmtInt } from '@/lib/format';
 import { groundPath } from '@/lib/clubs';
@@ -86,13 +87,16 @@ export default async function ClubPage({ params, searchParams }: Params) {
   const theName = stockTok ? `the ${name}` : name;
   const lineup = new Map((md?.lineup ?? []).map((l) => [l.who, l]));
   const canCall = new Set(me?.canCallUp ?? []);
+  // Basenames only where the page already knows the full wallet (a member viewing their own club);
+  // anyone else sees the nickname or the short address, as before, so no membership is linked to a name
+  const bn = await basenames(page.members.flatMap((m) => (m.wallet && !m.nickname ? [m.wallet] : [])));
   const members: Member[] = page.members.map((m) => {
     const l = lineup.get(m.who);
     const played = md ? !!l?.played : m.seat === 'playing';
     const ret = signed(l?.returnPct);
     return {
       id: m.wallet ?? m.who,
-      name: m.nickname ?? m.who,
+      name: m.nickname ?? (m.wallet ? bn.get(m.wallet.toLowerCase()) : undefined) ?? m.who,
       status: played ? 'playing' : 'bench',
       you: m.isViewer,
       badge: m.streakBadge?.replace(' · ', ', ') ?? null,

@@ -1,7 +1,7 @@
 // The one place every <Term> reads its definition from. Short, plain and true to the code:
 // rule numbers come from rules.json (through lib/site.ts), so the copy moves when a rule does.
 // /about lists the site glossary (its GLOSSARY_ORDER); the rest are extra terms that pages use.
-import { BUILDER_CODE, CAPS_COPY, CAPS_RULES, OPENS, PLAY_USD, REAL_FAN_USD, SCOUT_RULES, STREAK_SHORT, WEEKLY_RUN_RULE, utcWhen } from './site';
+import { BUILDER_CODE, CAPS_COPY, CAPS_RULES, OPENS, PLAY_USD, REAL_FAN_USD, SCOUT_RULES, STREAK_SHORT, WEEKLY_RUN_RULE, listAnd, utcWhen } from './site';
 import rules from './rules.json';
 
 const S1 = rules.season1;
@@ -27,7 +27,7 @@ export const GLOSSARY = {
     def: 'Every wallet holding any amount of a token. It is the number a block explorer such as Basescan calls “holders”.',
   },
   'real-fan': {
-    term: 'Real holder (real fan)',
+    term: 'Real holder',
     def: `A wallet that holds $${REAL_FAN_USD} or more of the token, bought it itself, and belongs to a person, not a contract.`,
   },
   'ghost-seat': {
@@ -52,7 +52,7 @@ export const GLOSSARY = {
   },
   gameweek: {
     term: 'Gameweek (GW)',
-    def: `One trading week, from the first US stock market session of the week to its last close. GW0 starts ${OPENS} and is a practice week.`,
+    def: `One trading week, from the first US stock market session of the week to its last close. GW0, the practice week, ran ${OPENS} to Fri Nov 27; GW1 began Mon Nov 30.`,
   },
   bench: {
     term: 'Played and Bench',
@@ -64,7 +64,7 @@ export const GLOSSARY = {
   },
   fixture: {
     term: 'Fixture',
-    def: 'From week 1, your club is paired each week with a club of a similar size: 3 points if more of your club played than theirs. Returns decide nothing. Bragging rights only.',
+    def: 'Since GW1 (Mon Nov 30), each club of 3 or more is paired every week with a club of a similar size: 3 points if more of your club played than theirs. Returns decide nothing. Bragging rights only.',
   },
   caps: {
     term: 'Caps (season points)',
@@ -72,7 +72,7 @@ export const GLOSSARY = {
   },
   'season-1': {
     term: 'Season 1',
-    def: `The first Caps season: ${utcWhen(S1.startAt)} to ${utcWhen(S1.endAt)}, gameweeks ${S1.gameweeks.join(' and ')}. Its Caps count toward the planned $TROPA airdrop. $TROPA may never launch, and there is no guarantee it will have any value.`,
+    def: `The first Caps season: ${utcWhen(S1.startAt)} to ${utcWhen(S1.endAt)}, gameweeks ${listAnd(S1.gameweeks)}. Its Caps count toward the planned $TROPA airdrop. $TROPA may never launch, and there is no guarantee it will have any value.`,
   },
   snapshot: {
     term: 'Snapshot',
@@ -108,7 +108,7 @@ export const GLOSSARY = {
     def: 'A club for people without a group chat: we match you with others from your region. It starts when three can be put together and fills to five.',
   },
   nudge: {
-    term: 'Nudge (call-up)',
+    term: 'Nudge',
     def: 'A one-tap WhatsApp or Telegram message to a club member who has not bought yet this week. The message is written for you, and you send it yourself.',
   },
   'builder-code': {

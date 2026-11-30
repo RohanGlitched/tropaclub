@@ -30,10 +30,10 @@ export async function SiteHeader({ source, ground = '/ground/NVDAc', end, sample
             links={[
               { label: 'Stock rankings', href: '/attendance', section: 'attendance' },
               { label: 'Clubs', href: '/clubs', section: 'clubs' },
-              { label: 'League', href: '/league', section: 'league', className: 'nav-wide nav-mid' },
-              { label: 'Season 1 airdrop', short: 'Season 1', href: '/season', section: 'season', className: 'nav-wide nav-mid nav-season' },
-              { label: 'How it works', href: '/about', section: 'about', className: 'nav-wide nav-xl' },
-              { label: 'Docs', href: DOCS_URL, section: 'docs', className: 'nav-wide', ext: true },
+              { label: 'League', href: '/league', section: 'league', className: 'nav-wide nav-mid', more: 'wide' },
+              { label: 'Season 1 airdrop', short: 'Season 1', href: '/season', section: 'season', className: 'nav-wide nav-mid nav-season', more: 'wide' },
+              { label: 'How it works', href: '/about', section: 'about', className: 'nav-wide nav-xl', more: 'xl' },
+              { label: 'Docs', href: DOCS_URL, section: 'docs', className: 'nav-wide', ext: true, more: 'wide-all' },
             ]}
           />
           <div className="site-header-end">
@@ -136,7 +136,7 @@ function Footer({ source, asOf }: { source: Source; asOf?: string; block?: numbe
         </nav>
         <div className="foot-bar">
           <p className="foot-copy"><Mark size={16} /> <span>© 2026 Tropa Club</span></p>
-          <p>Stock tokens track the share price; they are not shares. {REGION_LINE} Past results don’t predict future results. Nothing here is advice.</p>
+          <p>Stock tokens track the share price; they are not shares. {REGION_LINE} Past results don’t predict future results. Nothing here is advice. Not affiliated with or endorsed by Base or Coinbase.</p>
           <p>
             {asOf ? <>Data as of <time dateTime={asOf}>{fmtDate(asOf, true)}</time>{source === 'mock' ? ' (sample)' : ''}</> : 'Data recounted about every 6 hours'}
           </p>

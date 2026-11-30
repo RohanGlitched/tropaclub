@@ -35,7 +35,7 @@ describe('one name per section', () => {
 
 describe('rule copy', () => {
   it('states the region rule in one sentence, the same in the site and the docs', () => {
-    expect(REGION_LINE).toBe("Buying, clubs and call-ups aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere.");
+    expect(REGION_LINE).toBe("Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere.");
     expect(rules.regionLine).toBe(REGION_LINE);
   });
   it('says exactly what the scout funding check looks at', () => {

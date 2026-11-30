@@ -54,18 +54,19 @@ function useChromeHidden(): boolean {
 }
 
 // `name` is the full name where the tab can only fit a short one ("Rankings" for Stock rankings).
+// Home is the logo in the header, so the bar keeps five places: four destinations and the map.
 const TABS: { label: string; name?: string; glyph: Glyph; href: string; section: string }[] = [
-  { label: 'Home', glyph: 'home', href: '/', section: 'home' },
   { label: 'Rankings', name: 'Stock rankings', glyph: 'seat', href: '/attendance', section: 'attendance' },
   { label: 'Clubs', glyph: 'clubs', href: '/clubs', section: 'clubs' },
   { label: 'League', glyph: 'league', href: '/league', section: 'league' },
+  { label: 'Season 1', name: 'Season 1 airdrop', glyph: 'season', href: '/season', section: 'season' },
 ];
 
 // the progress ring is an outline around the solid button, never on top of it
 const R = 25;
 const C = 2 * Math.PI * R;
 
-/** Phones: a fixed bar with the four main destinations and the map. Plus the back-to-top button everywhere. */
+/** Phones: a fixed bar with four main destinations (Season 1 among them) and the map. Plus the back-to-top button everywhere. */
 export default function Floating() {
   const here = sectionOf(usePathname());
   const hidden = useChromeHidden();

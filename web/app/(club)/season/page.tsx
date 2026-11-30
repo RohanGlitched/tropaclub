@@ -9,16 +9,18 @@ import Countdown from '@/components/Countdown';
 import SeasonMine from '@/components/season/SeasonMine';
 import SeasonQuests from '@/components/season/SeasonQuests';
 import { CapsCopy } from '@/components/season/CapsCopy';
+import NowLine from '@/components/NowLine';
+import ExamplePanel from '@/components/ExamplePanel';
 import { getIndex } from '@/lib/server/data';
 import { getSeasonStats } from '@/lib/server/season';
 import { shortName } from '@/lib/clubs';
 import { fmtDate, fmtInt } from '@/lib/format';
 import { SEASON1, X_HANDLE, X_URL } from '@/lib/season';
-import { DOCS_URL, PAUSED_MESSAGE, PLAY_USD, REGION_LINE, SCOUT_RULES, SITE_URL, buyState, notAffiliated, seasonPhase, utcDay, utcWhen } from '@/lib/site';
+import { DOCS_URL, PAUSED_MESSAGE, PLAY_USD, REGION_LINE, SCOUT_RULES, SITE_URL, buyState, listAnd, notAffiliated, seasonPhase, utcDay, utcWhen } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Season 1 airdrop',
-  description: 'Season 1 runs Tue Nov 24 to Fri Dec 4. Caps earned for buying through Tropa Club, holding and bringing friends count toward the planned $TROPA airdrop. The token may never launch and may have no value. The terms, the checks and your Caps.',
+  description: 'Season 1 runs Tue Nov 24 to Fri Dec 11 (gameweeks GW0, GW1 and GW2). Caps earned for buying through Tropa Club, holding and bringing friends count toward the planned $TROPA airdrop. The token may never launch and may have no value. The terms, the checks and your Caps.',
 };
 
 const caps2 = (n: number) => n.toFixed(2);
@@ -36,6 +38,14 @@ const EARN: { what: React.ReactNode; caps: string; note: string; max?: boolean }
   { what: 'Like and repost the Season 1 post on X', caps: `+${caps2(S.likeRepost)}`, note: 'Once, when the post is up.' },
   { what: 'Post your ticket on X', caps: `+${caps2(S.post)}`, note: 'Once.' },
   { what: 'Most from social quests', caps: caps2(S.max), note: `${SEASON1.earn.socialNote} Counted only after the wallet’s first verified Season 1 buy.`, max: true },
+];
+
+/** A made-up Season 1 table for the empty state: what the real one will look like. Placeholder wallets only. */
+const EXAMPLE_TABLE: { who: string; caps: string; from: string; note?: string }[] = [
+  { who: '0x0000…E001', caps: '3.50', from: 'Played GW0 and GW1, both held at day 7, 2 friends credited' },
+  { who: '0x0000…E002', caps: '3.50', from: 'Played GW0, GW1 and GW2, founder Cap', note: 'Level on Caps: the earlier first buy ranks higher' },
+  { who: '0x0000…E003', caps: '1.75', from: 'Played GW1, held at day 7, social quests' },
+  { who: '0x0000…E004', caps: '1.00', from: 'Played GW2', note: 'Provisional: a new wallet, decided at the snapshot' },
 ];
 
 /** The anti-farming checks, in plain words. */
@@ -88,9 +98,12 @@ export default async function SeasonPage() {
                 <p className="s1-count">Starts <Countdown at={SEASON1.startAt} now={now} /></p>
               </>
             ) : phase === 'during' ? (
-              <p className="s1-status">
-                <span className="tag">On now</span> {buy === 'paused' ? `${PAUSED_MESSAGE} ` : 'Season 1 is on. '}It ends with the <Term id="snapshot">snapshot</Term> on <OpensAt at={SEASON1.endAt} />.
-              </p>
+              <>
+                <p className="s1-status">
+                  <span className="tag">On now</span> {buy === 'paused' ? `${PAUSED_MESSAGE} ` : 'Season 1 is on. '}It ends with the <Term id="snapshot">snapshot</Term> on <OpensAt at={SEASON1.endAt} />.
+                </p>
+                <NowLine />
+              </>
             ) : (
               <p className="s1-status">
                 <span className="tag tag-quiet">Ended</span> Season 1 ended {utcWhen(SEASON1.endAt)}. The snapshot is being settled, and every wallet&rsquo;s share is published before any claim opens.
@@ -100,14 +113,15 @@ export default async function SeasonPage() {
               <a className="btn btn-accent" href="#earn">How to earn</a>
               <a className="btn" href="#terms">Airdrop terms</a>
             </p>
-            <p className="asof"><span className="tag tag-quiet">Planned token</span> $TROPA has not launched. Caps are points, not a token, and can&rsquo;t be bought, sold or transferred. Not financial advice.</p>
+            <p className="asof"><span className="tag tag-quiet">Planned token</span> $TROPA has not launched. Caps are points, not a token: they are earned only by a verified stock-token buy of ${PLAY_USD} or more and holding it, and they can&rsquo;t be bought directly or transferred. Not financial advice.</p>
+            <p className="asof"><span className="tag tag-quiet">Extended</span> On Mon Nov 30, Season 1 was extended from Fri Dec 4 to Fri Dec 11, adding GW2, because the quest&rsquo;s deadline moved to Dec 12. Nobody loses Caps.</p>
           </div>
           <aside className="s1-glance" aria-label="Season 1 at a glance">
             <p className="s1-glance-title">Season 1 at a glance</p>
             <dl>
               <div><dt>Opens</dt><dd className="num">{utcWhen(SEASON1.startAt)}</dd></div>
               <div><dt>Snapshot</dt><dd className="num">{utcWhen(SEASON1.endAt)}</dd></div>
-              <div><dt>Gameweeks</dt><dd>{SEASON1.gameweeks.join(' and ')}</dd></div>
+              <div><dt>Gameweeks</dt><dd>{listAnd(SEASON1.gameweeks)}</dd></div>
               <div><dt>Most a gameweek</dt><dd className="num">{caps2(C.perGw)} Caps</dd></div>
               <div><dt>Founder Cap</dt><dd className="num">+{caps2(SEASON1.founderCaps)}, once</dd></div>
               <div><dt>Social quests</dt><dd className="num">up to {caps2(S.max)}</dd></div>
@@ -147,6 +161,19 @@ export default async function SeasonPage() {
               </div>
             </dl>
             <p className="asof">Updated {fmtDate(stats.updatedAt, true)}. The numbers refresh about every minute.</p>
+            {!counting && (
+              <ExamplePanel title="What the Season 1 table will look like" note="Made-up wallets and Caps, to show how the table reads once people buy. Not real activity: the real numbers above are 0.">
+                <table className="mini-table">
+                  <caption className="sr">Example Season 1 Caps table, not real</caption>
+                  <thead><tr><th scope="col">Rank</th><th scope="col">Wallet (example)</th><th scope="col" className="r">Caps</th><th scope="col">Where they came from</th></tr></thead>
+                  <tbody>
+                    {EXAMPLE_TABLE.map((r, i) => (
+                      <tr key={r.who}><td className="num">{i + 1}</td><th scope="row" className="num">{r.who}</th><td className="r num">{r.caps}</td><td>{r.from}{r.note ? <><br /><span className="muted small">{r.note}</span></> : null}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ExamplePanel>
+            )}
           </>
         )}
       </section>
@@ -170,7 +197,7 @@ export default async function SeasonPage() {
       <section className="wrap section" id="earn" aria-labelledby="earn-h">
         <div className="section-head">
           <h2 id="earn-h">How to earn Caps<Anchor id="earn" label="How to earn Caps" /></h2>
-          <p>Small fixed values, a fixed most per gameweek, and nothing for the size of a buy: a ${PLAY_USD} buy counts the same as a $500 one. Season 1 is gameweeks {SEASON1.gameweeks.join(' and ')}.</p>
+          <p>Small fixed values, a fixed most per gameweek, and nothing for the size of a buy: a ${PLAY_USD} buy counts the same as a $500 one. Season 1 is gameweeks {listAnd(SEASON1.gameweeks)}.</p>
         </div>
         <table className="mini-table s1-earn">
           <caption className="sr">Season 1 Caps values</caption>
@@ -189,7 +216,7 @@ export default async function SeasonPage() {
         </table>
         <ul className="limits s1-earn-notes">
           <li><h3>The amount doesn&rsquo;t count</h3><p>Only playing and holding count. ${PLAY_USD} and $500 earn the same Caps, and returns decide nothing.</p></li>
-          <li><h3>An example week</h3><p>Buy ${PLAY_USD} in GW0 and still hold it a week later: {caps2(C.played + C.heldD7)} Caps. Two friends who buy through your link and still hold on day 7 add {caps2(2 * C.scout)}.</p></li>
+          <li><h3>An example week</h3><p>Buy ${PLAY_USD} in a gameweek and still hold it a week later: {caps2(C.played + C.heldD7)} Caps. Two friends who buy through your link and still hold on day 7 add {caps2(2 * C.scout)}.</p></li>
           <li><h3>Written once</h3><p>Every award goes into an append-only ledger, so a total is the sum of what was earned and is never recalculated upward.</p></li>
         </ul>
         <p className="board-copy"><CapsCopy /></p>

@@ -50,15 +50,24 @@ export function ticketSeat(address: string, entry: WalletTokenEntry, token: Pick
   return seatLabel(token.holdersTotal, seatIndexFor(address, entry, token));
 }
 
-/** One plain sentence for the best stat. pct is "top pct%" among real holders. */
-export function statSentence(b: WalletTokenEntry['bestStat']): string {
+/** A real holder's days held against the longest hold in its ground (lib/server/data.ts getHoldInfo). */
+export interface HoldInfo { days: number; maxDays: number; tiedAtMax: number }
+
+/**
+ * One plain sentence for the best stat. pct is "top pct%" among real holders, so the top 1% is not
+ * one wallet: "Longest holder" needs `hold` to show it really is the longest, and a tie says "Joint".
+ */
+export function statSentence(b: WalletTokenEntry['bestStat'], hold?: HoldInfo | null): string {
   if (!b) return 'A real holder in this ground';
   const beat = Math.max(1, Math.min(99, Math.round(100 - b.pct)));
+  const days = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'day' : 'days'}`;
   switch (b.key) {
     case 'longestHold':
-      return beat >= 99 ? 'Longest holder in the ground' : `Held longer than ${beat}% of real holders`;
+      if (hold && hold.maxDays > 0 && hold.days >= hold.maxDays) return hold.tiedAtMax > 1 ? `Joint longest holder (${days(hold.days)})` : `Longest holder in the ground (${days(hold.days)})`;
+      if (beat >= 99) return hold ? `Held longer than 99% of real holders (${days(hold.days)})` : 'Among the longest-holding 1% of real holders';
+      return `Held longer than ${beat}% of real holders`;
     case 'earliest':
-      return beat >= 99 ? 'First to arrive in the ground' : `Arrived before ${beat}% of real holders`;
+      return beat >= 99 ? 'Among the first 1% of real holders to arrive' : `Arrived before ${beat}% of real holders`;
     case 'entryVsMedian':
       return `Entry price lower than ${beat}% of real holders`;
     case 'streak':

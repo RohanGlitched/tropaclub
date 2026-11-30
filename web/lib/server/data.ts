@@ -178,10 +178,11 @@ export async function getSeatsResponse(symbol: string): Promise<{ body: BodyInit
   return file ? { body: JSON.stringify(file), source: 'mock' } : null;
 }
 
-// Real fans of one club, in rank order (rank = index + 1), as bare addresses. The seat file can be
-// several megabytes, so only this compact list is kept, for 15 minutes.
-const realMemo = new Map<string, { at: number; p: Promise<string[] | null> }>();
-export function getRealSeats(symbol: string): Promise<string[] | null> {
+// Real fans of one club, in rank order (rank = index + 1), as bare addresses with their unbroken
+// days held. The seat file can be several megabytes, so only these compact lists are kept, for 15 minutes.
+export interface RealSeats { a: string[]; hd: number[] }
+const realMemo = new Map<string, { at: number; p: Promise<RealSeats | null> }>();
+export function getRealSeats(symbol: string): Promise<RealSeats | null> {
   const hit = realMemo.get(symbol);
   if (hit && Date.now() - hit.at < 15 * 60_000) return hit.p;
   const p = (async () => {
@@ -190,11 +191,12 @@ export function getRealSeats(symbol: string): Promise<string[] | null> {
       // (outside Next's fetch: this runs inside cached page renders too, see rawget.ts)
       const res = await rawGet(`${BASE}/tokens/${encodeURIComponent(symbol)}.json`, { timeoutMs: 12000 });
       if (res.status !== 200) return null;
-      const file = JSON.parse(res.text) as { seats?: { a?: string; k?: string }[] };
-      const out: string[] = [];
+      const file = JSON.parse(res.text) as { seats?: { a?: string; k?: string; holdDays?: number }[] };
+      const out: RealSeats = { a: [], hd: [] };
       for (const x of file.seats ?? []) {
         if (x.k !== 'real') break; // real fans come first
-        out.push(typeof x.a === 'string' ? x.a : '');
+        out.a.push(typeof x.a === 'string' ? x.a : '');
+        out.hd.push(typeof x.holdDays === 'number' && isFinite(x.holdDays) ? x.holdDays : 0);
       }
       return out;
     } catch {
@@ -209,18 +211,30 @@ export function getRealSeats(symbol: string): Promise<string[] | null> {
 
 /** The fans sitting either side of a rank, or null if the seat list is slow or missing. */
 export async function getNeighbours(symbol: string, rank: number, ms = 2500): Promise<{ rank: number; address: string }[] | null> {
-  const list = await Promise.race([getRealSeats(symbol), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
-  if (!list) return null;
+  const seats = await Promise.race([getRealSeats(symbol), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+  if (!seats) return null;
+  const list = seats.a;
   return [rank - 2, rank - 1, rank + 1, rank + 2]
     .filter((r) => r >= 1 && r <= list.length && /^0x[0-9a-f]{40}$/.test(list[r - 1]))
     .map((r) => ({ rank: r, address: list[r - 1] }));
+}
+
+/**
+ * How long the real holder at `rank` has held, against the longest hold in the ground and how many
+ * share it: what "Joint longest holder (105 days)" needs. Null if the seat list is slow or missing.
+ */
+export async function getHoldInfo(symbol: string, rank: number, ms = 2500): Promise<{ days: number; maxDays: number; tiedAtMax: number } | null> {
+  const seats = await Promise.race([getRealSeats(symbol), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+  if (!seats || rank < 1 || rank > seats.hd.length) return null;
+  const maxDays = seats.hd.reduce((m, d) => Math.max(m, d), 0);
+  return { days: seats.hd[rank - 1]!, maxDays, tiedAtMax: seats.hd.filter((d) => d === maxDays).length };
 }
 
 /** A few real fans for the "try a fan" chips: taken from the busiest club's seat list when data is live. */
 export async function getExamples(): Promise<string[]> {
   const index = await getIndex();
   if (index.source === 'mock') return mockExamples();
-  const real = ((await getRealSeats(index.data.tokens[0].symbol)) ?? []).filter((a) => /^0x[0-9a-f]{40}$/.test(a) && !/^0x0{20}|dead$/i.test(a));
+  const real = ((await getRealSeats(index.data.tokens[0].symbol))?.a ?? []).filter((a) => /^0x[0-9a-f]{40}$/.test(a) && !/^0x0{20}|dead$/i.test(a));
   if (real.length < 3) return [];
   // one early fan, one from the middle, one recent: spread across the ground
   return [real[Math.floor(real.length * 0.04)], real[Math.floor(real.length * 0.45)], real[Math.floor(real.length * 0.85)]];
@@ -355,6 +369,14 @@ function cleanWindow(raw: unknown): MoversWindow | null {
   const rows = (v: unknown) => (Array.isArray(v) ? v.map(cleanMover).filter((r): r is MoverRow => !!r) : []);
   const pctMinBase = Math.max(1, num(w.pctMinBase, 10));
   const t = (w.totals && typeof w.totals === 'object' ? w.totals : {}) as Record<string, unknown>;
+  const bySymbol: Record<string, [number, number, number]> = {};
+  if (w.bySymbol && typeof w.bySymbol === 'object') {
+    for (const [sym, v] of Object.entries(w.bySymbol as Record<string, unknown>)) {
+      if (!Array.isArray(v) || v.length !== 3) continue;
+      const [a, b, c] = v.map(count);
+      if (a != null && b != null && c != null) bySymbol[sym] = [a, b, c];
+    }
+  }
   return {
     window: w.window,
     from: w.from,
@@ -366,6 +388,7 @@ function cleanWindow(raw: unknown): MoversWindow | null {
     byChangePct: rows(w.byChangePct).filter((r) => r.changePct != null && r.realFansThen >= pctMinBase),
     pctMinBase,
     byNewRealFans: rows(w.byNewRealFans).filter((r) => r.newRealFans > 0),
+    ...(Object.keys(bySymbol).length ? { bySymbol } : {}),
     totals: {
       realFansNow: num(t.realFansNow), realFansThen: num(t.realFansThen), realFansChange: num(t.realFansChange),
       holdersNow: num(t.holdersNow), holdersThen: num(t.holdersThen), holdersChange: num(t.holdersChange),
@@ -373,6 +396,31 @@ function cleanWindow(raw: unknown): MoversWindow | null {
       newWallets: num(t.newWallets), newBuyerWallets: num(t.newBuyerWallets),
     },
   };
+}
+
+/**
+ * One wording everywhere: "net" for a change in real holders (new minus those who left), "gross" for
+ * new real holders, and what "first stock token" counts. Feeds written before the indexer said so
+ * themselves are reworded here; a sentence already worded that way is left alone.
+ */
+export function clarifyNotable(key: string, text: string): string {
+  if (key.startsWith('top-gain-') && !/ net /.test(text)) return text.replace(/gained ([\d,]+) real (holders?) (in the last [^,]+),/, 'gained a net $1 real $2 $3 (new real holders minus those who left),');
+  if (key.startsWith('top-new-') && !/gross/.test(text)) return text.replace(/new real (holders?) (in the last [^,]+),/, 'new real $1 $2 (gross, before those who left),');
+  if (key.startsWith('new-wallets-') && !/transfer/.test(text)) return text.replace(/first stock token (in the last (?:24 hours|7 days)) and/, 'first stock token $1, by a buy or any transfer in, and');
+  if (key.startsWith('total-') && !/ net /.test(text)) return text.replace(/, (up|down) ([\d,]+) (in the last .+)\.$/, (_m, d: string, n: string, rest: string) => `, a net ${d === 'up' ? 'rise' : 'fall'} of ${n} ${rest}.`);
+  return text;
+}
+
+/** The 7-day change of one ground on the movers baseline (the same numbers as /attendance), or null. */
+export function moverWeek(m: MoversFile | null, symbol: string): { then: number; now: number; net: number; newReal: number; from: string; to: string } | null {
+  const w = m?.windows.find((x) => x.window === '7d');
+  if (!w) return null;
+  const v = w.bySymbol?.[symbol];
+  const row = v ? { then: v[0], now: v[1], newReal: v[2] } : (() => {
+    const r = [...w.byChange, ...w.byNewRealFans, ...w.byChangePct].find((x) => x.symbol === symbol);
+    return r ? { then: r.realFansThen, now: r.realFansNow, newReal: r.newRealFans } : null;
+  })();
+  return row ? { ...row, net: row.now - row.then, from: w.from, to: w.to } : null;
 }
 
 /** movers.json, checked. Null when nothing in it is usable. */
@@ -387,7 +435,7 @@ export function cleanMovers(raw: unknown): MoversFile | null {
     const r = n as Record<string, unknown>;
     if (typeof r.key !== 'string' || typeof r.text !== 'string' || !r.text.trim()) continue;
     if (r.window !== '24h' && r.window !== '7d' && r.window !== 'now') continue;
-    notable.push({ key: r.key, window: r.window, symbol: typeof r.symbol === 'string' && r.symbol ? r.symbol : undefined, value: num(r.value), text: r.text.trim() });
+    notable.push({ key: r.key, window: r.window, symbol: typeof r.symbol === 'string' && r.symbol ? r.symbol : undefined, value: num(r.value), text: clarifyNotable(r.key, r.text.trim()) });
   }
   if (!windows.length && !notable.length) return null;
   return { asOf: m.asOf, block: num(m.block), windows, notable };
@@ -401,14 +449,18 @@ export async function getMovers(): Promise<MoversFile | null> {
   }
 }
 
-/** The one line for the home page: new wallets this week first, then the 7-day total, then any 7-day line. */
+/**
+ * The one line for the home page: the 7-day real-holder total first (the count this site is about),
+ * then any 7-day line. "Received their first stock token" (any transfer in) is not picked, so the home
+ * page never shows two different "first-time" counts (the buyers chart counts exchange buys).
+ */
 export function pickHomeNotable(m: MoversFile | null): NotableLine | null {
   if (!m) return null;
-  for (const key of ['new-wallets-7d', 'total-7d', 'top-new-7d', 'top-gain-7d']) {
+  for (const key of ['total-7d', 'top-new-7d', 'top-gain-7d']) {
     const hit = m.notable.find((n) => n.key === key);
     if (hit) return hit;
   }
-  return m.notable.find((n) => n.window === '7d') ?? null;
+  return m.notable.find((n) => n.window === '7d' && !n.key.startsWith('new-wallets')) ?? null;
 }
 
 export { mockShard };

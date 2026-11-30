@@ -9,6 +9,10 @@ import Term from '@/components/nav/Term';
 import { Crumbs, NextStrip } from '@/components/nav/Wayfinding';
 import PageSections from '@/components/nav/PageSections';
 import Anchor from '@/components/nav/Anchor';
+import ExamplePanel, { BaseWide } from '@/components/ExamplePanel';
+import { splitWeeks } from '@/lib/weeks';
+import { nowState } from '@/lib/now';
+import { utcWhen } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Stats: Tropa Club’s own numbers',
@@ -27,7 +31,8 @@ export default async function StatsPage() {
       return { s, approvals: approvals.length, clubs };
     }, 25_000),
   ]);
-  const lastWeek = crowd.weeklyBuyers[crowd.weeklyBuyers.length - 1];
+  // headline numbers use the last complete week, never the few hours of the week still running
+  const { last: lastWeek } = splitWeeks(crowd.weeklyBuyers, crowd.asOf || index.asOf);
   const seatsHeld = index.tokens.reduce((a, t) => a + t.realFans, 0);
 
   if (!res) {
@@ -50,6 +55,9 @@ export default async function StatsPage() {
   const stockWith = stockAll.filter((c) => c.memberCount > 0).length;
   const retention = s.retention.filter((c) => c.eligible > 0);
   const gw0 = s.gw0Retention.filter((c) => c.eligible > 0);
+  const noTeam = s.exclusions.length === 0;
+  const NO_TEAM = 'No team wallet has bought; any we use will be listed here first.';
+  const gwNow = nowState().gw;
 
   return (
     <main id="main">
@@ -65,7 +73,7 @@ export default async function StatsPage() {
         <Crumbs trail={[{ label: 'Stats' }]} />
         <h1>Tropa Club&rsquo;s own numbers</h1>
         <p className="lede">
-          How many people have bought through Tropa Club and kept holding, counted from public Base records. Only transactions the member signed are counted, and only buys tagged with our <Term id="builder-code">Builder Code</Term> (a label Base uses to credit an app). Team wallets are left out and listed below.
+          How many people have bought through Tropa Club and kept holding, counted from public Base records. Only transactions the member signed are counted, and only buys tagged with our <Term id="builder-code">Builder Code</Term> (a label Base uses to credit an app). {noTeam ? `Team wallets are left out of every number. ${NO_TEAM}` : 'Team wallets are left out and listed below.'}
         </p>
         <p className="hero-cta"><a className="btn" href="#how">See how we count</a></p>
         <p className="asof">Club numbers are live. Stock token holders were counted {fmtDate(index.asOf, true)}.</p>
@@ -77,17 +85,34 @@ export default async function StatsPage() {
             <p className="opens"><BuyWhen state={buyState()} /></p>
             <h2>No buy has gone through Tropa Club yet<Anchor id="buys" label="Before the first buy" /></h2>
             <p>
-              From the first buy, this page counts how many people bought, how many buys and approvals carry Builder Code <code>{BUILDER_CODE}</code>, total dollars, and how many buyers still hold after 1, 3 and 7 days. Nothing is shown here until it has been measured.
+              From the first buy, this page counts how many people bought, how many buys and approvals carry Builder Code <code>{BUILDER_CODE}</code>, total dollars, and how many buyers still hold after 1, 3 and 7 days. Nothing is shown here until it has been measured: today every Tropa Club number is 0.
             </p>
             <p><a href={DOCS_URL} rel="noopener">How each number is counted</a></p>
           </div>
-          <h3 className="table-title crowd-title">Stock token holders today (not Tropa Club buys)</h3>
+          <ExamplePanel title="What this section will look like" note="Made-up numbers for a small first week, to show the layout. Not real buys; the real numbers above are 0.">
+            <dl className="figures">
+              <div><dt>Club members</dt><dd className="num">14</dd><p>In 3 friend clubs.</p></div>
+              <div><dt>People who bought</dt><dd className="num">9</dd><p>Wallets with a counted buy.</p></div>
+              <div><dt>Builder Code buys</dt><dd className="num">12</dd><p>Every one carrying <code>{BUILDER_CODE}</code>.</p></div>
+              <div><dt>Total dollars</dt><dd className="num">$131</dd><p>Paid from members&rsquo; own wallets.</p></div>
+            </dl>
+            <table className="mini-table">
+              <caption className="sr">Example hold rates, not real</caption>
+              <thead><tr><th scope="col">Still holding after</th><th scope="col" className="r">Eligible</th><th scope="col" className="r">Still holding</th><th scope="col" className="r">Rate</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1 day</th><td className="r num">9</td><td className="r num">9</td><td className="r num">100%</td></tr>
+                <tr><th scope="row">3 days</th><td className="r num">8</td><td className="r num">7</td><td className="r num">88%</td></tr>
+                <tr><th scope="row">7 days</th><td className="r num">6</td><td className="r num">5</td><td className="r num">83%</td></tr>
+              </tbody>
+            </table>
+          </ExamplePanel>
+          <h3 className="table-title crowd-title"><BaseWide /> Stock token holders and buyers</h3>
           <dl className="figures">
             <div><dt>Wallets that are real holders</dt><dd className="num">{fmtInt(crowd.realWallets)}</dd><p>{fmtInt(seatsHeld)} real holdings across {index.tokens.length} tokens.</p></div>
-            <div><dt>Buyers last week</dt><dd className="num">{lastWeek ? fmtInt(lastWeek.buyers) : '—'}</dd><p>Wallets that bought any stock token on an exchange.</p></div>
-            <div><dt>First-time buyers last week</dt><dd className="num">{lastWeek ? fmtInt(lastWeek.newBuyers) : '—'}</dd><p>Wallets buying a stock token for the first time.</p></div>
+            <div><dt>Buyers last full week</dt><dd className="num">{lastWeek ? fmtInt(lastWeek.buyers) : '—'}</dd><p>{lastWeek ? <>Week of {fmtDate(lastWeek.weekStart)} (Monday to Sunday, UTC). </> : null}Wallets that bought any stock token on an exchange.</p></div>
+            <div><dt>First-time buyers last full week</dt><dd className="num">{lastWeek ? fmtInt(lastWeek.newBuyers) : '—'}</dd><p>Of those, wallets buying a stock token on an exchange for the first time.</p></div>
           </dl>
-          <p className="muted small">These three come from the stock rankings, not from Tropa Club buys.</p>
+          <p className="muted small">These three cover every wallet on Base, from the stock rankings. They are not Tropa Club buys.</p>
         </section>
       ) : (
         <section className="wrap section-tight" id="buys" aria-label="Builder Code counter">
@@ -151,7 +176,7 @@ export default async function StatsPage() {
                   </tbody>
                 </table>
               ) : (
-                <p className="notice">The first week-on-week figure appears when gameweek 1 closes on Fri 4 Dec.</p>
+                <p className="notice">The first week-on-week figure appears at the close after a gameweek with buys{gwNow ? <>; the next close is {utcWhen(new Date(gwNow.cutAt * 1000).toISOString())}</> : null}.</p>
               )}
               {(s.twoPlus.buyers > 0 || s.callups > 0) && (
                 <dl className="figures figures-2">
@@ -172,6 +197,7 @@ export default async function StatsPage() {
             <dl className="figures figures-2 figures-lead">
               <div><dt>Clubs started</dt><dd className="num">{fmtInt(league.length)}</dd><p>Friend clubs: {fmtInt(s.clubs.private)} private, {fmtInt(s.clubs.pickup)} pick-up. Open clubs are not counted here.</p></div>
               <div><dt>Club memberships</dt><dd className="num">{fmtInt(totalSeats)}</dd><p>Across all clubs, open clubs included. One wallet can be in several. Joining needs no buy.</p></div>
+              <div><dt>Playing clubs{s.clubs.gw ? `, ${s.clubs.gw}` : ''}</dt><dd className="num">{fmtInt(s.clubs.clubsWith3Played)}</dd><p>Friend clubs with 3 or more members who bought in this gameweek. Members on the Bench don&rsquo;t count. {fmtInt(s.clubs.clubsWith3Members)} {s.clubs.clubsWith3Members === 1 ? 'club has' : 'clubs have'} 3 or more members.</p></div>
             </dl>
             {totalSeats > 0 ? (
               <>
@@ -191,7 +217,7 @@ export default async function StatsPage() {
           </div>
           <div className="split-text">
             <h2>Do clubs help people keep holding?</h2>
-            <p><strong>Published Thu Dec 3</strong>, once the first members reach day 7.</p>
+            <p><strong>Published 7 days after the first members join and buy.</strong>{pre ? ' No club member has bought yet, so the group is empty for now (n = 0).' : ''}</p>
             <p>We&rsquo;ll compare club members with similar first-time buyers of the same token in the same week who didn&rsquo;t join. A second comparison group is first-time buyers that week who were paid a trading reward (cashback) by another app, found from their public claims on the Merkl reward contract. The method was fixed before any data existed.</p>
             <p className="muted small">This shows a pattern, not proof: people choose to join. <a href={`${DOCS_URL}/retention-evidence`} rel="noopener">Read the method in the docs</a></p>
           </div>
@@ -218,7 +244,7 @@ export default async function StatsPage() {
                 ))}
               </ul>
             ) : (
-              <p className="notice">No wallet is excluded yet. Founder and test wallets are added here before they are used, so they never reach a count.</p>
+              <p className="notice">{NO_TEAM} Founder and test wallets are added to this list before they are used, so they never reach a count.</p>
             )}
           </div>
         </div>

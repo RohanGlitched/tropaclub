@@ -10,6 +10,7 @@ export default defineConfig({
       { find: /^@shared\/(.*)$/, replacement: path.join(here, '../shared/$1') },
       { find: /^@tropaclub\/buy$/, replacement: path.join(here, '../buy/src/index.ts') },
       { find: /^@tropaclub\/clubs$/, replacement: path.join(here, '../clubs/src/index.ts') },
+      { find: /^@clubs\/(.*)$/, replacement: path.join(here, '../clubs/src/$1') },
     ],
   },
   test: { include: ['test/**/*.test.ts'] },

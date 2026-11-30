@@ -2081,3 +2081,148 @@ abbr.ref {
 .board-note {
   margin-top: 16px;
 }
+
+/* example club (/club/demo): made-up data, labelled so it is never taken for a real club */
+.demo-banner {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 24px;
+  padding: 16px clamp(16px, 2.5vw, 24px);
+  background: var(--stage);
+  color: var(--chalk);
+  border-left: 8px solid var(--flare);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.demo-banner p {
+  max-width: 72ch;
+  color: #c9cbee;
+}
+.demo-banner .demo-banner-title {
+  font: 700 clamp(1.25rem, 1rem + 1vw, 1.5625rem)/1.15 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--chalk);
+}
+.demo-banner-link {
+  color: var(--sky);
+  font: 600 1rem var(--display);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.demo-banner-link:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+.tag.demo-tag {
+  margin: 0 0 0 10px;
+  padding: 4px 7px 3px;
+  font-size: 0.6875rem;
+  vertical-align: 0.3em;
+  box-shadow: inset 0 0 0 1.5px var(--flare);
+}
+h1 .tag.demo-tag {
+  vertical-align: 0.6em;
+}
+.demo-wallets {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.demo-callup h4 {
+  overflow-wrap: anywhere;
+}
+.league-table .c-club .demo-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--ink);
+}
+.league-table .c-club .demo-lead > span {
+  font: 600 1.125rem/1.15 var(--display);
+}
+.league-table .c-club .demo-lead small {
+  display: block;
+  font: 500 0.8125rem var(--display);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.demo-fixtures {
+  display: grid;
+  border-top: 1px solid var(--line-2);
+}
+.demo-fixtures li {
+  display: grid;
+  grid-template-columns: minmax(150px, 2fr) minmax(0, 5fr) minmax(90px, 1.2fr) minmax(80px, 1fr);
+  gap: 8px 20px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.demo-fixtures li[data-now] {
+  border-left: 5px solid var(--ink);
+  padding-left: 12px;
+}
+.demo-fx-gw {
+  font: 600 0.9375rem var(--display);
+  color: var(--ink-2);
+}
+.demo-fx-vs b {
+  display: block;
+  font: 600 1.125rem/1.2 var(--display);
+}
+.demo-fx-vs small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+.demo-fx-score {
+  font: 700 1.25rem var(--display);
+  text-align: right;
+}
+.demo-fx-state {
+  font: 600 0.75rem var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--ink-2);
+}
+@media (min-width: 1021px) {
+  .steps.demo-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .demo-fixtures li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .demo-fx-gw,
+  .demo-fx-vs {
+    grid-column: 1 / -1;
+  }
+  .demo-fx-score {
+    text-align: left;
+  }
+}
+
+/* /clubs head: the text, and the sample Matchday card beside it on wide screens */
+.clubs-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+.clubs-head-card {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .clubs-head {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .clubs-head-card {
+    display: block;
+    padding-top: clamp(24px, 3vw, 40px);
+  }
+  .clubs-head-card .caption {
+    margin-top: 10px;
+  }
+}

@@ -86,9 +86,9 @@ describe('movers', () => {
     expect(m.notable.map((n) => n.key)).toEqual(['total-7d', 'new-wallets-7d']);
   });
 
-  it('picks the new-wallets line for the home page, then falls back', () => {
-    expect(pickHomeNotable(cleanMovers(file))!.key).toBe('new-wallets-7d');
-    expect(pickHomeNotable(cleanMovers({ ...file, notable: file.notable.slice(0, 1) }))!.key).toBe('total-7d');
+  it('picks the 7-day real-holder total for the home page, never the "first stock token" line', () => {
+    expect(pickHomeNotable(cleanMovers(file))!.key).toBe('total-7d');
+    expect(pickHomeNotable(cleanMovers({ ...file, notable: file.notable.slice(1) }))).toBeNull();
     expect(pickHomeNotable(null)).toBeNull();
   });
 
@@ -96,5 +96,27 @@ describe('movers', () => {
     expect(cleanMovers(null)).toBeNull();
     expect(cleanMovers({ asOf: 'soon', windows: [] })).toBeNull();
     expect(cleanMovers({ asOf: AS_OF, windows: [], notable: [] })).toBeNull();
+  });
+});
+
+
+describe('net and gross wording, and one 7-day baseline', async () => {
+  const { clarifyNotable, moverWeek } = await import('../lib/server/data');
+  it('rewords old feed sentences once, and leaves new ones alone', () => {
+    expect(clarifyNotable('top-gain-7d', 'NVDAc gained 274 real holders in the last 7 days, the most of any ground.')).toBe('NVDAc gained a net 274 real holders in the last 7 days (new real holders minus those who left), the most of any ground.');
+    expect(clarifyNotable('top-new-7d', 'NVDAc added 300 new real holders in the last 7 days, the most of any ground.')).toBe('NVDAc added 300 new real holders in the last 7 days (gross, before those who left), the most of any ground.');
+    expect(clarifyNotable('new-wallets-7d', '1,649 wallets received their first stock token in the last 7 days and still hold it.')).toBe('1,649 wallets received their first stock token in the last 7 days, by a buy or any transfer in, and still hold it.');
+    expect(clarifyNotable('total-7d', 'Across all 138 grounds there are 9,613 real holder seats, up 771 in the last 7 days.')).toBe('Across all 138 grounds there are 9,613 real holder seats, a net rise of 771 in the last 7 days.');
+    const done = 'NVDAc gained a net 274 real holders in the last 7 days (new real holders minus those who left), the most of any ground.';
+    expect(clarifyNotable('top-gain-7d', done)).toBe(done);
+  });
+  it('reads a ground 7-day change from the movers baseline', () => {
+    const m = cleanMovers({
+      asOf: AS_OF,
+      windows: [{ window: '7d', from: '2026-11-23T06:00:00.000Z', to: AS_OF, hours: 168, baselineBlock: 1, pctMinBase: 10, byChange: [], byChangePct: [], byNewRealFans: [], bySymbol: { NVDAc: [1686, 1960, 300], BAD: [1, 2] }, totals: {} }],
+      notable: [],
+    });
+    expect(moverWeek(m, 'NVDAc')).toEqual({ then: 1686, now: 1960, net: 274, newReal: 300, from: '2026-11-23T06:00:00.000Z', to: AS_OF });
+    expect(moverWeek(m, 'BAD')).toBeNull();
   });
 });

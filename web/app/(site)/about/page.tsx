@@ -11,20 +11,27 @@ import Term from '@/components/nav/Term';
 import { GLOSSARY, type TermId } from '@/lib/glossary';
 import { fmtDate, fmtInt } from '@/lib/format';
 import { CAPS_COPY_LINK, SEASON_PATH } from '@/lib/season';
-import { BUILDER, BUILDER_CODE, BUILDER_CODE_DOCS, BUY_ROUTER, CHANGELOG, FIXTURE_SHORT, OPENS, PAY_WITH, REAL_FAN_LINE, REGION_LINE, REPO_URL, RULE_LINE, SLIPSTREAM_FACTORY_LIST, TWO_THINGS, UPCOMING, X_URL, DOCS_URL, basescan, groundName, openClubName } from '@/lib/site';
+import { BUILDER, BUILDER_CODE, BUILDER_CODE_DOCS, BUY_ROUTER, FIXTURE_SHORT, LAUNCH_AT, OPENS, PAY_WITH, REAL_FAN_LINE, REGION_LINE, REPO_URL, RULE_LINE, SLIPSTREAM_FACTORY_LIST, TWO_THINGS, X_URL, DOCS_URL, basescan, changelogAt, groundName, openClubName } from '@/lib/site';
+import { pairedLine } from '@/lib/now';
 
 /** The site glossary terms, in reading order. */
 const GLOSSARY_ORDER: TermId[] = ['stock-token', 'ground', 'holders', 'real-fan', 'ghost-seat', 'attendance', 'ticket', 'weekly-run', 'club', 'stock-club', 'gameweek', 'bench', 'matchday', 'payday-streak', 'fixture', 'caps', 'season-1', 'scout'];
 
-export const revalidate = 60;
+// Rendered per request: the counts and the dated lines must be current, never a copy from the build.
+export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'How it works: real holders, clubs and the rules we keep',
   description: 'Tropa Club does two things: it counts who really holds each stock token on Base, and it lets friends each buy about $10 a week from their own wallets. How both work, and the rules it keeps: no advice, no ranking by size, no custody.',
 };
 
 export default async function AboutPage() {
-  const [{ data: index }, { data: stats }] = await Promise.all([getIndex(), getStats()]);
+  const [{ data: index, source }, { data: stats, source: statsSource }] = await Promise.all([getIndex(), getStats()]);
   const top = index.tokens[0];
+  // numbers only from the live feed; while it is unreachable the text says the same without them
+  const live = source === 'live';
+  const liveStats = live && statsSource === 'live';
+  const opened = Date.now() >= Date.parse(LAUNCH_AT);
+  const log = changelogAt();
   return (
     <>
       <main id="main">
@@ -47,7 +54,7 @@ export default async function AboutPage() {
           <Crumbs trail={[{ label: 'How it works' }]} />
           <h1>How Tropa Club works</h1>
           <p className="lede">
-            Tropa Club does two things. It counts who really holds each Coinbase <Term id="stock-token">stock token</Term> on Base, and from {OPENS} it lets friends each buy about $10 a week from their own wallets and track it together.
+            Tropa Club does two things. It counts who really holds each Coinbase <Term id="stock-token">stock token</Term> on Base, and it lets friends each buy about $10 a week from their own wallets and track it together{opened ? <> (buying opened {OPENS})</> : <>, from {OPENS}</>}.
           </p>
           <p className="hero-cta"><Link className="btn btn-accent" href="/#find">Check my wallet</Link><Link className="btn" href="/clubs#start">Start a club with friends</Link></p>
         </section>
@@ -78,7 +85,7 @@ export default async function AboutPage() {
 
             <h2 id="idea">The idea<Anchor id="idea" label="The idea" /></h2>
             <p>
-              Every stock token is drawn as a football ground, and every wallet holding it as a seat in that ground. In the {groundName(top.name, top.symbol)}, {fmtInt(top.holdersTotal)} wallets hold {top.symbol}, but only {fmtInt(top.realFans)} are real holders. The picture makes one point: a holder count is not a crowd.
+              Every stock token is drawn as a football ground, and every wallet holding it as a seat in that ground. {live ? <>In the {groundName(top.name, top.symbol)}, at the count of {fmtDate(index.asOf, true)}, {fmtInt(top.holdersTotal)} wallets hold {top.symbol}, but only {fmtInt(top.realFans)} are real holders.</> : <>In the biggest grounds, only about one holder wallet in ten is a real holder.</>} The picture makes one point: a holder count is not a crowd.
             </p>
             <div className="rail" aria-hidden="true">
               {index.tokens.slice(0, 8).map((t, i) => (
@@ -88,15 +95,15 @@ export default async function AboutPage() {
 
             <h2 id="method">Data method<Anchor id="method" label="Data method" /></h2>
             <ol className="method">
-              <li><h3>Replay every transfer</h3><p>All Transfer logs of the {stats.tokensMinted || index.tokens.length} minted Coinbase stock tokens are read from Base, starting at the first mint on 12 Aug 2026, and replayed into balances. Replayed supply is checked against the reported total supply for every token.</p></li>
+              <li><h3>Replay every transfer</h3><p>All Transfer logs of {liveStats && stats.tokensMinted ? <>the {fmtInt(stats.tokensMinted)}</> : 'all the'} minted Coinbase stock tokens are read from Base, starting at the first mint on 12 Aug 2026, and replayed into balances. Replayed supply is checked against the reported total supply for every token.</p></li>
               <li><h3>Price each balance</h3><p>A balance is valued at the exchange (DEX) price of the token&rsquo;s most liquid pool at the time of the count. That price already includes the token&rsquo;s split and dividend <Term id="multiplier">multiplier</Term>. Tokens with no liquid pool have no dollar value and no $10 line.</p></li>
               <li><h3>Tell people from code</h3><p>Each address is checked for contract code. Plain wallets, delegated wallets and smart wallets (the kind wallet apps create) count as people. Pools, vaults, routers and other contracts do not.</p></li>
               <li><h3>Set giveaways aside</h3><p>Some contracts send small amounts to thousands of wallets. A wallet whose every incoming transfer came from one of those, with no purchase of its own, is &ldquo;airdrop-only&rdquo;.</p></li>
-              <li><h3>Count the real holders</h3><p>A real holder (real fan) holds $10 or more, is a person&rsquo;s wallet, and is not airdrop-only. The real share (attendance) is real holders divided by all holders.</p></li>
+              <li><h3>Count the real holders</h3><p>A real holder holds $10 or more, is a person&rsquo;s wallet, and is not airdrop-only. The real share (attendance) is real holders divided by all holders.</p></li>
               <li><h3>Count the buyers</h3><p>A weekly buyer is a wallet that ends up with tokens from an exchange purchase in that week. Wallets with more than 50 swaps in the week are treated as bots and left out.</p></li>
             </ol>
             <p>
-              Across all tokens, {fmtInt(stats.holdersTotal)} wallets hold something and {fmtInt(stats.realWallets)} are real holders of at least one. The current count is from {fmtDate(index.asOf, true)}. The files behind every page are public: see the <Link href="/attendance#feed">free JSON feed</Link>.
+              {liveStats ? <>Across all tokens, at the count of {fmtDate(stats.asOf || index.asOf, true)}, {fmtInt(stats.holdersTotal)} wallets hold something and {fmtInt(stats.realWallets)} are real holders of at least one. </> : <>The live counts are not answering just now; every number is on the <Link href="/attendance">stock rankings</Link> once they are. </>}The count is redone about every 6 hours, and the files behind every page are public: see the <Link href="/attendance#feed">free JSON feed</Link>.
             </p>
 
             <h2 id="seats">Grounds and tickets<Anchor id="seats" label="Grounds and tickets" /></h2>
@@ -111,7 +118,7 @@ export default async function AboutPage() {
             </p>
 
             <div className="clubs-only">
-              <h2 id="clubs">Clubs, from {OPENS}<Anchor id="clubs" label="Clubs" /></h2>
+              <h2 id="clubs">Clubs<Anchor id="clubs" label="Clubs" /></h2>
               <p>
                 A club is a group of friends who each buy about $10 of stock tokens a week from their own wallets, paid in {PAY_WITH}. There is no shared pot. {RULE_LINE} Each member also keeps a <Term id="payday-streak">payday streak</Term>, a habit badge that never changes a score.
               </p>
@@ -119,7 +126,7 @@ export default async function AboutPage() {
                 Members who haven&rsquo;t bought this week show as &ldquo;on the Bench&rdquo;. A teammate can send them a one-tap nudge on WhatsApp or Telegram.
               </p>
               <p>
-                From Mon Nov 30, clubs of 3 or more are paired each week with a club of a similar size. {FIXTURE_SHORT} <Link href="/clubs#how-scored">How a club is scored</Link>. Returns are for bragging rights only: no prize ever depends on them.
+                {pairedLine()}. {FIXTURE_SHORT} <Link href="/clubs#how-scored">How a club is scored</Link>. Returns are for bragging rights only: no prize ever depends on them.
               </p>
               <p>
                 Each stock token also has an open club, like the {openClubName(top.name, top.symbol)}, that anyone can join for free. Open clubs are ranked separately, on how many members buy and keep a streak, never on returns. {REAL_FAN_LINE}
@@ -136,7 +143,7 @@ export default async function AboutPage() {
               <li><h3>History doesn&rsquo;t predict the future</h3><p>Every chart with history says it can&rsquo;t predict the future. Nothing here is advice.</p></li>
               <li><h3>Honest about where buying is offered</h3><p>{REGION_LINE} Grounds, tickets and stock rankings stay open everywhere too.</p></li>
               <li><h3>Public records only</h3><p>Everything shown comes from the public Base chain. No sign-in is needed to look, and lookups are not stored against a wallet.</p></li>
-              <li><h3>Attribution in the open</h3><p>From {OPENS}, buys made through Tropa Club carry <Term id="builder-code">Builder Code</Term> <code>{BUILDER_CODE}</code> (a public label Base uses to credit an app), so they can be counted. Founder and test wallets are kept out of every count and listed on the <Link href="/stats">stats page</Link>.</p></li>
+              <li><h3>Attribution in the open</h3><p>{opened ? <>Since buying opened {OPENS}, buys</> : <>From {OPENS}, buys</>} made through Tropa Club carry <Term id="builder-code">Builder Code</Term> <code>{BUILDER_CODE}</code> (a public label Base uses to credit an app), so they can be counted. Founder and test wallets are kept out of every count and listed on the <Link href="/stats">stats page</Link>.</p></li>
             </ul>
 
             <h2 id="privacy">Privacy<Anchor id="privacy" label="Privacy" /></h2>
@@ -174,10 +181,10 @@ export default async function AboutPage() {
 
             <h2 id="log">Changelog<Anchor id="log" label="Changelog" /></h2>
             <ul className="log log-wide">
-              {UPCOMING.map((c) => (
+              {log.next.map((c) => (
                 <li key={c.date}><b>{c.date}</b> <span><span className="tag tag-quiet">Next</span> {c.text}</span></li>
               ))}
-              {CHANGELOG.map((c, i) => (
+              {log.log.map((c, i) => (
                 <li key={`${c.date}-${i}`}><b>{c.date}</b> <span>{c.text}</span></li>
               ))}
             </ul>

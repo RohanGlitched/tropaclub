@@ -7,8 +7,15 @@ import { fmtDate, fmtInt, fmtPct } from '@/lib/format';
 const signed = (n: number) => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? `−${fmtInt(-n)}` : '0');
 const signedPct = (n: number) => (n > 0 ? `+${fmtPct(n)}` : n < 0 ? `−${fmtPct(-n)}` : '0%');
 
-/** "Real holders over time": the daily count since the ground opened, with a 7-day change line. */
-export default function GroundHistory({ history, symbol, club }: { history: History; symbol: string; club: string }) {
+/** One ground's 7-day change on the movers baseline (lib/server/data.ts moverWeek). */
+export interface MoverWeek { then: number; now: number; net: number; newReal: number; from: string; to: string }
+
+/**
+ * "Real holders over time": the daily count since the ground opened, with a 7-day change line. The
+ * change uses the movers baseline when there is one (`week`), the same numbers /attendance shows;
+ * otherwise the day-end counts, with that baseline named.
+ */
+export default function GroundHistory({ history, symbol, club, week: mw = null }: { history: History; symbol: string; club: string; week?: MoverWeek | null }) {
   const { points, partial, week, gaps, asOf } = history;
   const rows: DayRow[] = points.map((p) => [p.day, p.real, p.holders]);
   const first = points[0].day;
@@ -23,11 +30,18 @@ export default function GroundHistory({ history, symbol, club }: { history: Hist
         <p>
           The {club} counted at the end of every day (UTC) since it opened on {fmtDate(first)}. The top line is <Term id="real-fan">real holders</Term>; the lower one is every wallet with a balance. Point at a day, tap it or use the arrow keys to read it.
         </p>
-        {week && (
+        {mw ? (
           <p className="hh-week">
             <span className="tag tag-quiet">7 days</span>
-            <b className="num">{signed(week.diff)}</b> real holders
-            {week.pct != null && <> (<span className="num">{signedPct(week.pct)}</span>)</>} since the end of {fmtDate(week.thenDay)}
+            Net change <b className="num">{signed(mw.net)}</b> real holders
+            {mw.then > 0 && <> (<span className="num">{signedPct(Math.round((mw.net / mw.then) * 1000) / 10)}</span>)</>}: from <span className="num">{fmtInt(mw.then)}</span> at {fmtDate(mw.from, true)} to <span className="num">{fmtInt(mw.now)}</span> at {fmtDate(mw.to, true)}.
+            {' '}<span className="num">{fmtInt(mw.newReal)}</span> new real holders arrived in that time (gross); the rest of the difference is wallets that sold or fell under the $10 line. The same baseline as <a href="/attendance#movers">this week&rsquo;s movers</a>.
+          </p>
+        ) : week && (
+          <p className="hh-week">
+            <span className="tag tag-quiet">7 days</span>
+            Net change <b className="num">{signed(week.diff)}</b> real holders
+            {week.pct != null && <> (<span className="num">{signedPct(week.pct)}</span>)</>} since the end of {fmtDate(week.thenDay)} (UTC)
             {opened ? <>, when there were none: the ground opened on {fmtDate(first)}.</> : <>: from <span className="num">{fmtInt(week.then)}</span> to <span className="num">{fmtInt(week.now)}</span>.</>}
           </p>
         )}

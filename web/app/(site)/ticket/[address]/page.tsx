@@ -11,7 +11,10 @@ import Term from '@/components/nav/Term';
 import { Crumbs, NextStrip } from '@/components/nav/Wayfinding';
 import PageSections from '@/components/nav/PageSections';
 import Anchor from '@/components/nav/Anchor';
-import { getIndex, getNeighbours, getWallet } from '@/lib/server/data';
+import { getHoldInfo, getIndex, getNeighbours, getWallet } from '@/lib/server/data';
+import { basenames } from '@/lib/server/basename';
+import NowLine from '@/components/NowLine';
+import type { HoldInfo } from '@/lib/ticket';
 import { playedStamps, tryClubs } from '@/lib/server/clubs';
 import { honourStamps, walletHonours } from '@/lib/server/honours';
 import { sessionWallet } from '@/lib/server/session';
@@ -96,12 +99,18 @@ export default async function TicketPage({ params }: Params) {
     ...(topToken ? [{ label: groundName(topToken.name, topToken.symbol), href: groundPath(topToken.symbol) }] : []),
     { label: <span className="num">{shortAddr(address)}</span> },
   ];
-  const [neighbours, played, honours, viewer] = await Promise.all([
+  const [neighbours, played, honours, viewer, holds] = await Promise.all([
     top && topToken ? getNeighbours(top.symbol, top.rank!) : null,
     real.length ? playedStamps(address) : null,
     walletHonours(address),
     sessionWallet().catch(() => null),
+    // only a "longest hold" stat needs the ground's longest hold, to say "Longest" or "Joint longest" truly
+    Promise.all(real.map((e) => (e.bestStat?.key === 'longestHold' && e.rank ? getHoldInfo(e.symbol, e.rank).catch(() => null) : Promise.resolve(null)))),
   ]);
+  const holdOf = new Map<string, HoldInfo | null>(real.map((e, i) => [e.symbol, holds[i] ?? null]));
+  // Basenames, verified on Base; a slow lookup only leaves the short address
+  const names = await basenames([address, ...(neighbours ?? []).map((n) => n.address)]);
+  const myName = names.get(address) ?? null;
   const stamps = honourStamps(honours);
   // Your own ticket: the share post carries your scout link, and the shared page keeps ?s=<code>
   // so the preview stays this ticket. Anyone else's ticket is shared as it is.
@@ -140,8 +149,9 @@ export default async function TicketPage({ params }: Params) {
         <>
           <section className="wrap page-head ticket-head">
             <Crumbs trail={crumbs} />
-            <h1><span className="num addr">{shortAddr(address)}</span> is a real {real.length === 1 ? `${shortName(topToken.name, topToken.symbol)} holder` : `holder of ${real.length} stock tokens`}</h1>
+            <h1>{myName ? <>{myName} <span className="num addr muted">({shortAddr(address)})</span></> : <span className="num addr">{shortAddr(address)}</span>} is a real {real.length === 1 ? `${shortName(topToken.name, topToken.symbol)} holder` : `holder of ${real.length} stock tokens`}</h1>
             <p className="lede ticket-lede">Ranked by time held. <Link href="/about#method">What “real” means</Link></p>
+            <NowLine className="clubs-only" />
           </section>
           <section className="wrap tickets" id="tickets" aria-label="Tickets">
             {real.map((e, i) => {
@@ -149,10 +159,10 @@ export default async function TicketPage({ params }: Params) {
               return (
                 <div key={e.symbol} className="ticket-block">
                   <div className="ticket-stage">
-                    <Ticket address={address} entry={e} token={token} asOf={index.data.asOf} headingLevel={2} printIn={i === 0} stamp={played?.byToken.get(token.address.toLowerCase()) ?? null} badge={played?.badge} honours={stamps} />
+                    <Ticket address={address} entry={e} token={token} asOf={index.data.asOf} headingLevel={2} printIn={i === 0} stamp={played?.byToken.get(token.address.toLowerCase()) ?? null} badge={played?.badge} honours={stamps} hold={holdOf.get(e.symbol)} name={myName} />
                   </div>
                   <div className="ticket-actions">
-                    <ShareBar address={address} symbol={e.symbol} club={groundName(token.name, token.symbol)} line={statSentence(e.bestStat)} pageUrl={shareUrl} scoutLink={code ? scoutUrl(code) : null} />
+                    <ShareBar address={address} symbol={e.symbol} club={groundName(token.name, token.symbol)} line={statSentence(e.bestStat, holdOf.get(e.symbol))} pageUrl={shareUrl} scoutLink={code ? scoutUrl(code) : null} />
                     <Link className="btn" href={groundPath(e.symbol)}>See it in the stadium drawing</Link>
                     {i === 0 && <Link className="btn" href={`/statement/${address}`} prefetch={false}>Cost-basis statement</Link>}
                   </div>
@@ -194,7 +204,7 @@ export default async function TicketPage({ params }: Params) {
                 </li>
                 <li>
                   <h3>Get the &ldquo;Played&rdquo; stamp</h3>
-                  <p>Buy ${PLAY_USD} or more through Tropa Club in a week (a <Term id="gameweek">gameweek</Term>) and this ticket gets a &ldquo;Played&rdquo; stamp for that week, starting with week 0 (GW0), and it counts toward your <Term id="payday-streak">payday streak</Term>.</p>
+                  <p>Buy ${PLAY_USD} or more through Tropa Club in a week (a <Term id="gameweek">gameweek</Term>) and this ticket gets a &ldquo;Played&rdquo; stamp for that week, and it counts toward your <Term id="payday-streak">payday streak</Term>.</p>
                   <BuyCta token={topToken.address} symbol={topToken.symbol} state={state} openAt={openAt} standalone compact label={`Buy $10 more of ${topToken.symbol}`} />
                 </li>
               </ul>
@@ -209,7 +219,7 @@ export default async function TicketPage({ params }: Params) {
                 {neighbours.map((n) => (
                   <li key={n.address}>
                     <Pennant kit={kitFor(topToken.symbol)} width={18} />
-                    <Link href={`/ticket/${n.address}`} prefetch={false} className="num">{shortAddr(n.address)}</Link>
+                    <Link href={`/ticket/${n.address}`} prefetch={false} className="num">{names.get(n.address) ?? shortAddr(n.address)}</Link>
                     <span>Real holder {fmtInt(n.rank)}, {n.rank < top.rank! ? 'has held longer' : 'arrived after'}</span>
                   </li>
                 ))}

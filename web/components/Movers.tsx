@@ -35,6 +35,8 @@ export default function MoversStrip({ movers }: { movers: MoversFile }) {
   const byPct = w.byChangePct.filter((r) => (r.changePct ?? 0) > 0).slice(0, 5);
   if (!byNew.length && !byPct.length) return null;
   const since = fmtDate(w.from);
+  const sinceAt = fmtDate(w.from, true);
+  const net = (n: number) => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? `−${fmtInt(-n)}` : '0');
   // the two list leaders already have their own row, so their sentences are not repeated
   const shown = new Set([byNew.length ? 'top-new-7d' : '', byPct.length ? 'top-pct-7d' : '']);
   const notes = movers.notable.filter((n) => (n.window === '7d' || n.window === 'now') && !shown.has(n.key)).slice(0, 6);
@@ -43,26 +45,26 @@ export default function MoversStrip({ movers }: { movers: MoversFile }) {
     <section className="wrap movers" id="movers" aria-labelledby="movers-h">
       <div className="movers-head">
         <h2 className="h3" id="movers-h">This week&rsquo;s movers<Anchor id="movers" label="This week’s movers" /></h2>
-        <p className="asof">Last 7 days: {fmtDate(w.from, true)} to {fmtDate(w.to, true)}. Counts of real holders, not prices.</p>
+        <p className="asof">Last 7 days: {sinceAt} to {fmtDate(w.to, true)}, one baseline for every number here and on each ground. Counts of real holders, not prices. <b>New real holders</b> counts arrivals (gross); <b>net change</b> is arrivals minus wallets that sold or dropped under the $10 line.</p>
       </div>
       <div className="movers-grid">
         {byNew.length > 0 && (
           <div>
-            <h3 className="movers-title">Most new real holders</h3>
+            <h3 className="movers-title">Most new real holders (gross)</h3>
             <ol className="movers-list">
               {byNew.map((r) => (
-                <Row key={r.symbol} r={r} value={`+${fmtInt(r.newRealFans)}`} note={r.realFansThen === 0 ? `New ground this week, ${fmtInt(r.realFansNow)} real holders now` : `${fmtInt(r.realFansNow)} real holders now, ${fmtInt(r.realFansThen)} on ${since}`} />
+                <Row key={r.symbol} r={r} value={`+${fmtInt(r.newRealFans)}`} note={r.realFansThen === 0 ? `New ground this week, ${fmtInt(r.realFansNow)} real holders now` : `Net change ${net(r.change)}: ${fmtInt(r.realFansThen)} on ${since}, ${fmtInt(r.realFansNow)} now`} />
               ))}
             </ol>
-            <p className="muted small">A new real holder is a real holder today who first received that token after {since}.</p>
+            <p className="muted small">A new real holder is a real holder today who first received that token after {sinceAt}.</p>
           </div>
         )}
         {byPct.length > 0 && (
           <div>
-            <h3 className="movers-title">Biggest rise in real holders</h3>
+            <h3 className="movers-title">Biggest net rise in real holders</h3>
             <ol className="movers-list">
               {byPct.map((r) => (
-                <Row key={r.symbol} r={r} value={`+${fmtPct(r.changePct, r.changePct! >= 100 ? 0 : 1)}`} note={`From ${fmtInt(r.realFansThen)} to ${fmtInt(r.realFansNow)} real holders`} />
+                <Row key={r.symbol} r={r} value={`+${fmtPct(r.changePct, r.changePct! >= 100 ? 0 : 1)}`} note={`Net ${net(r.change)}: from ${fmtInt(r.realFansThen)} to ${fmtInt(r.realFansNow)} real holders`} />
               ))}
             </ol>
             <p className="muted small">Only grounds that had at least {fmtInt(w.pctMinBase)} real holders on {since} count for the % rise.</p>
@@ -88,7 +90,7 @@ export function HomeNotable({ line, asOf }: { line: NotableLine; asOf: string })
     <div className="wrap live-line-wrap">
       <p className="live-line">
         <span className="tag tag-quiet">{tag}</span>
-        <span><NotableText line={line} /> <span className="muted small">As of {fmtDate(asOf, true)}.</span> <Link href="/attendance#movers" prefetch={false}>This week&rsquo;s movers</Link></span>
+        <span><NotableText line={line} /> <span className="muted small">All of Base, not Tropa Club users. As of {fmtDate(asOf, true)}.</span> <Link href="/attendance#movers" prefetch={false}>This week&rsquo;s movers</Link></span>
       </p>
     </div>
   );

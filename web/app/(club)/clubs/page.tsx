@@ -14,6 +14,8 @@ import { getIndex, getStats } from '@/lib/server/data';
 import PreSeason from '@/components/PreSeason';
 import LookBeforeConnect from '@/components/LookBeforeConnect';
 import { SeasonBanner } from '@/components/season/CapsCopy';
+import NowLine from '@/components/NowLine';
+import { pairedLine } from '@/lib/now';
 import { sessionWallet } from '@/lib/server/session';
 import { fmtInt } from '@/lib/format';
 import { DOCS_URL, FIXTURE_STEPS, HABIT_USD, LAUNCH_AT, PAUSED_MESSAGE, PLAY_USD, REGION_LINE, RULE_LINE, SITE_URL, STREAK_SHORT, buyState, openClubName } from '@/lib/site';
@@ -55,19 +57,26 @@ export default async function ClubsPage() {
           { id: 'how-scored', label: 'How it is scored' },
         ]}
       />
-      <section className="wrap page-head">
+      <section className="wrap page-head clubs-head">
+        <div className="clubs-head-text">
         <Crumbs trail={[{ label: 'Clubs' }]} />
         <h1>Clubs: buy stock tokens with your group chat</h1>
         <p className="lede">
           A <Term id="club">club</Term> is you and your friends each buying about $10 of stock tokens a week, from your own wallets. Tropa Club shows who bought each week, keeps your streaks and keeps a cost-basis record. There&rsquo;s no shared pot and no fee.
         </p>
-        <p className="hero-cta"><a className="btn btn-accent" href="#start">Start a club</a></p>
+        <p className="hero-cta"><a className="btn btn-accent" href="#start">Start a club</a><Link className="btn" href="/club/demo">See an example club</Link></p>
+        <NowLine />
         <p className="muted small">
           Free to start. No buy needed to join. {preLaunch ? <>Buying opens <OpensAt at={openAt} />. </> : state === 'paused' ? `${PAUSED_MESSAGE} ` : ''}{REGION_LINE}
         </p>
         {data && started > 0 && <p className="asof">{fmtInt(started)} {started === 1 ? 'club' : 'clubs'} started so far.</p>}
-        {data && started === 0 && (preLaunch ? <PreSeason openAt={openAt} holders={stats.realWallets} /> : <p className="asof">No clubs yet. Yours could be the first.</p>)}
+        {data && started === 0 && (preLaunch ? <PreSeason openAt={openAt} holders={stats.realWallets} /> : <p className="asof">No clubs yet. Yours could be the first. Until then, <Link href="/club/demo">click through an example club</Link> (made-up members) to see what yours will look like.</p>)}
         <SeasonBanner className="s1-banner-clubs clubs-only" />
+        </div>
+        <div className="clubs-head-card" aria-label="A sample weekly card">
+          <ClubPreview />
+          <p className="caption">A sample Matchday card with made-up names. <Link href="/club/demo">Open the example club</Link></p>
+        </div>
       </section>
 
       <section className="wrap section-tight" id="kinds" aria-label="Three kinds of club">
@@ -109,7 +118,7 @@ export default async function ClubsPage() {
             <ul className="ticks">
               <li>Up to 50 members. One wallet can start up to 5 clubs and be in up to 12.</li>
               <li>Joining is free and needs no buy. About ${HABIT_USD} a week is the habit. Buying ${PLAY_USD} or more through Tropa Club in a <Term id="gameweek">gameweek</Term> counts as played.</li>
-              <li>From Mon Nov 30, clubs of 3 or more are paired each week with a club of a similar size. Bragging rights only: <a href="#how-scored">how a club is scored</a>.</li>
+              <li>{pairedLine()}. Bragging rights only: <a href="#how-scored">how a club is scored</a>.</li>
             </ul>
           </div>
           <div className="start-col">
@@ -150,7 +159,7 @@ export default async function ClubsPage() {
       <section className="wrap section" id="week">
         <div className="section-head">
           <h2>What happens each week<Anchor id="week" label="What happens each week" /></h2>
-          <p>A gameweek runs from the first US stock market session of the week to the last close. Week 0 starts with buying, <OpensAt at={openAt} />, and is a practice week.</p>
+          <p>A gameweek runs from the first US stock market session of the week to the last close. {preLaunch ? <>Week 0 starts with buying, <OpensAt at={openAt} />, and is a practice week.</> : <>Week 0 (GW0), the practice week, began when buying opened on Tue Nov 24; GW1 began Mon Nov 30.</>}</p>
         </div>
         <ul className="limits">
           <li><h3>Buy, and you&rsquo;ve played</h3><p>Buy ${PLAY_USD} or more of any stock token through Tropa Club before the US stock market closes on the last trading day of the week. That counts as played.</p></li>
@@ -166,6 +175,7 @@ export default async function ClubsPage() {
             <p>Made-up names. Four of five have bought this week. Send a nudge to the one on the Bench.</p>
           </div>
           <ClubPreview />
+          <p className="after-table"><Link className="btn" href="/club/demo">See a whole example club</Link></p>
         </div>
       </section>
 

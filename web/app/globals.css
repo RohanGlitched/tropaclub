@@ -2961,3 +2961,148 @@ code {
 .live-line > span:last-child {
   flex: 1 1 32ch;
 }
+
+/* the computed "Now" line (components/NowLine.tsx) */
+.now-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: 16px;
+  font-size: 0.9375rem;
+  max-width: none;
+}
+.now-line b {
+  font-weight: 600;
+}
+.now-note {
+  color: var(--ink-2);
+}
+/* the week still running: faint, labelled "so far" */
+.bar-sofar rect {
+  opacity: 0.32;
+}
+.bar-sofar .bar-val {
+  fill: var(--ink-2);
+}
+
+/* labelled example panels: made-up numbers beside real zeros, never taken for traction */
+.example-panel {
+  margin-top: 20px;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 2px dashed var(--line-2);
+  border-radius: 6px;
+  background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--line) 35%, transparent) 14px 15px);
+}
+.example-panel > * + * {
+  margin-top: 12px;
+}
+.example-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: 600 1rem var(--display);
+}
+.example-panel-head .tag {
+  background: var(--ink);
+  color: var(--bg);
+}
+.example-panel .figures dd {
+  color: var(--ink-2);
+}
+.example-panel .mini-table {
+  opacity: 0.9;
+}
+.base-wide {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 0.8125rem/1.3 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 4px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+}
+.ticket-name {
+  font: 600 0.875rem/1.2 var(--display);
+  overflow-wrap: anywhere;
+}
+
+/* header "More": the links with no room at this width (components/nav/HeaderNav.tsx) */
+.nav-more {
+  display: none;
+  position: relative;
+}
+.nav-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 1.0625rem var(--display);
+  color: var(--ink);
+  padding: 12px 4px;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+.nav-more > summary::-webkit-details-marker {
+  display: none;
+}
+.nav-more[open] > summary svg {
+  transform: rotate(180deg);
+}
+.nav-more-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 60;
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(18, 16, 55, 0.16);
+}
+.nav-more-list li {
+  display: none;
+}
+.nav-more-list li.nav-more-always {
+  display: block;
+}
+.site-header nav .nav-more-list a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.site-header nav .nav-more-list a:hover,
+.site-header nav .nav-more-list a[aria-current='page'] {
+  background: var(--bg-2);
+}
+.site-header nav .nav-more-list a[aria-current='page']::after {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .nav-more {
+    display: block;
+  }
+  .nav-more-list li.nav-more-xl {
+    display: block;
+  }
+}
+@media (max-width: 900px) {
+  .nav-more-list li.nav-more-wide,
+  .nav-more-list li.nav-more-wide-all {
+    display: block;
+  }
+}
+/* phones: League and Season 1 are back in the header row, and the bottom bar and the map cover the rest */
+@media (max-width: 640px) {
+  .nav-more {
+    display: none;
+  }
+}

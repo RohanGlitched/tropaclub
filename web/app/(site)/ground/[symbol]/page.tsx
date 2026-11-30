@@ -11,7 +11,7 @@ import Term from '@/components/nav/Term';
 import { Crumbs, NextStrip } from '@/components/nav/Wayfinding';
 import PageSections from '@/components/nav/PageSections';
 import Anchor from '@/components/nav/Anchor';
-import { dataBaseUrl, getGroundHistory, getToken } from '@/lib/server/data';
+import { dataBaseUrl, getGroundHistory, getMovers, getToken, moverWeek } from '@/lib/server/data';
 import GroundHistory from '@/components/GroundHistory';
 import { groundPath, kitFor, shortName } from '@/lib/clubs';
 import { fmtDate, fmtInt, fmtPct, fmtUsd } from '@/lib/format';
@@ -41,7 +41,9 @@ export default async function GroundPage({ params }: Params) {
   const { token, index } = await getToken(decodeURIComponent(symbol));
   if (!token) notFound();
   const { data } = index;
-  const history = index.source === 'live' ? await getGroundHistory(token.symbol) : null;
+  const [history, movers] = index.source === 'live' ? await Promise.all([getGroundHistory(token.symbol), getMovers()]) : [null, null];
+  // the 7-day change on the same baseline as /attendance's movers, so the two pages always agree
+  const week = moverWeek(movers, token.symbol);
   const kit = kitFor(token.symbol);
   const club = groundName(token.name, token.symbol);
   const company = shortName(token.name, token.symbol);
@@ -101,7 +103,7 @@ export default async function GroundPage({ params }: Params) {
           </section>
         )}
 
-        {history && <GroundHistory history={history} symbol={token.symbol} club={club} />}
+        {history && <GroundHistory history={history} symbol={token.symbol} club={club} week={week} />}
 
         <section className="band" id="count">
           <div className="wrap split">

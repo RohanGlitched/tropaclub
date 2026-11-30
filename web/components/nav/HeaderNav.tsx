@@ -2,15 +2,73 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { sectionOf, type Section } from '@/lib/nav';
 import { openPanel } from '@/lib/nav-store';
 import { Icon } from './icons';
 import { preloadPanels } from './NavHost';
 
-export interface HeaderLink { label: string; href: string; section: Section; className?: string; ext?: boolean; /** A shorter label for phones. */ short?: string }
+export interface HeaderLink {
+  label: string;
+  href: string;
+  section: Section;
+  className?: string;
+  ext?: boolean;
+  /** A shorter label for phones. */
+  short?: string;
+  /** In the More menu at the widths where the header hides this link: 'xl' (under 1180 px), 'wide' (641 to 900 px), 'wide-all' (900 px and under). */
+  more?: 'xl' | 'wide' | 'wide-all';
+}
 
-/** The main header links, with the current section marked (aria-current plus a visible bar). */
+/**
+ * "More": the links the header has no room for at this width. Each item carries the width class of
+ * its header link inverted (globals.css), so a link is never in both places; Stats lives only here.
+ */
+function MoreMenu({ links, here }: { links: HeaderLink[]; here: Section | null }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const path = usePathname();
+  useEffect(() => {
+    if (ref.current) ref.current.open = false;
+  }, [path]);
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const d = ref.current;
+      if (d?.open && !d.contains(e.target as Node)) d.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const d = ref.current;
+      if (e.key === 'Escape' && d?.open) {
+        d.open = false;
+        d.querySelector('summary')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  type Item = Omit<HeaderLink, 'more'> & { more: string };
+  const items: Item[] = [...links.filter((l) => !!l.more).map((l) => ({ ...l, more: l.more! })), { label: 'Stats', href: '/stats', section: 'stats', more: 'always' }];
+  return (
+    <details className="nav-more" ref={ref}>
+      <summary aria-label="More pages">
+        More
+        <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </summary>
+      <ul className="nav-more-list">
+        {items.map((l) => (
+          <li key={l.label} className={`nav-more-${l.more}`}>
+            {l.ext ? <a href={l.href} rel="noopener">{l.label}</a> : <Link href={l.href} aria-current={here === l.section ? 'page' : undefined}>{l.label}</Link>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** The main header links, with the current section marked (aria-current plus a visible bar), and More for the ones that do not fit. */
 export function HeaderNav({ links }: { links: HeaderLink[] }) {
   const here = sectionOf(usePathname());
   return (
@@ -31,6 +89,7 @@ export function HeaderNav({ links }: { links: HeaderLink[] }) {
           </Link>
         ),
       )}
+      <MoreMenu links={links} here={here} />
     </nav>
   );
 }

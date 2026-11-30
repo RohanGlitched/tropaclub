@@ -17,6 +17,8 @@ import { boardNames, capsBoard, scoutsBoard } from '@/lib/server/honours';
 import { CapsCopy } from '@/components/season/CapsCopy';
 import { SEASON1, SEASON_PATH, TERMS_HREF, X_HANDLE } from '@/lib/season';
 import { CAPS_RULES, DOCS_URL, FIXTURE_SHORT, OPENS, PLAY_USD, REAL_FAN_USD, RULE_LINE, SCOUT_COPY, SCOUT_COUNTS, SCOUT_FUNDER_RULE, SCOUT_RULES, STREAK_SHORT, LAUNCH_AT, buyState, openClubName } from '@/lib/site';
+import NowLine from '@/components/NowLine';
+import { FIXTURES_FROM_DAY, fixturesStarted, pairedLine } from '@/lib/now';
 
 type Tab = 'tables' | 'caps' | 'scouts';
 type Search = { searchParams: Promise<{ tab?: string | string[]; page?: string | string[] }> };
@@ -109,13 +111,16 @@ export default async function LeaguePage({ searchParams }: Search) {
         <p className="lede">
           Friend clubs (private and <Term id="pickup-club">pick-up clubs</Term>) are paired each week with a club of a similar size and collect points, plus a bonus point whenever 80% or more of members buy. <Term id="stock-club">Open clubs</Term> are ranked only on how many members buy. Nothing here depends on how much money anyone holds: every number is a head count or a percentage.
         </p>
-        <p className="hero-cta"><Link className="btn btn-accent" href="/clubs#start">Start a club</Link></p>
+        <p className="hero-cta"><Link className="btn btn-accent" href="/clubs#start">Start a club</Link><Link className="btn" href="/club/demo">See an example club</Link></p>
+        <NowLine />
         <p className="asof">
           {season
             ? `Through ${data?.league.throughGw?.replace('GW', 'gameweek ') ?? 'the last gameweek'}.`
-            : pre.length
+            : pre.length && !fixturesStarted()
               ? 'Week 0 is a practice week: no pairings yet, so clubs are listed by turnout.'
-              : `Week 0 starts ${OPENS}. It’s a practice week. Clubs start being paired from Mon Nov 30.`}
+              : preLaunch
+                ? `Week 0 starts ${OPENS}. It’s a practice week. Clubs start being paired from ${FIXTURES_FROM_DAY}.`
+                : `Week 0, the practice week, ran from ${OPENS}. ${pairedLine()}; no club has a fixture result yet.`}
         </p>
       </section>
 
@@ -124,7 +129,7 @@ export default async function LeaguePage({ searchParams }: Search) {
         <ul className="limits">
           <li><h3>One <Term id="gameweek">gameweek</Term></h3><p>From the first US stock market session of the week (usually Monday) to the last close (usually Friday).</p></li>
           <li><h3>Buy ${PLAY_USD}, and you&rsquo;ve played</h3><p>{RULE_LINE} Members who haven&rsquo;t bought yet are on the <Term id="bench">Bench</Term>.</p></li>
-          <li><h3>Paired from Mon Nov 30</h3><p>Clubs with 3 or more members are paired with a club of a similar size each week (a <Term id="fixture">fixture</Term>). Bragging rights only.</p></li>
+          <li><h3>{fixturesStarted() ? `Paired weekly since ${FIXTURES_FROM_DAY}` : `Paired from ${FIXTURES_FROM_DAY}`}</h3><p>Clubs with 3 or more members are paired with a club of a similar size each week (a <Term id="fixture">fixture</Term>). Bragging rights only.</p></li>
         </ul>
       </section>
 
@@ -167,7 +172,7 @@ export default async function LeaguePage({ searchParams }: Search) {
             </div>
             <div className="split-text example">
               <h2 className="h3 table-title"><span className="tag">Example</span> What the rankings will look like</h2>
-              <p className="muted">Six made-up clubs, not real results. From Mon Nov 30 each club is paired with one of a similar size; points add up over the season, and turnout is the share of members who bought that week.</p>
+              <p className="muted">Six made-up clubs, not real results. Each week, from GW1, each club is paired with one of a similar size; points add up over the season, and turnout is the share of members who bought that week.</p>
               <table className="mini-table example-table">
                 <caption className="sr">Example club rankings with made-up clubs</caption>
                 <thead>
@@ -276,7 +281,7 @@ async function BoardPage({ tab, page, tabs }: { tab: 'caps' | 'scouts'; page: nu
         ) : !total ? (
           <p className="notice">
             {caps
-              ? `No Caps yet. The first are given once week 0 buys are recorded, from ${OPENS}.`
+              ? buyState() === 'before' ? `No Caps yet. The first are given once week 0 buys are recorded, from ${OPENS}.` : 'No Caps yet: no buy has gone through Tropa Club so far. The first Cap is given within the hour after the first verified buy.'
               : 'No referrer has a friend who counts yet. A credit is decided on day 7 after a friend’s first buy.'}
           </p>
         ) : caps ? (

@@ -2,7 +2,7 @@
 // every control that uses one carries its own accessible name.
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const };
 
-export type Glyph = 'search' | 'map' | 'home' | 'seat' | 'clubs' | 'league' | 'up' | 'ext' | 'page' | 'ticket' | 'recent' | 'stats' | 'about' | 'statement';
+export type Glyph = 'search' | 'map' | 'home' | 'seat' | 'clubs' | 'league' | 'up' | 'ext' | 'page' | 'ticket' | 'recent' | 'stats' | 'about' | 'statement' | 'season';
 
 export function Icon({ name, size = 20 }: { name: Glyph; size?: number }) {
   return (
@@ -19,6 +19,14 @@ export function Icon({ name, size = 20 }: { name: Glyph; size?: number }) {
           <rect x="1.8" y="3.5" width="16.4" height="13" rx="5" />
           <rect x="5.6" y="6.6" width="8.8" height="6.8" rx="0.6" />
           <path d="M10 6.6v6.8" />
+        </g>
+      )}
+      {/* a cap (the season points), with its badge star */}
+      {name === 'season' && (
+        <g {...S}>
+          <path d="M3 12.5C3 8 6.1 4.5 10 4.5s7 3.5 7 8" />
+          <path d="M2 12.5h16.5c0 1.6-1.3 2.5-3 2.5H3.5" />
+          <path d="M10 7.4l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z" />
         </g>
       )}
       {/* a turnstile gate */}

@@ -4,7 +4,7 @@ import { Pennant } from './Pennant';
 import { kitFor, shortName } from '@/lib/clubs';
 import { groundName } from '@/lib/site';
 import { fmtDate, fmtInt, shortAddr } from '@/lib/format';
-import { barcode, barcodeWidth, statSentence, ticketSeat } from '@/lib/ticket';
+import { barcode, barcodeWidth, statSentence, ticketSeat, type HoldInfo } from '@/lib/ticket';
 import type { SeatLabel } from '@/lib/stadium';
 
 export function Barcode({ address, className }: { address: string; className?: string }) {
@@ -55,9 +55,13 @@ interface Props {
   badge?: string | null;
   /** Cosmetic honours of the wallet ("Scout", "First 1,000"), stamped small under the seat. */
   honours?: string[];
+  /** Days held against the ground's longest hold, for an exact "Longest holder" line. */
+  hold?: HoldInfo | null;
+  /** The wallet's verified Basename, printed above the short address. */
+  name?: string | null;
 }
 
-export default function Ticket({ address, entry, token, asOf, specimen, headingLevel = 2, printIn, preview, stamp, badge, honours }: Props) {
+export default function Ticket({ address, entry, token, asOf, specimen, headingLevel = 2, printIn, preview, stamp, badge, honours, hold, name }: Props) {
   const kit = kitFor(token.symbol);
   const seat = ticketSeat(address, entry, token);
   const H = `h${headingLevel}` as 'h2' | 'h3';
@@ -96,7 +100,7 @@ export default function Ticket({ address, entry, token, asOf, specimen, headingL
             {honours.map((h) => <span key={h}>{h}</span>)}
           </p>
         )}
-        <p className="ticket-stat">{preview ? 'Yours after one $10 buy, at the next count' : statSentence(entry.bestStat)}</p>
+        <p className="ticket-stat">{preview ? 'Yours after one $10 buy, at the next count' : statSentence(entry.bestStat, hold)}</p>
         <p className="ticket-fine">
           {seat ? `${seat.stand} of the stadium drawing. ` : ''}{token.symbol} is a stock token that tracks the share price; it is not the share. Ranked by time held, never by size. A picture to share, not an NFT. Not advice.
         </p>
@@ -104,6 +108,7 @@ export default function Ticket({ address, entry, token, asOf, specimen, headingL
       <div className="ticket-stub">
         <MiniPlan seat={seat} className="ticket-plan" />
         <Barcode address={address} className="ticket-bars" />
+        {name && <p className="ticket-name">{name}</p>}
         <p className="ticket-addr num">{shortAddr(address)}</p>
       </div>
     </article>

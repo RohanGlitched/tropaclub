@@ -4,6 +4,7 @@ import 'server-only';
 import { COL, publicName, type CapsRow, type MemberDoc, type ScoutRow } from '@tropaclub/clubs';
 import { tryClubs } from './clubs';
 import { shortAddr } from '@/lib/format';
+import { basenames } from './basename';
 
 export interface Honours {
   /** "Scout" or "Captain's armband", from credited mates. */
@@ -54,12 +55,13 @@ export const ordinal = (n: number) => {
 export const capsLine = (c: { caps: number; rank: number; of: number }) => `${c.caps.toFixed(2)} Caps, ${ordinal(c.rank)} of ${c.of.toLocaleString('en-US')}`;
 
 /**
- * Public names for board rows: the nickname from the wallet's first club seat if it set one,
- * else a short address. The full address is never shown. (No basename lookup: that would be a
- * reverse-resolver call per row, and the site only has a forward resolver.)
+ * Public names for board rows: the nickname from the wallet's first club seat if it set one, else
+ * its verified Basename (lib/server/basename.ts, cached, with a short deadline), else a short
+ * address. The full address is never shown.
  */
 export async function boardNames(wallets: string[], ms = 4000): Promise<Map<string, string>> {
-  const out = new Map(wallets.map((w) => [w, shortAddr(w)]));
+  const bn = await basenames(wallets);
+  const out = new Map(wallets.map((w) => [w, bn.get(w.toLowerCase()) ?? shortAddr(w)]));
   const fresh = wallets.filter((w) => {
     const hit = nameMemo.get(w);
     if (hit && Date.now() - hit.at < NAME_TTL_MS) {
@@ -75,7 +77,7 @@ export async function boardNames(wallets: string[], ms = 4000): Promise<Map<stri
         const seats = await svc.ctx.store.query<MemberDoc>(COL.members, { where: [['wallet', '==', w]] }).catch(() => [] as MemberDoc[]);
         const first = seats.sort((a, b) => a.joinedAt - b.joinedAt)[0];
         const nick = first?.nickname ? publicName(first.nickname) : '';
-        const name = nick || shortAddr(w);
+        const name = nick || bn.get(w.toLowerCase()) || shortAddr(w);
         out.set(w, name);
         if (nameMemo.size > 5000) nameMemo.clear();
         nameMemo.set(w, { at: Date.now(), name });
