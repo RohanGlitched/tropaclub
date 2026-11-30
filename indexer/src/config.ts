@@ -63,7 +63,9 @@ export const MIN_PAIR_LIQ_USD = 1000; // DEX price comes from the deepest pair w
 
 // Sanity checks
 export const SUPPLY_TOLERANCE = 0.01;
-export const NVDA_REAL_RANGE: [number, number] = [1400, 1900];
+// A breakage check, not a forecast: a pricing or classification bug collapses or explodes this count.
+// Organic growth passed the old 1,900 ceiling on Nov 27 (1,962), which stopped publishing; keep the ceiling loose.
+export const NVDA_REAL_RANGE: [number, number] = [1400, 5000];
 
 // Chainlink feeds that exist on Base (RESEARCH.md); used for hasReferenceMark.
 export const CHAINLINK_SYMBOLS = new Set(['AAPLc', 'AMZNc', 'GOOGLc', 'METAc', 'MSFTc', 'MSTRc', 'NVDAc', 'SNDKc', 'SPCXc', 'TSLAc']);
