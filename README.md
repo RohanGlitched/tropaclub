@@ -49,7 +49,7 @@ Stock tokens track a share price; holding one is separate from owning the share 
 - **Nov 22:** the first commit, `0d0e31b`, bundles the first night's build: The Ground, The Attendance, clubs, the buy engine, the indexer and the docs. The same day shipped grounds, the public index and feed, a ticket for every real holder, the cost-basis statement, verified buys only on a pinned router swap at the market price (v8, v9), smart-wallet attribution and the region gate (v10), red-team fixes, Scouts and Caps (v12), fixtures by turnout (v14), the kill switch and quote freshness (v16), navigation (v17), fresh counts within a minute and holder history (v18), and Season 1 (v19). The retention method was pre-registered in `clubs/COHORT-METHOD.md`.
 - **Nov 24:** buying and clubs opened at 14:30 UTC, in GW0.
 - **Nov 30:** GW1 fixtures between clubs of 3 or more; the Season 1 calendar to Fri Dec 11 (GW2); indexer sanity checks for organic growth; v20 (a "Now" line with the current gameweek, an example club, date-proof copy, Basenames, a More menu) and v20b.
-- **Dec 5:** Season 1 Caps as leaderboard points; retention method Amendment 1 (treated group GW0 to GW2).
+- **Dec 5:** v21: Season 1 Caps as leaderboard points (Caps come only from verified buys); a clubs-first home page; the example club follows the gameweek in play; count labels show their time; retention method Amendment 1 (treated group GW0 to GW2).
 
 The full dated record is in the [changelog](https://docs.tropaclub.xyz/changelog).
 
