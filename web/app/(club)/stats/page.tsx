@@ -87,7 +87,7 @@ export default async function StatsPage() {
             </p>
             <p><a href={DOCS_URL} rel="noopener">How each number is counted</a></p>
           </div>
-          <dl className="figures">
+          <dl className="figures stats-pre-figures">
             <div><dt>People who bought</dt><dd className="num">{fmtInt(s.uniqueSigners)}</dd><p>Wallets with at least one counted buy.</p></div>
             <div><dt>Builder Code buys</dt><dd className="num">{fmtInt(s.attributedTx)}</dd><p>Every one carrying <code>{BUILDER_CODE}</code>.</p></div>
             <div><dt>Approvals</dt><dd className="num">{fmtInt(approvals)}</dd><p>Counted apart, never as a buy.</p></div>

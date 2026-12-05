@@ -1087,12 +1087,10 @@
     grid-template-areas: 'head' 'find' 'stage';
   }
 }
+/* narrow phones keep the wordmark too, a little smaller (the header Map moved to the bottom bar) */
 @media (max-width: 380px) {
-  .site-header .brand-lockup {
-    display: none;
-  }
-  .site-header .brand-mark {
-    display: block;
+  .site-header .brand-lockup svg {
+    height: 19px;
   }
 }
 
@@ -2262,4 +2260,9 @@ h1 .tag.demo-tag {
   .clubs-head-card .caption {
     margin-top: 10px;
   }
+}
+
+/* /stats before the first buy: room between the intro's last link and the live tiles */
+.stats-pre-figures {
+  margin-top: 32px;
 }
