@@ -86,9 +86,10 @@ describe('movers', () => {
     expect(m.notable.map((n) => n.key)).toEqual(['total-7d', 'new-wallets-7d']);
   });
 
-  it('picks the 7-day real-holder total for the home page, never the "first stock token" line', () => {
-    expect(pickHomeNotable(cleanMovers(file))!.key).toBe('total-7d');
-    expect(pickHomeNotable(cleanMovers({ ...file, notable: file.notable.slice(1) }))).toBeNull();
+  it('never picks the Base-wide seat total or the "first stock token" line for the home page', () => {
+    const picked = pickHomeNotable(cleanMovers(file));
+    expect(picked === null || !picked.key.startsWith('total-')).toBe(true);
+    expect(pickHomeNotable(cleanMovers({ ...file, notable: file.notable.filter((n) => n.key.startsWith('total-')) }))).toBeNull();
     expect(pickHomeNotable(null)).toBeNull();
   });
 

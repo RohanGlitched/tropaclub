@@ -233,6 +233,32 @@
   height: 50px;
   margin: 0;
 }
+/* the Stock field while the list loads: a field-shaped box that says what it is waiting for */
+.buy-loading {
+  position: relative;
+  display: block;
+}
+.buy-loading .skeleton-line {
+  border: 1.5px dashed var(--line-2);
+  border-radius: 6px;
+  background: var(--field);
+  animation: buy-pulse 1.4s ease-in-out infinite;
+}
+.buy-loading-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font: 600 1rem var(--display);
+  color: var(--ink-2);
+}
+@keyframes buy-pulse {
+  50% { opacity: 0.6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buy-loading .skeleton-line { animation: none; }
+}
 .buy-check {
   display: flex;
   align-items: center;
@@ -1347,8 +1373,10 @@ abbr.ref {
 }
 .open-list a {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 2px 10px;
+  padding: 8px 0;
   min-height: 44px;
   border-top: 1px solid var(--line);
   color: var(--ink);
@@ -1365,7 +1393,12 @@ abbr.ref {
 .open-list small {
   color: var(--ink-2);
   font-size: 0.8125rem;
-  white-space: nowrap;
+  flex-basis: 100%;
+  padding-left: 26px;
+}
+.open-list small .num {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 /* "What you'll see": a closed preview of the sign-in message, the buy screen and the wallet prompts */

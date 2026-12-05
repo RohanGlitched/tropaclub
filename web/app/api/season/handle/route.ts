@@ -1,17 +1,9 @@
-import { fail, guarded, ok, rateLimited, readJson } from '@/lib/server/api';
-import { getClubs } from '@/lib/server/clubs';
-import { sessionWallet } from '@/lib/server/session';
+import { fail } from '@/lib/server/api';
 
 export const dynamic = 'force-dynamic';
 
-// Link an X handle to the signed-in wallet: once, one handle per wallet and one wallet per handle,
-// fixed after the first social claim.
-export const POST = (req: Request) =>
-  guarded(async () => {
-    const wallet = await sessionWallet();
-    if (!wallet) return fail(401, 'Sign in with your wallet to add your X handle.');
-    if (rateLimited('season-handle', req, 10)) return fail(429, 'Too many requests. Wait a minute.');
-    const body = await readJson<{ handle?: unknown }>(req);
-    const clubs = await getClubs();
-    return ok(await clubs.setXHandle(wallet, body?.handle));
-  });
+// Season 1 social quests were retired on Dec 5 2026: Caps come only from verified buys. No social
+// claim was ever counted, so the Caps ledger is unchanged.
+const retired = () => fail(410, 'Social quests are retired. Caps come only from verified buys.');
+export const GET = retired;
+export const POST = retired;

@@ -2,14 +2,14 @@ import type { TokenSummary } from '@shared/types';
 import { fmtInt, fmtPct } from '@/lib/format';
 import { kitFor } from '@/lib/clubs';
 
-/** One token's holders, split by type: real holders, under $10, airdrop-only and contracts. */
+/** One token's holders, split by type: real holders, under $10, giveaway-only and contracts. */
 export default function GateReport({ token }: { token: TokenSummary }) {
   const total = Math.max(1, token.holdersTotal);
   const kit = kitFor(token.symbol);
   const rows = [
     { key: 'real', label: 'Real holders', n: token.realFans, note: 'Hold $10 or more, bought it themselves, and are a person’s wallet.' },
     { key: 'dust', label: 'Under $10', n: token.ghosts.dust, note: 'Hold less than $10. Mostly leftovers worth cents.' },
-    { key: 'farmer', label: 'Airdrop-only', n: token.ghosts.farmerOnly, note: 'Only ever got tokens from a giveaway. Never bought.' },
+    { key: 'farmer', label: 'Giveaway-only', n: token.ghosts.farmerOnly, note: 'Only ever got tokens from a giveaway. Never bought.' },
     { key: 'contract', label: 'Contracts', n: token.ghosts.contracts, note: 'Pools, vaults and routers. Code, not people.' },
   ];
   return (

@@ -14,7 +14,6 @@ import { getIndex, getStats } from '@/lib/server/data';
 import PreSeason from '@/components/PreSeason';
 import LookBeforeConnect from '@/components/LookBeforeConnect';
 import { SeasonBanner } from '@/components/season/CapsCopy';
-import NowLine from '@/components/NowLine';
 import { pairedLine } from '@/lib/now';
 import { sessionWallet } from '@/lib/server/session';
 import { fmtInt } from '@/lib/format';
@@ -65,17 +64,16 @@ export default async function ClubsPage() {
           A <Term id="club">club</Term> is you and your friends each buying about $10 of stock tokens a week, from your own wallets. Tropa Club shows who bought each week, keeps your streaks and keeps a cost-basis record. There&rsquo;s no shared pot and no fee.
         </p>
         <p className="hero-cta"><a className="btn btn-accent" href="#start">Start a club</a><Link className="btn" href="/club/demo">See an example club</Link></p>
-        <NowLine />
         <p className="muted small">
           Free to start. No buy needed to join. {preLaunch ? <>Buying opens <OpensAt at={openAt} />. </> : state === 'paused' ? `${PAUSED_MESSAGE} ` : ''}{REGION_LINE}
         </p>
         {data && started > 0 && <p className="asof">{fmtInt(started)} {started === 1 ? 'club' : 'clubs'} started so far.</p>}
-        {data && started === 0 && (preLaunch ? <PreSeason openAt={openAt} holders={stats.realWallets} /> : <p className="asof">No clubs yet. Yours could be the first. Until then, <Link href="/club/demo">click through an example club</Link> (made-up members) to see what yours will look like.</p>)}
+        {data && started === 0 && (preLaunch ? <PreSeason openAt={openAt} holders={stats.realWallets} /> : <p className="asof">Start club No. 1 in under a minute. <Link href="/club/demo">Click through an example club</Link> (sample members) to see how yours will look.</p>)}
         <SeasonBanner className="s1-banner-clubs clubs-only" />
         </div>
         <div className="clubs-head-card" aria-label="A sample weekly card">
           <ClubPreview />
-          <p className="caption">A sample Matchday card with made-up names. <Link href="/club/demo">Open the example club</Link></p>
+          <p className="caption">A sample weekly club card with made-up names. <Link href="/club/demo">Open the example club</Link></p>
         </div>
       </section>
 
@@ -196,7 +194,7 @@ export default async function ClubsPage() {
           </li>
           <li><h3>Payday streak</h3><p>{STREAK_SHORT} A habit badge: it never changes a score.</p></li>
           <li><h3>Size never counts</h3><p>Scores use percentages and head counts. Ten dollars counts the same as ten thousand.</p></li>
-          <li><h3>Season 1 Caps</h3><p>Playing, holding and friends who count earn Caps toward the planned $TROPA airdrop, and founding a club where 2 or more members play in the same gameweek adds a founder Cap. <Link href="/season#earn">How to earn</Link></p></li>
+          <li><h3>Season 1 Caps</h3><p>Playing, holding and friends who count earn Caps, the Season 1 leaderboard points, and founding a club where 2 or more members play in the same gameweek adds a founder Cap. <Link href="/season#earn">How to earn</Link></p></li>
           <li><h3>Your money stays yours</h3><p>Each buy goes from your wallet to a public exchange. There is no club pot and nothing to withdraw.</p></li>
           <li><h3>Where buying is offered</h3><p>{REGION_LINE} Club pages can still be viewed everywhere.</p></li>
         </ul>

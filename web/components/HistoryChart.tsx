@@ -55,7 +55,7 @@ interface XLabel {
 }
 
 /** Which days get a label under the chart: month starts on long ranges, every few days on short ones. */
-function xLabels(days: string[], partial: boolean): XLabel[] {
+function xLabels(days: string[], partial: boolean, today: boolean): XLabel[] {
   const n = days.length;
   const out: XLabel[] = [];
   const last = n - 1;
@@ -67,7 +67,7 @@ function xLabels(days: string[], partial: boolean): XLabel[] {
     const every = Math.max(1, Math.ceil(n / 5));
     for (let i = 0; i < last; i += every) if (i === 0 || at(i) < 0.84) out.push({ i, text: shortDay(days[i]), wide: i > 0 && at(i) > 0.72 });
   }
-  out.push({ i: last, text: partial ? 'Today' : shortDay(days[last]), today: partial });
+  out.push({ i: last, text: partial && today ? 'Today' : shortDay(days[last]), today: partial && today });
   return out;
 }
 
@@ -98,7 +98,7 @@ function Panel({ title, vals, idx, partial, height, strong }: { title: string; v
   );
 }
 
-export default function HistoryChart({ rows, partial, label }: { rows: DayRow[]; partial: boolean; label: string }) {
+export default function HistoryChart({ rows, partial, today = partial, lastNote = 'today so far', label }: { rows: DayRow[]; partial: boolean; today?: boolean; lastNote?: string; label: string }) {
   const n = rows.length;
   const [sel, setSel] = useState<number | null>(null);
   const [spoken, setSpoken] = useState('');
@@ -107,10 +107,10 @@ export default function HistoryChart({ rows, partial, label }: { rows: DayRow[];
   const [day, real, holders] = rows[idx];
   const isToday = partial && idx === n - 1;
   const pct = real != null && holders ? (real / holders) * 100 : null;
-  const dayText = `${fmtDate(day)}${isToday ? ', today so far' : ''}`;
+  const dayText = `${fmtDate(day)}${isToday && lastNote ? `, ${lastNote}` : ''}`;
   const sentence = (i: number) => {
     const [d, r, h] = rows[i];
-    const when = `${fmtDate(d)}${partial && i === n - 1 ? ', today so far' : ''}`;
+    const when = `${fmtDate(d)}${partial && i === n - 1 && lastNote ? `, ${lastNote}` : ''}`;
     if (r == null || h == null) return `${when}: no count for this day.`;
     return `${when}: ${fmtInt(r)} real holders of ${fmtInt(h)} holders, ${fmtPct(h ? (r / h) * 100 : 0)} real.`;
   };
@@ -163,7 +163,7 @@ export default function HistoryChart({ rows, partial, label }: { rows: DayRow[];
         <Panel title="Real holders" vals={rows.map((r) => r[1])} idx={idx} partial={partial} height={150} strong />
         <Panel title="All holders" vals={rows.map((r) => r[2])} idx={idx} partial={partial} height={84} />
         <div className="hh-x" aria-hidden="true">
-          {xLabels(rows.map((r) => r[0]), partial).map(({ i, text, wide, today }) => {
+          {xLabels(rows.map((r) => r[0]), partial, today).map(({ i, text, wide, today }) => {
             const at = n > 1 ? (i / (n - 1)) * 100 : 50;
             const cls = [at < 6 ? 'hh-x-start' : at > 94 ? 'hh-x-end' : '', wide ? 'hh-x-wide' : ''].filter(Boolean).join(' ');
             return (

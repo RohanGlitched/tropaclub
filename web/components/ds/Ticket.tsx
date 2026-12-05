@@ -77,7 +77,7 @@ export default function Ticket({ address, entry, token, asOf, specimen, headingL
           <Pennant kit={kit} width={34} />
           <div>
             <H>{groundName(token.name, token.symbol)}</H>
-            <p>Holders of {token.symbol}, {shortName(token.name, token.symbol)}&rsquo;s stock token on Base</p>
+            <p>Holders of the {shortName(token.name, token.symbol)} stock token ({token.symbol}) on Base</p>
           </div>
         </div>
         <dl className="ticket-seat">

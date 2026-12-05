@@ -46,7 +46,6 @@ export const DEMO_CLUB = {
   name: 'Sunday League Savers',
   kind: 'Private club',
   crest: { primary: '#12A874', secondary: '#F4F1E8', pattern: 'chevron', emblem: 'sun' } as CrestRecipe,
-  gw: { id: 'GW1', label: 'GW1, Nov 30 – Dec 4', close: 'Fri 4:00 PM ET' },
   /** The member the page is shown as: she has played this week, so she can nudge. */
   viewer: 'Ana',
   members: [
@@ -54,8 +53,8 @@ export const DEMO_CLUB = {
     { wallet: '0x000000000000000000000000000000000000dE02', nickname: 'Kofi', played: true, badge: 'Payday streak, 3', returnPct: 0.64 },
     { wallet: '0x000000000000000000000000000000000000dE03', nickname: 'Mei', played: true, badge: 'Payday streak, 2', returnPct: 0.1 },
     { wallet: '0x000000000000000000000000000000000000dE04', nickname: 'Diego', played: true, badge: 'First payday', returnPct: -0.35 },
-    { wallet: '0x000000000000000000000000000000000000dE05', nickname: 'Sam', played: false, badge: 'First payday', returnPct: null, note: 'Bought in the practice week, not yet this week' },
-    { wallet: '0x000000000000000000000000000000000000dE06', nickname: null, played: false, badge: null, returnPct: null, note: 'Joined this week, not bought yet' },
+    { wallet: '0x000000000000000000000000000000000000dE05', nickname: 'Sam', played: false, badge: 'First payday', returnPct: null, note: 'Bought last week; not this week so far' },
+    { wallet: '0x000000000000000000000000000000000000dE06', nickname: null, played: false, badge: null, returnPct: null, note: 'Joined this week' },
   ] as DemoMember[],
   /** The middle return of the members who played (the median of 1.84, 0.64, 0.10 and -0.35). */
   middleReturnPct: 0.37,
@@ -65,12 +64,7 @@ export const DEMO_CLUB = {
     members: 5,
     played: 2,
   },
-  fixtures: [
-    { gw: 'GW0', label: 'GW0, Nov 24 – Nov 27', opponent: null, status: 'preseason', ours: { played: 4, members: 5 }, theirs: null, note: 'Practice week: no pairing and no points. 4 of the 5 members then bought.' },
-    { gw: 'GW1', label: 'GW1, Nov 30 – Dec 4', opponent: 'Harbour Road Five', status: 'leading', ours: { played: 4, members: 6 }, theirs: { played: 2, members: 5 }, note: 'This week, still open. The result is set at the Friday close.' },
-    { gw: 'GW2', label: 'GW2, Dec 7 – Dec 11', opponent: null, status: 'upcoming', ours: null, theirs: null, note: 'The pairing is drawn when the week opens, with a club of a similar size.' },
-  ] as DemoFixture[],
-  /** How the table would stand if GW1 closed now. Every club in it is made up. */
+  /** This gameweek's results if it closed now. Every club in it is made up. */
   table: [
     { id: 'old-mill', name: 'Old Mill Regulars', crest: { primary: '#FF5C4D', secondary: '#F4F1E8', pattern: 'halves', emblem: 'peak' }, note: '5 of 6 bought', played: 1, won: 1, drawn: 0, lost: 0, bonus: 1, points: 4 },
     { id: 'demo', name: 'Sunday League Savers', crest: { primary: '#12A874', secondary: '#F4F1E8', pattern: 'chevron', emblem: 'sun' }, note: 'This example club', played: 1, won: 1, drawn: 0, lost: 0, bonus: 0, points: 3 },
@@ -82,5 +76,29 @@ export const DEMO_CLUB = {
 } as const;
 
 /** The nudge message a member who played sends a teammate on the Bench, in the real message's shape. */
-export const demoNudgeText = (from: string) =>
-  `${from} sent you a nudge for ${DEMO_CLUB.name} this week. We need you for the 80% bonus: buy $${PLAY_USD} or more before ${DEMO_CLUB.gw.id} closes ${DEMO_CLUB.gw.close}.`;
+export const demoNudgeText = (from: string, gwId: string, close: string) =>
+  `${from} sent you a nudge for ${DEMO_CLUB.name} this week. We need you for the 80% bonus: buy $${PLAY_USD} or more before ${gwId} closes ${close}.`;
+
+/** A gameweek as the demo needs it (from clubs/src/calendar.ts, passed in by the page). */
+export interface DemoGw { id: string; index: number; preseason: boolean; label: string }
+
+/**
+ * The example club's pairings, rolled to the gameweek in play: last week (the practice week or a
+ * settled result), this week (open, leading) and next week (not drawn yet). Works on any date.
+ */
+export function demoFixtures(prev: DemoGw | null, cur: DemoGw, next: DemoGw | null): DemoFixture[] {
+  const out: DemoFixture[] = [];
+  if (prev)
+    out.push(
+      prev.preseason
+        ? { gw: prev.id, label: prev.label, opponent: null, status: 'preseason', ours: { played: 4, members: 5 }, theirs: null, note: '4 of the 5 members bought.' }
+        : { gw: prev.id, label: prev.label, opponent: 'Canal Street Collective', status: 'won', ours: { played: 4, members: 5 }, theirs: { played: 3, members: 7 }, note: 'Settled at the Friday close.' },
+    );
+  out.push(
+    cur.preseason
+      ? { gw: cur.id, label: cur.label, opponent: null, status: 'preseason', ours: { played: 4, members: 6 }, theirs: null, note: 'This week. The practice week has no pairing.' }
+      : { gw: cur.id, label: cur.label, opponent: 'Harbour Road Five', status: 'leading', ours: { played: 4, members: 6 }, theirs: { played: 2, members: 5 }, note: 'This week. The result is set at the Friday close.' },
+  );
+  if (next) out.push({ gw: next.id, label: next.label, opponent: null, status: 'upcoming', ours: null, theirs: null, note: 'The pairing is drawn when the week opens, with a club of a similar size.' });
+  return out;
+}

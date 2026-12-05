@@ -16,7 +16,7 @@ const href = (r: StockClubRow) => `/club/stock-${r.symbol.toLowerCase()}`;
 
 /**
  * Open clubs, one per stock token, biggest grounds first. Clubs with members get a card each.
- * Clubs nobody has joined yet share one dense list (the first `first`, the rest behind "See all"),
+ * Clubs with no members share one dense list (the first `first`, the rest behind "See all"),
  * so the page never shows a wall of identical "0 members" rows.
  */
 export default function StockClubList({ rows, first = 12 }: { rows: StockClubRow[]; first?: number }) {
@@ -27,7 +27,7 @@ export default function StockClubList({ rows, first = 12 }: { rows: StockClubRow
       <Link href={href(r)} prefetch={false}>
         <Pennant kit={kitFor(r.symbol)} width={16} />
         <b>{openClubName(r.name, r.symbol)}</b>
-        <small className="num">{r.realFans > 0 ? `${fmtInt(r.realFans)} real holders` : r.symbol}</small>
+        <small><span className="num">{fmtInt(r.supporters)}</span> members{r.realFans > 0 ? <span className="muted"> · open to its {fmtInt(r.realFans)} real holders, free to join</span> : null}</small>
       </Link>
     </li>
   );
@@ -42,7 +42,7 @@ export default function StockClubList({ rows, first = 12 }: { rows: StockClubRow
               <Pennant kit={kitFor(r.symbol)} width={30} />
               <span>
                 <b>{openClubName(r.name, r.symbol)}</b>
-                <small>{fmtInt(r.supporters)} {r.supporters === 1 ? 'member' : 'members'}, {fmtInt(r.playing)} bought this week · {fmtInt(r.realFans)} real holders of the token</small>
+                <small>{fmtInt(r.supporters)} {r.supporters === 1 ? 'member' : 'members'}, {fmtInt(r.playing)} bought this week<span className="muted"> · open to its {fmtInt(r.realFans)} real holders, free to join</span></small>
               </span>
             </Link>
           ))}
@@ -51,7 +51,7 @@ export default function StockClubList({ rows, first = 12 }: { rows: StockClubRow
       {empty.length > 0 && (
         <div className="open-clubs">
           <p className="open-clubs-note">
-            {joined.length ? `No one has joined these ${fmtInt(empty.length)} yet.` : `No one has joined an open club yet.`} Joining is free. The number is the token&rsquo;s real holders, who are counted whether or not they join.
+            One open club for every stock token. Each row shows its members; the token&rsquo;s real holders are counted separately and are not members unless they join. Joining is free.
           </p>
           <ul className="open-list">{head.map(item)}</ul>
           {rest.length > 0 && (

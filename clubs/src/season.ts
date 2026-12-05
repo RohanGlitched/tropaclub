@@ -1,5 +1,5 @@
 /**
- * Season 1 (the $TROPA airdrop qualifier): the season-level Caps and the numbers /season shows.
+ * Season 1 (the Caps leaderboard season): the season-level Caps and the numbers /season shows.
  *
  *   - Provisional wallets: a wallet first seen (first inbound value or transaction) less than 24 h
  *     before its first verified buy is held as provisional; its Caps are decided at the snapshot.
@@ -203,6 +203,11 @@ export function cleanHandle(raw: unknown): string | null {
   return /^[A-Za-z0-9_]{1,15}$/.test(s) ? s.toLowerCase() : null;
 }
 
+/** Social quests were retired on Dec 5 2026 (rules.json season1.social, all 0): Caps come only from verified buys. */
+function retired(): void {
+  if (SEASON1.social.max <= 0) throw new ClubsError('quests_retired', 'Social quests are retired. Caps come only from verified buys.', 410);
+}
+
 function inSeason(ctx: ClubsContext): void {
   const now = ctx.now();
   if (now < SEASON1.startAt) throw new ClubsError('season_not_open', 'Social quests open with Season 1, on Tue Nov 24 at 14:30 UTC.', 409);
@@ -211,6 +216,7 @@ function inSeason(ctx: ClubsContext): void {
 
 /** Link an X handle to a signed-in wallet. One handle per wallet, one wallet per handle, fixed after the first claim. */
 export async function setXHandle(ctx: ClubsContext, wallet: string, raw: unknown): Promise<{ handle: string }> {
+  retired();
   const w = normAddr(wallet);
   const handle = cleanHandle(raw);
   if (!handle) throw new ClubsError('bad_handle', 'That isn’t an X handle: 1 to 15 letters, numbers or underscores.');
@@ -236,6 +242,7 @@ export async function setXHandle(ctx: ClubsContext, wallet: string, raw: unknown
 export async function claimSocial(ctx: ClubsContext, wallet: string, quest: SocialQuest, opts: { postId?: string | null } = {}): Promise<SocialClaimDoc> {
   const w = normAddr(wallet);
   if (!isSocialQuest(quest)) throw new ClubsError('bad_quest', 'Unknown quest.');
+  retired();
   inSeason(ctx);
   const prof = await ctx.store.get<SocialProfileDoc>(SEASON_COL.profiles, w);
   if (!prof?.handle) throw new ClubsError('no_handle', 'Add your X handle first.');

@@ -438,7 +438,7 @@ export default function BuySheet({ open, onClose, opener, clubId = null, token =
                 ) : tokensErr ? (
                   <span className="buy-inline-err">The list of stocks did not load. <button type="button" className="linklike" onClick={() => setTokens(null)}>Try again</button></span>
                 ) : (
-                  <span className="skeleton-line" aria-busy="true" />
+                  <span className="buy-loading" role="status" aria-busy="true"><span className="skeleton-line" aria-hidden="true" /><span className="buy-loading-text">Loading prices…</span></span>
                 )}
               </label>
               {tokens && token && !tokens.some((t) => t.address === token.toLowerCase() && t.buyable) && (
@@ -564,7 +564,6 @@ export default function BuySheet({ open, onClose, opener, clubId = null, token =
               ) : (
                 <li>{picked ? `${picked.symbol} is a stock token that tracks the share price. It is not the share and carries no vote.` : 'Stock tokens track the share price. They are not the share and carry no vote.'}</li>
               )}
-              <li>Buys here don’t earn third-party cashback.</li>
               <li>Sent from {address ? shortAddr(address) : 'your wallet'} through a public exchange route. Tropa Club takes no fee and never holds funds. Not advice.</li>
             </ul>
           </div>

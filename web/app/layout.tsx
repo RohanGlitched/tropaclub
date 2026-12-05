@@ -32,8 +32,8 @@ const base: Metadata = {
   // every page names its own address on tropaclub.xyz as the canonical one (the *.web.app copy is a duplicate)
   alternates: { canonical: './' },
   manifest: '/manifest.webmanifest',
-  title: { default: 'Tropa Club: who really holds each stock token', template: '%s · Tropa Club' },
-  description: `Tropa Club shows who really holds each Coinbase stock token on Base, and helps your group chat each buy about $10 a week from your own wallets. ${TAGLINE}`,
+  title: { default: 'Tropa Club: free investing clubs for your group chat', template: '%s · Tropa Club' },
+  description: `${TAGLINE} Each friend buys about $10 a week from their own wallet; Tropa Club shows who played and who really holds each stock token.`,
   openGraph: {
     siteName: 'Tropa Club',
     type: 'website',

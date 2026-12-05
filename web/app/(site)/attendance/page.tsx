@@ -110,7 +110,7 @@ export default async function AttendancePage() {
               return (
                 <Link key={t.symbol} href={groundPath(t.symbol)} className="stack-row" prefetch={false}>
                   <span className="stack-name"><Pennant kit={kit} width={16} />{shortName(t.name, t.symbol)}</span>
-                  <span className="stack-bar" role="img" aria-label={`${fmtInt(t.realFans)} real holders, ${fmtInt(t.ghosts.dust)} under $10, ${fmtInt(t.ghosts.farmerOnly)} airdrop-only, ${fmtInt(t.ghosts.contracts)} contracts`}>
+                  <span className="stack-bar" role="img" aria-label={`${fmtInt(t.realFans)} real holders, ${fmtInt(t.ghosts.dust)} under $10, ${fmtInt(t.ghosts.farmerOnly)} giveaway-only, ${fmtInt(t.ghosts.contracts)} contracts`}>
                     <i style={{ width: `${(t.realFans / total) * 100}%`, background: kit.primary }} />
                     <i className="gate-dust" style={{ width: `${(t.ghosts.dust / total) * 100}%` }} />
                     <i className="gate-farmer" style={{ width: `${(t.ghosts.farmerOnly / total) * 100}%` }} />
@@ -124,7 +124,7 @@ export default async function AttendancePage() {
           <p className="stack-key">
             <span><i className="sw sw-fan" />Real holders</span>
             <span><i className="sw sw-dust" />Under $10</span>
-            <span><i className="sw sw-farmer" />Airdrop-only</span>
+            <span><i className="sw sw-farmer" />Giveaway-only</span>
             <span><i className="sw sw-contract" />Contracts</span>
           </p>
         </section>

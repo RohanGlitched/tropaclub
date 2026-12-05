@@ -16,12 +16,15 @@ export interface MoverWeek { then: number; now: number; net: number; newReal: nu
  * otherwise the day-end counts, with that baseline named.
  */
 export default function GroundHistory({ history, symbol, club, week: mw = null }: { history: History; symbol: string; club: string; week?: MoverWeek | null }) {
-  const { points, partial, week, gaps, asOf } = history;
+  const { points, partial: running, week, gaps, asOf } = history;
+  // "today so far" only while the last count is from today (UTC); an older partial day reads as the latest count
+  const partial = running && points.length > 0 && points[points.length - 1].day === new Date().toISOString().slice(0, 10);
+  const latest = running && !partial ? `latest count: ${fmtDate(asOf, true)}` : null;
   const rows: DayRow[] = points.map((p) => [p.day, p.real, p.holders]);
   const first = points[0].day;
   const last = points[points.length - 1];
   const opened = week && week.then === 0 && first > week.thenDay;
-  const label = `Real holders and all holders of ${symbol} by day, ${fmtDate(first)} to ${fmtDate(last.day)}${partial ? ' (today so far)' : ''}.${last.real != null && last.holders != null ? ` Latest: ${fmtInt(last.real)} real holders of ${fmtInt(last.holders)}.` : ''}`;
+  const label = `Real holders and all holders of ${symbol} by day, ${fmtDate(first)} to ${fmtDate(last.day)}${partial ? ' (today so far)' : latest ? ` (${latest})` : ''}.${last.real != null && last.holders != null ? ` Latest: ${fmtInt(last.real)} real holders of ${fmtInt(last.holders)}.` : ''}`;
 
   return (
     <section className="wrap section ground-history" id="history" aria-labelledby="history-h">
@@ -46,9 +49,9 @@ export default function GroundHistory({ history, symbol, club, week: mw = null }
           </p>
         )}
       </div>
-      <HistoryChart rows={rows} partial={partial} label={label} />
+      <HistoryChart rows={rows} partial={running} today={partial} lastNote={partial ? 'today so far' : latest ?? ''} label={label} />
       <p className="asof">
-        As of {fmtDate(asOf, true)}.{partial ? ' The last day is today so far, counted at that time.' : ''}{gaps > 0 ? ` The ${gaps === 1 ? 'gap is a day' : `${gaps} gaps are days`} with no count, not a zero.` : ''}
+        As of {fmtDate(asOf, true)}.{partial ? ' The last day is today so far, counted at that time.' : latest ? ' The last day shows the latest count, taken at that time.' : ''}{gaps > 0 ? ` The ${gaps === 1 ? 'gap is a day' : `${gaps} gaps are days`} with no count, not a zero.` : ''}
       </p>
       <details className="hh-details">
         <summary>The numbers by day</summary>
@@ -61,7 +64,7 @@ export default function GroundHistory({ history, symbol, club, week: mw = null }
             <tbody>
               {[...points].reverse().map((p, k) => (
                 <tr key={p.day}>
-                  <th scope="row">{fmtDate(p.day)}{partial && k === 0 ? ', so far' : ''}</th>
+                  <th scope="row">{fmtDate(p.day)}{running && k === 0 ? (partial ? ', so far' : `, ${latest}`) : ''}</th>
                   {p.real == null || p.holders == null ? (
                     <td className="r muted" colSpan={3}>No count</td>
                   ) : (

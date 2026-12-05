@@ -28,7 +28,6 @@ const SOURCES: { key: keyof SeasonStanding['breakdown']; label: string }[] = [
   { key: 'held_d7', label: 'Still holding at day 7' },
   { key: 'scout', label: 'Credited friends' },
   { key: 'founder', label: 'Founder Cap' },
-  { key: 'social', label: 'Social quests' },
 ];
 
 const PROVISIONAL_WHY: Record<string, string> = {
@@ -56,10 +55,10 @@ export function StandingCard({ s, mine, name }: { s: SeasonStanding; mine: boole
         </tbody>
       </table>
       <ul className="s1-notes">
-        {s.excluded && <li>This wallet is on the public exclusion list (team, test and contest wallets), so it gets no allocation.</li>}
-        {s.provisional && <li>Held as provisional until the snapshot: {PROVISIONAL_WHY[s.provisionalReason ?? ''] ?? 'its age could not be confirmed yet'}. Its Caps show here but are decided at the snapshot.</li>}
+        {s.excluded && <li>This wallet is on the public exclusion list (team, test and contest wallets), so it stays off the Season 1 table.</li>}
+        {s.provisional && <li>Held as provisional until the season closes: {PROVISIONAL_WHY[s.provisionalReason ?? ''] ?? 'its age could not be confirmed yet'}. Its Caps show here and are decided when the season closes.</li>}
         {!s.hasSeasonBuy && !s.excluded && <li>No verified Season 1 buy yet. Buy ${PLAY_USD} or more through Tropa Club in a gameweek to earn the first Cap. Social Caps wait for that first buy.</li>}
-        {s.hasSeasonBuy && !s.excluded && !s.provisional && <li>Counted so far. Holding at day 7 and friends are added on day 7, so the total can still grow before the snapshot.</li>}
+        {s.hasSeasonBuy && !s.excluded && !s.provisional && <li>Counted so far. Holding at day 7 and friends are added on day 7, so the total can still grow after a gameweek ends.</li>}
       </ul>
       <p className="muted small"><Link href={`/ticket/${s.wallet}`} prefetch={false}>{mine ? 'Your ticket' : 'This wallet’s ticket'}</Link> · <Link href="/league?tab=caps" prefetch={false}>The Season 1 table</Link></p>
     </div>

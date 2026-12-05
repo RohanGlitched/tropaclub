@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!token) return { title: 'Page not found' };
   return {
     title: `${groundName(token.name, token.symbol)}: ${fmtInt(token.holdersTotal)} wallets hold ${token.symbol}, ${fmtInt(token.realFans)} are real holders`,
-    description: `The ${fmtInt(token.holdersTotal)} wallets holding ${token.symbol}, ${shortName(token.name, token.symbol)}’s stock token on Base, drawn as a stadium. ${fmtInt(token.realFans)} are real holders (${fmtPct(token.attendancePct)}). Check your wallet.`,
+    description: `The ${fmtInt(token.holdersTotal)} wallets holding the ${shortName(token.name, token.symbol)} stock token (${token.symbol}) on Base, drawn as a stadium. ${fmtInt(token.realFans)} are real holders (${fmtPct(token.attendancePct)}). Check your wallet.`,
   };
 }
 
@@ -83,7 +83,7 @@ export default async function GroundPage({ params }: Params) {
             </div>
           </div>
           <p className="asof">
-            The {fmtInt(token.holdersTotal)} wallets holding {token.symbol}, {company}&rsquo;s <Term id="stock-token">stock token</Term> on Base, drawn as a stadium (a <Term id="ground">ground</Term>). Each dot is one wallet. Bright seats are <Term id="real-fan">real holders</Term>; faint ones hold under $10, only got an airdrop, or are a contract. Counted {fmtDate(data.asOf, true)}, and again about every 6 hours.
+            The {fmtInt(token.holdersTotal)} wallets holding the {company} <Term id="stock-token">stock token</Term> ({token.symbol}) on Base, drawn as a stadium (a <Term id="ground">ground</Term>). Each dot is one wallet. Bright seats are <Term id="real-fan">real holders</Term>; faint ones hold under $10, only got tokens from a giveaway, or are a contract. Counted {fmtDate(data.asOf, true)}, and again about every 6 hours.
           </p>
         </section>
 
@@ -146,7 +146,7 @@ export default async function GroundPage({ params }: Params) {
             </div>
             <ul className="limits limits-3">
               <li><h3>Best seats to the longest holders</h3><p>Real holders are seated in order of unbroken days held, then by who bought first. The lower rows near halfway fill first and the crowd thins toward the back.</p></li>
-              <li><h3>Other holders fill the rest, drawn faint</h3><p>Wallets under $10, airdrop-only wallets and contracts take the remaining seats as <Term id="ghost-seat">ghost seats</Term>. They are drawn faint, because nobody is really there.</p></li>
+              <li><h3>Other holders fill the rest, drawn faint</h3><p>Wallets under $10, giveaway-only wallets and contracts take the remaining seats as <Term id="ghost-seat">ghost seats</Term>. They are drawn faint, because nobody is really there.</p></li>
               <li><h3>Lit seats use the ground&rsquo;s colours</h3><p>Real holders take the ground&rsquo;s two colours in its pattern, so a full ground would show the whole design. The gaps are the story.</p></li>
             </ul>
           </div>

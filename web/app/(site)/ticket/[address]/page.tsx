@@ -119,7 +119,7 @@ export default async function TicketPage({ params }: Params) {
   const honoursNote = (stamps.length > 0 || honours.caps) && (
     <p className="caps-line">
       {[...stamps, ...(honours.caps ? [capsPointsLine(honours.caps)] : [])].join('. ')}.{' '}
-      {honours.caps && <Link href="/season" prefetch={false}>Season 1 and the planned airdrop</Link>}
+      {honours.caps && <Link href="/season" prefetch={false}>Season 1 Caps</Link>}
     </p>
   );
 

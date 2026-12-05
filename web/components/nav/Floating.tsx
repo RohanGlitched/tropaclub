@@ -59,7 +59,7 @@ const TABS: { label: string; name?: string; glyph: Glyph; href: string; section:
   { label: 'Rankings', name: 'Stock rankings', glyph: 'seat', href: '/attendance', section: 'attendance' },
   { label: 'Clubs', glyph: 'clubs', href: '/clubs', section: 'clubs' },
   { label: 'League', glyph: 'league', href: '/league', section: 'league' },
-  { label: 'Season 1', name: 'Season 1 airdrop', glyph: 'season', href: '/season', section: 'season' },
+  { label: 'Season 1', name: 'Season 1 Caps', glyph: 'season', href: '/season', section: 'season' },
 ];
 
 // the progress ring is an outline around the solid button, never on top of it

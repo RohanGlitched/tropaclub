@@ -48,7 +48,7 @@ export function standsFor(opts: { grounds: number; wallet: string | null }): Sta
     { id: 'attendance', label: 'Stock rankings', sub: `Real holders of all ${n} stock tokens`, stand: 'North Stand', desc: `All ${n} stock tokens in one table, ranked by how many real holders they have. Open any one to see its ground: every holder drawn as a seat.` },
     { id: 'clubs', label: 'Clubs', sub: 'Start or join a club', stand: 'Clubhouse End', desc: 'Start a club with your group chat, join with an invite, or get matched into a pick-up club.' },
     { id: 'league', label: 'League', sub: 'Club scores and weekly rankings', stand: 'Away End', desc: 'Club rankings, open club rankings, Season 1 points (Caps) and Scouts (referrers).' },
-    { id: 'season', label: 'Season 1 airdrop', sub: 'Caps toward the planned $TROPA airdrop', stand: 'Fan zone', desc: 'How Season 1 Caps are earned, your Caps and rank, the social quests, and the terms of the planned $TROPA airdrop. No guarantee it launches.' },
+    { id: 'season', label: 'Season 1', sub: 'Caps, the season leaderboard points', stand: 'Fan zone', desc: 'How Season 1 Caps are earned, your Caps and rank, the checks and the rules. Caps are leaderboard points for bragging rights.' },
     { id: 'stats', label: 'Stats', sub: 'Numbers on Tropa Club’s own use', stand: 'Scoreboard', desc: 'How many people have bought through Tropa Club and kept holding, counted from public Base records.' },
     {
       id: 'statement',
@@ -106,11 +106,10 @@ export function pagesFor(ground: string, groundName: string): PageEntry[] {
     { label: 'Get a pick-up club', sub: 'Be matched with others from your region', href: '/clubs#join', keys: 'pickup pick up match solo strangers' },
     { label: 'League', sub: 'Club scores and weekly rankings', href: '/league', keys: 'league club rankings standings fixtures table' },
     { label: 'Open club rankings', sub: 'Open clubs, ranked on how many members buy', href: '/league#supporters', keys: 'supporters stock clubs open' },
-    { label: 'Season 1 airdrop', sub: 'Earn Caps toward the planned $TROPA airdrop', href: '/season', keys: 'airdrop tropa season caps quests snapshot token points' },
-    { label: 'Your Season 1 Caps', sub: 'Caps, rank and where they came from, for any wallet', href: '/season#yours', keys: 'airdrop caps my rank points standing' },
-    { label: 'Social quests', sub: 'Follow, repost and post on X for a few Caps', href: '/season#quests', keys: 'quests x twitter follow like repost post social airdrop' },
-    { label: 'Airdrop terms', sub: 'The rules of the planned $TROPA airdrop', href: '/season#terms', keys: 'terms airdrop tropa rules eligibility snapshot' },
-    { label: 'Season 1 points (Caps)', sub: 'The Season 1 Caps table', href: '/league?tab=caps', keys: 'caps points appearances leaderboard airdrop season' },
+    { label: 'Season 1', sub: 'Earn Caps, the season leaderboard points', href: '/season', keys: 'season caps points leaderboard' },
+    { label: 'Your Season 1 Caps', sub: 'Caps, rank and where they came from, for any wallet', href: '/season#yours', keys: 'caps my rank points standing' },
+    { label: 'Season 1 rules', sub: 'How Caps are earned and checked', href: '/season#rules', keys: 'terms rules eligibility season close' },
+    { label: 'Season 1 points (Caps)', sub: 'The Season 1 Caps table', href: '/league?tab=caps', keys: 'caps points appearances leaderboard season' },
     { label: 'Top referrers (Scouts)', sub: 'Friends whose first buy was still held at day 7', href: '/league?tab=scouts', keys: 'scouts referrals invite leaderboard' },
     { label: 'Stats', sub: 'Numbers on Tropa Club’s own use', href: '/stats', keys: 'numbers builder code metrics retention' },
     { label: 'How it works', sub: 'The two things Tropa Club does', href: '/about', keys: 'about rules faq' },
@@ -120,14 +119,14 @@ export function pagesFor(ground: string, groundName: string): PageEntry[] {
     { label: 'Changelog', sub: 'What changed, and what is next', href: '/about#log', keys: 'changelog news updates' },
     { label: 'Docs', sub: 'For builders', href: DOCS_URL, keys: 'docs developers api builders', ext: true },
     { label: 'Scoring rules', sub: 'Gameweeks, fixtures, Caps, Scouts', href: `${DOCS_URL}/scoring-and-seasons`, keys: 'rules scoring gameweek matchday', ext: true },
-    { label: 'Season 1 airdrop in the docs', sub: 'Terms, checks and quests, in full', href: `${DOCS_URL}/season-1-airdrop`, keys: 'airdrop tropa terms docs season', ext: true },
+    { label: 'Season 1 Caps in the docs', sub: 'Rules and checks, in full', href: `${DOCS_URL}/season-1-caps`, keys: 'caps rules docs season', ext: true },
   ];
 }
 
 /** A name to show for a path in "Recent". */
 export function labelFor(pathname: string, tokens: JumpToken[]): string | null {
   const p = pathname.split(/[?#]/)[0];
-  const fixed: Record<string, string> = { '/': 'Home', '/attendance': 'Stock rankings', '/clubs': 'Clubs', '/league': 'League', '/season': 'Season 1 airdrop', '/stats': 'Stats', '/about': 'How it works' };
+  const fixed: Record<string, string> = { '/': 'Home', '/attendance': 'Stock rankings', '/clubs': 'Clubs', '/league': 'League', '/season': 'Season 1', '/stats': 'Stats', '/about': 'How it works' };
   if (fixed[p]) return fixed[p];
   let m = p.match(/^\/ground\/([^/]+)$/);
   if (m) {

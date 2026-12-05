@@ -83,7 +83,7 @@ export function statSentence(b: WalletTokenEntry['bestStat'], hold?: HoldInfo | 
 export const KIND_LABEL: Record<string, string> = {
   real: 'Real holder',
   dust: 'Under $10',
-  farmer: 'Airdrop-only',
+  farmer: 'Giveaway-only',
   contract: 'Contract',
   pool: 'Exchange pool',
 };

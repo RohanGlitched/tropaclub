@@ -20,29 +20,31 @@ function files(dir: string, exts: string[]): string[] {
   return out;
 }
 
-describe('Season 1 airdrop copy', () => {
-  it('keeps the six airdrop terms word for word', () => {
-    expect(rules.season1.terms).toEqual([
-      '$TROPA is a planned token. If it launches, Season 1 Caps convert to a share of the Season 1 airdrop pool, in proportion to Caps at the snapshot.',
-      "There's no guarantee it launches, or that it will have any value. Not financial advice.",
-      'Not available to US persons or in sanctioned regions; the same region rules apply to claims.',
-      "Wallets that fail our checks (shared funders, wash trades, buys that don't verify) get no allocation. Team wallets are excluded.",
-      "Caps are earned only by a verified stock-token buy of $5 or more and holding it; they can't be bought directly or transferred.",
-      'Terms may be updated before the snapshot; changes are announced on @tropaclubxyz.',
-    ]);
+describe('Season 1 Caps copy', () => {
+  it('keeps the Season 1 rules: leaderboard points, no token', () => {
+    expect(rules.season1.terms).toHaveLength(5);
+    expect(rules.season1.terms[0]).toContain('no cash or token value');
+    expect(rules.season1.terms).toContain('Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere.');
+    expect(rules.regionLine).toBe('Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere.');
   });
-  it('keeps the extra-accounts answer and the spot-check line', () => {
-    expect(rules.season1.faq).toHaveLength(4);
-    expect(rules.season1.faq.map((f) => f.a)).toContain("Don't make extra X accounts or wallets; duplicates are removed and can disqualify the wallet.");
-    expect(rules.season1.socialTerms.join(' ')).toContain("We spot-check before the snapshot; claims we can't confirm are removed.");
+  it('has no social quests: Caps come only from verified buys', () => {
+    const s = rules.season1.social;
+    expect([s.follow, s.likeRepost, s.post, s.max]).toEqual([0, 0, 0, 0]);
+    expect('socialTerms' in rules.season1).toBe(false);
+    expect(rules.season1.faq.map((f) => f.q)).toContain('Are Caps worth money?');
   });
-  it('calls the token planned wherever the short lines name it', () => {
-    expect(rules.season1.banner).toContain('planned $TROPA');
-    expect(CAPS_COPY).toContain('planned $TROPA airdrop');
-    expect(CAPS_COPY_LINK).toEqual({ label: 'See the terms.', href: TERMS_HREF });
-    expect(TERMS_HREF).toBe('/season#terms');
+  it('names no token or airdrop in the short lines', () => {
+    expect(rules.season1.banner).not.toMatch(/TROPA|airdrop/i);
+    expect(CAPS_COPY).not.toMatch(/TROPA|airdrop/i);
+    expect(CAPS_COPY_LINK).toEqual({ label: 'How Caps work.', href: '/season#rules' });
+    expect(TERMS_HREF).toBe('/season#rules');
   });
-  it('runs Season 1 to the GW2 close, Fri Dec 11 21:00 UTC (extended on Nov 30)', () => {
+  it('leaves no page, lib or docs source with a token, an airdrop or a social quest', () => {
+    const all = [...files(path.join(web, 'app'), ['.ts', '.tsx']), ...files(path.join(web, 'components'), ['.ts', '.tsx']), ...files(path.join(web, 'lib'), ['.ts', '.tsx', '.json']), ...files(docs, ['.html'])];
+    const bad = all.filter((f) => /\$TROPA|airdrop|Like and repost|Follow @tropaclubxyz/i.test(fs.readFileSync(f, 'utf8')));
+    expect(bad.map((f) => path.relative(web, f))).toEqual([]);
+  });
+  it('runs Season 1 to the GW2 close, Fri Dec 11 21:00 UTC', () => {
     expect(rules.season1.startAt).toBe('2026-11-24T14:30:00.000Z');
     expect(rules.season1.endAt).toBe('2026-12-11T21:00:00.000Z');
     expect(rules.season1.gameweeks).toEqual(['GW0', 'GW1', 'GW2']);

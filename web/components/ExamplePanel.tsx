@@ -4,10 +4,10 @@
  */
 export default function ExamplePanel({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <aside className="example-panel" aria-label={`Example, not real: ${title}`}>
-      <p className="example-panel-head"><span className="tag">Example</span> {title}</p>
+    <aside className="example-panel" aria-label={`Sample layout: ${title}`}>
+      <p className="example-panel-head"><span className="tag">Sample</span> {title}</p>
       {children}
-      <p className="muted small">{note ?? 'Made-up numbers that show how this will look once people take part. Not real activity.'}</p>
+      <p className="muted small">{note ?? 'Sample layout (made-up values).'}</p>
     </aside>
   );
 }

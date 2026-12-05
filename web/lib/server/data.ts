@@ -456,11 +456,12 @@ export async function getMovers(): Promise<MoversFile | null> {
  */
 export function pickHomeNotable(m: MoversFile | null): NotableLine | null {
   if (!m) return null;
-  for (const key of ['total-7d', 'top-new-7d', 'top-gain-7d']) {
+  // the Base-wide total of real-holder seats is left off the home page: it reads like a second wallet count
+  for (const key of ['top-new-7d', 'top-gain-7d']) {
     const hit = m.notable.find((n) => n.key === key);
     if (hit) return hit;
   }
-  return m.notable.find((n) => n.window === '7d' && !n.key.startsWith('new-wallets')) ?? null;
+  return m.notable.find((n) => n.window === '7d' && !n.key.startsWith('new-wallets') && !n.key.startsWith('total-')) ?? null;
 }
 
 export { mockShard };

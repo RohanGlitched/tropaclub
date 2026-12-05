@@ -7,23 +7,27 @@ import { Crest, Pennant } from '@/components/ds/Pennant';
 import Scoreboard from '@/components/ds/Scoreboard';
 import type { Member } from '@/components/ds/TeamSheet';
 import { DemoRoster, DemoTable } from '@/components/club/DemoClub';
-import { DEMO_CLUB, demoNudgeText } from '@/lib/demo-club';
+import { DEMO_CLUB, demoFixtures, demoNudgeText, type DemoGw } from '@/lib/demo-club';
+import { SEASON } from '@clubs/calendar';
+import { gwDays, nowState } from '@/lib/now';
 import { shortAddr } from '@/lib/format';
 import { FIXTURE_SHORT, FIXTURE_STEPS, HABIT_USD, PLAY_USD, RULE_LINE, STREAK_SHORT } from '@/lib/site';
 
 // An example club with made-up members, so a first-time visitor can see a club page before any
 // real club exists. Static fixture data only (lib/demo-club.ts): no clubs service, no chain, no writes.
+// Rendered at most every 10 minutes so the example week always matches the gameweek in play.
+export const revalidate = 600;
 
 export const metadata: Metadata = {
-  title: 'Example club (not real members)',
-  description: 'An example Tropa Club page with made-up members: the Matchday card, who played and who is on the Bench, the weekly pairing and how a nudge works.',
+  title: 'Example club: a walkthrough with sample members',
+  description: 'An example Tropa Club page with sample members: the Matchday card, who played and who is on the Bench, the weekly pairing and how a nudge works.',
   robots: { index: false, follow: false },
 };
 
 const signed = (n: number | null | undefined) => (n == null ? null : `${n > 0 ? '+' : ''}${n.toFixed(2)}%`);
 // The same wording as the real club page (app/(club)/club/[id]/page.tsx).
 const FIXTURE: Record<string, string> = {
-  preseason: 'Week 0 is a practice week: no pairings yet, clubs are listed by turnout.',
+  preseason: 'Practice week: clubs are listed by turnout, with no pairing and no points',
   leading: 'More of your club has played so far in this week’s pairing',
   won: 'More of your club played this week: 3 points',
   lost: 'Fewer of your club played this week: 0 points',
@@ -38,6 +42,13 @@ function ExampleTag() {
 
 export default function DemoClubPage() {
   const club = DEMO_CLUB;
+  // the gameweek in play (after the last one, the last one), and its neighbours
+  const g = nowState().gw ?? SEASON[SEASON.length - 1]!;
+  const asDemo = (x: (typeof SEASON)[number] | undefined): DemoGw | null => (x ? { id: x.id, index: x.index, preseason: x.preseason, label: `${x.id}, ${gwDays(x)}` } : null);
+  const cur = asDemo(g)!;
+  const fixtures = demoFixtures(asDemo(SEASON[g.index - 1]), cur, asDemo(SEASON[g.index + 1]));
+  const closeAt = new Date(g.cutAt * 1000);
+  const close = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][closeAt.getUTCDay()]} ${String(closeAt.getUTCHours()).padStart(2, '0')}:${String(closeAt.getUTCMinutes()).padStart(2, '0')} UTC`;
   const crest = club.crest;
   const nameOf = (m: (typeof club.members)[number]) => m.nickname ?? shortAddr(m.wallet);
   const members: Member[] = club.members.map((m) => {
@@ -51,7 +62,7 @@ export default function DemoClubPage() {
       canCallUp: !m.played,
     };
   });
-  const nudges = club.members.filter((m) => !m.played).map((m) => ({ id: m.wallet, name: nameOf(m), text: demoNudgeText(club.viewer) }));
+  const nudges = club.members.filter((m) => !m.played).map((m) => ({ id: m.wallet, name: nameOf(m), text: demoNudgeText(club.viewer, cur.id, close) }));
   const total = club.members.length;
   const played = club.members.filter((m) => m.played).length;
   const benched = total - played;
@@ -75,9 +86,9 @@ export default function DemoClubPage() {
       />
       <section className="wrap page-head">
         <div className="demo-banner" role="note" aria-label="Example club">
-          <p className="demo-banner-title">Example club — not real members</p>
-          <p>Every name, number and wallet on this page is made up to show how a club works; nothing here is a real buy.</p>
-          <p><Link className="demo-banner-link" href="/clubs#start">Start a real club</Link></p>
+          <p className="demo-banner-title">Example club: a walkthrough with sample members.</p>
+          <p>Every name, number and wallet on this page is a sample, to show how a club works week by week.</p>
+          <p><Link className="demo-banner-link" href="/clubs#start">Start your club</Link></p>
         </div>
         <Crumbs trail={[{ label: 'Clubs', href: '/clubs' }, { label: 'Example club' }]} note={`${club.kind}, example`} />
         <div className="club-title">
@@ -90,7 +101,7 @@ export default function DemoClubPage() {
           </div>
         </div>
         <p className="lede">
-          This is how a private club&rsquo;s page looks midway through a week. You see it the way {club.viewer}, a member who has already bought this week, would see it. Friends each buy about ${HABIT_USD} of stock tokens a week from their own wallets; the page shows who bought and who has not yet.
+          This is how a private club&rsquo;s page looks midway through a week. You see it the way {club.viewer}, a member who has already bought this week, would see it. Friends each buy about ${HABIT_USD} of stock tokens a week from their own wallets; the page shows who bought and who is on the Bench.
         </p>
       </section>
 
@@ -98,7 +109,7 @@ export default function DemoClubPage() {
         <div className="club-board">
           <Scoreboard
             title="Matchday card (example)"
-            kicker={`${club.gw.label}, example midweek`}
+            kicker={`${cur.label}, example midweek`}
             cells={[
               { label: 'Played', value: played },
               { label: 'Bench', value: benched },
@@ -113,20 +124,20 @@ export default function DemoClubPage() {
             }
           />
           <p className="fixture">
-            <b>{FIXTURE.leading}</b> paired with {opp.name}, another made-up club ({turnout}% of your club played, {oppPct}% of theirs)
+            <b>{FIXTURE.leading}</b> paired with {opp.name}, another sample club ({turnout}% of your club played, {oppPct}% of theirs)
           </p>
           <p className="muted small">Returns are for bragging rights only: no prize depends on them. Past results don’t predict future results. Not advice.</p>
           <div className="club-actions">
-            <Link className="btn btn-accent" href="/clubs#start">Start a real club</Link>
-            <p className="muted small">This is an example: it can&rsquo;t be joined, and nothing on it can be bought.</p>
+            <Link className="btn btn-accent" href="/clubs#start">Start your club</Link>
+            <p className="muted small">This is a walkthrough. To join or buy, start your own club or join one with an invite.</p>
           </div>
         </div>
 
         <div className="club-sheet" id="team">
-          <h2 className="h3">Members, gameweek 1 <ExampleTag /><Anchor id="team" label="Members" /></h2>
+          <h2 className="h3">Members, {cur.id} <ExampleTag /><Anchor id="team" label="Members" /></h2>
           <DemoRoster members={members} crest={crest} nudges={nudges} clubName={club.name} from={club.viewer} />
           <p className="muted small demo-wallets">
-            Wallets shown are placeholders that no one holds: {club.members.map((m) => shortAddr(m.wallet)).join(', ')}.
+            Wallets shown are sample placeholders: {club.members.map((m) => shortAddr(m.wallet)).join(', ')}.
           </p>
         </div>
       </section>
@@ -151,7 +162,7 @@ export default function DemoClubPage() {
           <p>Each week a club of 3 or more is paired with a club of a similar size. Turnout decides it, never returns. {FIXTURE_SHORT}</p>
         </div>
         <ol className="demo-fixtures">
-          {club.fixtures.map((f) => {
+          {fixtures.map((f) => {
             const ours = pctOf(f.ours);
             const theirs = pctOf(f.theirs);
             return (
@@ -165,7 +176,7 @@ export default function DemoClubPage() {
                   {ours != null ? `${ours}%` : '—'}
                   {f.theirs ? <> to {theirs}%</> : null}
                 </span>
-                <span className="demo-fx-state">{f.status === 'leading' ? 'Leading' : f.status === 'preseason' ? 'No points' : f.status === 'upcoming' ? 'Next' : f.status}</span>
+                <span className="demo-fx-state">{f.status === 'leading' ? 'Leading' : f.status === 'preseason' ? 'No points' : f.status === 'upcoming' ? 'Next' : f.status === 'won' ? 'Won, 3 pts' : f.status}</span>
               </li>
             );
           })}
@@ -175,7 +186,7 @@ export default function DemoClubPage() {
       <section className="wrap section" id="table">
         <div className="section-head">
           <h2>League table <ExampleTag /><Anchor id="table" label="League table" /></h2>
-          <p>How the table would stand if gameweek 1 closed now. Every club in it is made up. Points come from pairings and the 80% bonus; size and returns never count.</p>
+          <p>How this gameweek&rsquo;s results would stand if {cur.id} closed now. Every club in it is a sample. Points come from pairings and the 80% bonus; size and returns never count.</p>
         </div>
         <DemoTable rows={[...club.table]} />
       </section>
@@ -197,7 +208,7 @@ export default function DemoClubPage() {
           </li>
           <li><h3>Payday streak</h3><p>{STREAK_SHORT} A habit badge: it never changes a score.</p></li>
           <li><h3>Status, not prizes</h3><p>Scores are bragging rights. Nothing of value is ever handed out for a return.</p></li>
-          <li><h3>Your records</h3><p>In a real club every member can open their own cost-basis statement. The made-up members here have none.</p></li>
+          <li><h3>Your records</h3><p>In your club every member can open their own cost-basis statement. The sample members here have none.</p></li>
         </ul>
         <p className="after-table">
           <Link className="btn" href="/league">League</Link>
@@ -207,7 +218,7 @@ export default function DemoClubPage() {
       <section className="closing">
         <div className="wrap closing-in">
           <div className="closing-crests" aria-hidden="true"><Pennant kit={crest} width={34} rail /></div>
-          <h2>Start a real club</h2>
+          <h2>Start your club</h2>
           <p>Name it, get a crest, send the invite to your group chat. It is free and needs no buy.</p>
           <p className="closing-links"><Link className="btn btn-accent" href="/clubs#start">Start a club</Link><Link href="/clubs">All clubs</Link><Link href="/league">League</Link></p>
         </div>
@@ -216,7 +227,7 @@ export default function DemoClubPage() {
       <NextStrip
         items={[
           { title: 'Start a club', sub: 'Free, and needs no buy', href: '/clubs#start' },
-          { title: 'League', sub: 'Where real clubs stand', href: '/league' },
+          { title: 'League', sub: 'Club rankings, week by week', href: '/league' },
         ]}
       />
     </main>

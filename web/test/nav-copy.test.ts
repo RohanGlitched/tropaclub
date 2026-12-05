@@ -16,17 +16,17 @@ describe('one name per section', () => {
     expect(hrefFor('attendance', null)).toBe('/attendance');
     expect(labelFor('/league', [])).toBe('League');
   });
-  it('has a Season 1 airdrop stand, a header section and quick-jump entries', () => {
+  it('has a Season 1 stand, a header section and quick-jump entries', () => {
     expect(sectionOf('/season')).toBe('season');
     expect(hrefFor('season', null)).toBe('/season');
-    expect(labelFor('/season', [])).toBe('Season 1 airdrop');
+    expect(labelFor('/season', [])).toBe('Season 1');
     const stand = standsFor({ grounds: 90, wallet: null }).find((s) => s.id === 'season');
     expect(stand?.label).toBe(rules.season1.navLabel);
     // every stand can be walked to and from on the map
     for (const s of standsFor({ grounds: 90, wallet: null })) expect(STAND_MOVES[s.id]).toBeDefined();
     expect(Object.values(STAND_MOVES).some((m) => Object.values(m).includes('season'))).toBe(true);
     const pages = pagesFor('/ground/NVDAc', 'NVIDIA');
-    for (const word of ['airdrop', 'tropa', 'season', 'caps', 'quests']) {
+    for (const word of ['season', 'caps', 'rules', 'leaderboard']) {
       expect(pages.some((p) => p.href.startsWith('/season') && `${p.label} ${p.keys}`.toLowerCase().includes(word))).toBe(true);
     }
     expect(pages.find((p) => p.href === '/league?tab=caps')?.label).toBe('Season 1 points (Caps)');
@@ -35,7 +35,7 @@ describe('one name per section', () => {
 
 describe('rule copy', () => {
   it('states the region rule in one sentence, the same in the site and the docs', () => {
-    expect(REGION_LINE).toBe("Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere.");
+    expect(REGION_LINE).toBe('Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere.');
     expect(rules.regionLine).toBe(REGION_LINE);
   });
   it('says exactly what the scout funding check looks at', () => {

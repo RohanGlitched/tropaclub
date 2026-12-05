@@ -35,7 +35,7 @@ export default function ClubPreview() {
     <div className="club-preview">
       <Scoreboard
         title="Sample club: Sunday League Savers"
-        kicker="Matchday card, week 0 (sample)"
+        kicker="Weekly club card (sample)"
         cells={[
           { label: 'Played', value: playing },
           { label: 'Bench', value: bench },

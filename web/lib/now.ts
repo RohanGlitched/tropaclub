@@ -58,7 +58,7 @@ export function nowState(tMs = Date.now()): NowState {
   const ORD = ['first', 'second', 'third', 'fourth', 'fifth'];
   const count = ['one', 'two', 'three', 'four', 'five'][S1_GWS.length - 1] ?? String(S1_GWS.length);
   let note: string;
-  if (t >= S1_END) note = `Season 1 ended ${S1_END_DAY}. Its Caps are being settled before allocations are published.`;
+  if (t >= S1_END) note = `Season 1 ended ${S1_END_DAY}. The final Caps table is published after the day-7 checks.`;
   else if (pos === S1_GWS.length - 1) note = `The last gameweek of Season 1, which ends at this close.`;
   else if (pos >= 0) note = `${g.preseason ? 'The practice week, and the ' : 'The '}${ORD[pos] ?? `${pos + 1}th`} of Season 1’s ${count} gameweeks.`;
   else note = g.preseason ? 'The practice week.' : '';

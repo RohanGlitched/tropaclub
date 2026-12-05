@@ -142,9 +142,9 @@
     min-height: 44px;
     border-color: transparent;
   }
-  .nav-tool-map {
-    padding: 0 9px;
-    border-color: var(--line-2);
+  /* the phone bottom bar carries Map, so the header does not repeat it */
+  .nav-map-wrap {
+    display: none;
   }
   .site-header-end {
     gap: 2px;

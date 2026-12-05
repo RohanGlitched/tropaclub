@@ -31,7 +31,7 @@ export async function SiteHeader({ source, ground = '/ground/NVDAc', end, sample
               { label: 'Stock rankings', href: '/attendance', section: 'attendance' },
               { label: 'Clubs', href: '/clubs', section: 'clubs' },
               { label: 'League', href: '/league', section: 'league', className: 'nav-wide nav-mid', more: 'wide' },
-              { label: 'Season 1 airdrop', short: 'Season 1', href: '/season', section: 'season', className: 'nav-wide nav-mid nav-season', more: 'wide' },
+              { label: 'Season 1', short: 'Season 1', href: '/season', section: 'season', className: 'nav-wide nav-mid nav-season', more: 'wide' },
               { label: 'How it works', href: '/about', section: 'about', className: 'nav-wide nav-xl', more: 'xl' },
               { label: 'Docs', href: DOCS_URL, section: 'docs', className: 'nav-wide', ext: true, more: 'wide-all' },
             ]}
@@ -73,7 +73,7 @@ const COLUMNS: { title: string; links: FootLink[] }[] = [
       { label: 'Check a wallet', href: '/#find' },
       { label: 'Clubs', href: '/clubs' },
       { label: 'League', href: '/league' },
-      { label: 'Season 1 airdrop', href: '/season' },
+      { label: 'Season 1 Caps', href: '/season' },
       { label: 'Stats', href: '/stats' },
     ],
   },
@@ -99,7 +99,7 @@ const COLUMNS: { title: string; links: FootLink[] }[] = [
     title: 'Legal',
     links: [
       { label: 'Compliance and limits', href: `${DOCS_URL}/compliance`, ext: true },
-      { label: 'Airdrop terms', href: '/season#terms' },
+      { label: 'Season 1 rules', href: '/season#rules' },
       { label: 'Privacy', href: '/about#privacy' },
     ],
   },
@@ -136,7 +136,7 @@ function Footer({ source, asOf }: { source: Source; asOf?: string; block?: numbe
         </nav>
         <div className="foot-bar">
           <p className="foot-copy"><Mark size={16} /> <span>© 2026 Tropa Club</span></p>
-          <p>Stock tokens track the share price; they are not shares. {REGION_LINE} Past results don’t predict future results. Nothing here is advice. Not affiliated with or endorsed by Base or Coinbase.</p>
+          <p>Stock tokens track a share price; holding one is separate from owning the share (no vote). {REGION_LINE} Independent project built on Base; not affiliated with or endorsed by Base, Coinbase or any listed company. Not financial advice.</p>
           <p>
             {asOf ? <>Data as of <time dateTime={asOf}>{fmtDate(asOf, true)}</time>{source === 'mock' ? ' (sample)' : ''}</> : 'Data recounted about every 6 hours'}
           </p>

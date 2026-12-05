@@ -62,9 +62,9 @@ export const OPENS_UTC = utcWhen(LAUNCH_AT);
  * The region rule, the one sentence used everywhere it is stated (footer, buy box, clubs, docs).
  * The docs build reads the same words from rules.json ({{regionLine}}); test/site-facts.test.ts checks both.
  */
-export const REGION_LINE = "Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere.";
+export const REGION_LINE = 'Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere.';
 /** The product in one line: the footer and page descriptions. */
-export const TAGLINE = 'See who really holds each stock token, and buy about $10 a week with your group chat, each from your own wallet.';
+export const TAGLINE = 'Free investing clubs for your group chat, on Coinbase stock tokens on Base. See who really holds each stock.';
 /** The two halves of the product, as the home page and How it works introduce them. */
 export const TWO_THINGS = [
   {
@@ -101,17 +101,17 @@ export const X_FOLLOW_URL = 'https://x.com/intent/follow?screen_name=tropaclubxy
 
 /**
  * Caps, the season points (clubs/src/caps.ts reads the same values). Points only: they can't be
- * bought, sold or transferred. Season 1 Caps count toward the planned $TROPA airdrop (lib/season.ts).
+ * bought, sold or transferred. Season 1 Caps rank the season leaderboard (lib/season.ts).
  */
 export const CAPS_RULES = rules.caps;
 /**
- * "Caps are points. … Season 1 Caps count toward the planned $TROPA airdrop." Always followed by the
- * "See the terms." link to /season#terms (components/season/CapsCopy.tsx renders both).
+ * "Caps are season points, … for bragging rights." Always followed by the
+ * "How Caps work." link to /season#rules (components/season/CapsCopy.tsx renders both).
  */
 export const CAPS_COPY: string = rules.caps.copy;
 /** Scouts: credit for a friend whose first buy is still held a week later (clubs/src/scouts.ts). */
 export const SCOUT_RULES = rules.scouts;
-/** "Each credited friend earns you Caps, and Season 1 Caps count toward the planned $TROPA airdrop. …" */
+/** "Each credited friend earns you Caps, the Season 1 leaderboard points. …" */
 export const SCOUT_COPY: string = rules.scouts.copy;
 /** Exactly what the scout funding check looks at (clubs/src/scouts.ts): USDC and WETH senders only. */
 export const SCOUT_FUNDER_RULE: string = rules.scouts.funderRule;
@@ -128,11 +128,11 @@ export const FIXTURE_STEPS: { lead: string; steps: string[]; after: string } = r
 
 /** What shipped, newest first (dated, past tense). Upcoming items move here by themselves once their time passes. */
 export const CHANGELOG: { date: string; text: string }[] = [
-  { date: '30 Nov 2026', text: 'Season 1 extended to Fri Dec 11 (adds GW2) because the quest’s deadline moved to Dec 12. Nobody loses Caps.' },
+  { date: '5 Dec 2026', text: 'Season 1 Caps are leaderboard points for bragging rights. Social quests are retired, so Caps come only from verified buys. Season 1 runs Tue Nov 24 to Fri Dec 11 (GW0 to GW2).' },
   { date: '30 Nov 2026', text: 'v20: a “Now” line with the current gameweek, an example club to click through, example panels on Stats and Season 1, Basenames beside public wallets, and clearer labels for Base-wide numbers and 7-day changes.' },
-  { date: '30 Nov 2026', text: 'The count: the NVDAc real-holder sanity range was widened after real growth past 1,900 had held back new counts since Nov 27. A count now also stops if NVDAc’s real holders move more than 30% in one run.' },
+  { date: '30 Nov 2026', text: 'The count: the NVDAc sanity range now allows for organic growth past 1,900 real holders; a run fails if a count moves more than 30%.' },
   { date: '24 Nov 2026', text: 'Buying and clubs opened at 14:30 UTC with GW0, the practice week: private, pick-up and open clubs and the weekly Matchday card. Season 1 Caps started counting.' },
-  { date: '22 Nov 2026', text: 'v19: the Season 1 airdrop page. Caps count toward the planned $TROPA airdrop; terms, checks and social quests at /season.' },
+  { date: '22 Nov 2026', text: 'v19: the Season 1 page at /season: how Caps are earned, the checks, and every wallet’s Caps.' },
   { date: '22 Nov 2026', text: 'v18: counts show within a minute of each recount; real holders over time on every ground, and this week’s movers.' },
   { date: '22 Nov 2026', text: 'v17: on-page section navigation and the stadium map; v16: a pause switch for buying, fresher quotes and buy sheet fixes.' },
   { date: '22 Nov 2026', text: 'Cost-basis statement live for any holder, adjusted for splits and stock dividends.' },
@@ -145,8 +145,8 @@ export const CHANGELOG: { date: string; text: string }[] = [
  */
 export const UPCOMING: { at: string; date: string; text: string; done?: { date: string; text: string } }[] = [
   { at: '2026-11-30T14:30:00.000Z', date: 'Mon Nov 30', text: 'Weekly pairings (fixtures) between clubs of a similar size start with GW1.', done: { date: '30 Nov 2026', text: 'Weekly pairings (fixtures) started with GW1: clubs of 3 or more are paired each week with a club of a similar size.' } },
-  { at: rules.season1.endAt, date: 'Fri Dec 11', text: 'Season 1 ends at 21:00 UTC, the GW2 close: the Caps table is snapshotted for the planned $TROPA airdrop.', done: { date: '11 Dec 2026', text: 'Season 1 ended at 21:00 UTC, the GW2 close, and the Caps table was snapshotted. Day-7 holding and credited friends for buys made by then are added until Fri Dec 18.' } },
-  { at: '2026-12-18T21:00:00.000Z', date: 'Fri Dec 18', text: 'The last day-7 holding and credited-friend checks for Season 1 buys; provisional wallets are decided. Allocations are published after that, before any claim opens.' },
+  { at: rules.season1.endAt, date: 'Fri Dec 11', text: 'Season 1 ends at 21:00 UTC, the GW2 close: the Caps table is frozen.', done: { date: '11 Dec 2026', text: 'Season 1 ended at 21:00 UTC, the GW2 close, and the Caps table was frozen. Day-7 holding and credited friends for buys made by then are added until Fri Dec 18.' } },
+  { at: '2026-12-18T21:00:00.000Z', date: 'Fri Dec 18', text: 'The last day-7 holding and credited-friend checks for Season 1 buys; provisional wallets are decided and the final Season 1 table is published.' },
 ];
 /** UPCOMING split at `now`: what is still ahead, and what has happened (newest first, ahead of CHANGELOG). */
 export function changelogAt(now = Date.now()): { next: typeof UPCOMING; log: { date: string; text: string }[] } {

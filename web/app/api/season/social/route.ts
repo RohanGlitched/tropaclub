@@ -1,14 +1,9 @@
-import { fail, ok } from '@/lib/server/api';
-import { getSocialState, seasonPostId } from '@/lib/server/season';
-import { sessionWallet } from '@/lib/server/session';
+import { fail } from '@/lib/server/api';
 
 export const dynamic = 'force-dynamic';
 
-// The signed-in wallet's X handle and social quests, and the Season 1 post id for the intent links.
-export async function GET() {
-  const wallet = await sessionWallet();
-  if (!wallet) return ok({ signedIn: false, postId: seasonPostId() });
-  const state = await getSocialState(wallet);
-  if (!state) return fail(503, 'Quests are not available right now. Try again in a minute.');
-  return ok({ signedIn: true, wallet, postId: seasonPostId(), ...state });
-}
+// Season 1 social quests were retired on Dec 5 2026: Caps come only from verified buys. No social
+// claim was ever counted, so the Caps ledger is unchanged.
+const retired = () => fail(410, 'Social quests are retired. Caps come only from verified buys.');
+export const GET = retired;
+export const POST = retired;

@@ -319,7 +319,7 @@ code {
     display: none;
   }
 }
-/* a link with a shorter phone label ("Season 1 airdrop" / "Season 1") */
+/* a link with a shorter phone label ("Stock rankings" / "Rankings") */
 .site-header nav .nav-short {
   display: none;
 }
@@ -375,11 +375,9 @@ code {
   .site-header-end {
     margin-left: auto;
   }
-  .brand-lockup {
-    display: none;
-  }
-  .brand-mark {
-    display: block;
+  /* phones keep the wordmark, a little smaller */
+  .brand-lockup svg {
+    height: 21px;
   }
   .site-header nav a {
     font-size: 1rem;

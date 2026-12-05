@@ -63,8 +63,9 @@ describe('the changelog', () => {
     expect(after.log[0]!.text).toMatch(/^Season 1 ended/);
     expect(after.log.some((l) => /^Weekly pairings \(fixtures\) started/.test(l.text))).toBe(true);
   });
-  it('records the Season 1 extension', () => {
-    expect(CHANGELOG.some((c) => c.date === '30 Nov 2026' && /extended to Fri Dec 11 \(adds GW2\).*Nobody loses Caps/.test(c.text))).toBe(true);
+  it('records Caps as leaderboard points, with the season dates and no extension story', () => {
+    expect(CHANGELOG.some((c) => c.date === '5 Dec 2026' && /leaderboard points/.test(c.text) && /Tue Nov 24 to Fri Dec 11/.test(c.text))).toBe(true);
+    expect(CHANGELOG.some((c) => /extended|deadline moved/i.test(c.text))).toBe(false);
   });
   it('joins lists in plain English', () => {
     expect(listAnd(['GW0', 'GW1', 'GW2'])).toBe('GW0, GW1 and GW2');

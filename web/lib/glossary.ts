@@ -16,7 +16,7 @@ export interface GlossaryEntry {
 export const GLOSSARY = {
   'stock-token': {
     term: 'Stock token',
-    def: 'A Coinbase token on Base that tracks a share price, like NVIDIA’s. It is not the share and gives no vote.',
+    def: 'A Coinbase token on Base that tracks a share price, like the NVIDIA stock token (NVDAc). Holding one is separate from owning the share (no vote).',
   },
   ground: {
     term: 'Ground',
@@ -32,7 +32,7 @@ export const GLOSSARY = {
   },
   'ghost-seat': {
     term: 'Ghost seat',
-    def: `A holder that is not a real holder: under $${REAL_FAN_USD} (dust), airdrop-only (it only ever received a giveaway), or a contract such as a pool. Drawn faint.`,
+    def: `A holder that is not a real holder: under $${REAL_FAN_USD} (dust), giveaway-only (it only ever received tokens from a giveaway), or a contract such as a pool. Drawn faint.`,
   },
   attendance: {
     term: 'Attendance',
@@ -68,23 +68,19 @@ export const GLOSSARY = {
   },
   caps: {
     term: 'Caps (season points)',
-    def: `Season points: ${CAPS_RULES.played} for playing a gameweek, ${CAPS_RULES.heldD7} more if that buy is still held 7 days later, and ${CAPS_RULES.scout} for each credited friend (at most ${CAPS_RULES.scoutPerGw} a gameweek). At most ${CAPS_RULES.perGw} Caps a gameweek, never for the size of a buy. Season 1 adds a founder Cap (${CAPS_RULES.founder}, once) and up to ${S1.social.max} for social quests. ${CAPS_COPY}`,
+    def: `Season points: ${CAPS_RULES.played} for playing a gameweek, ${CAPS_RULES.heldD7} more if that buy is still held 7 days later, and ${CAPS_RULES.scout} for each credited friend (at most ${CAPS_RULES.scoutPerGw} a gameweek). At most ${CAPS_RULES.perGw} Caps a gameweek, never for the size of a buy. Season 1 adds a founder Cap (${CAPS_RULES.founder}, once). ${CAPS_COPY}`,
   },
   'season-1': {
     term: 'Season 1',
-    def: `The first Caps season: ${utcWhen(S1.startAt)} to ${utcWhen(S1.endAt)}, gameweeks ${listAnd(S1.gameweeks)}. Its Caps count toward the planned $TROPA airdrop. $TROPA may never launch, and there is no guarantee it will have any value.`,
+    def: `The first Caps season: ${utcWhen(S1.startAt)} to ${utcWhen(S1.endAt)}, gameweeks ${listAnd(S1.gameweeks)}. Its Caps rank the Season 1 leaderboard, for bragging rights.`,
   },
   snapshot: {
-    term: 'Snapshot',
-    def: `The Caps table as it stands when Season 1 ends (${utcWhen(S1.endAt)}). If $TROPA launches, each wallet’s share of the Season 1 pool is worked out from it, in proportion to Caps.`,
+    term: 'Season close',
+    def: `The Caps table as it stands when Season 1 ends (${utcWhen(S1.endAt)}). Day-7 holding and credited friends for buys made by then are added for 7 more days, then the final table is published.`,
   },
   provisional: {
     term: 'Provisional wallet',
-    def: `A wallet first seen less than ${S1.provisionalHours} hours before its first verified buy, or one we could not date yet. Its Caps show on the table but are only decided at the snapshot.`,
-  },
-  'social-quest': {
-    term: 'Social quest',
-    def: `Follow, like and repost, or post on X for a few Season 1 Caps (at most ${S1.social.max} a season). Self-reported and spot-checked, and counted only once the wallet has a verified Season 1 buy.`,
+    def: `A wallet first seen less than ${S1.provisionalHours} hours before its first verified buy, or one we could not date yet. Its Caps show on the table and are decided when the season closes.`,
   },
   scout: {
     term: 'Scouts',

@@ -69,55 +69,16 @@ describe('season 1: founder Cap', () => {
 });
 
 describe('season 1: social quests', () => {
-  it('binds one handle per wallet and one wallet per handle, fixed after the first claim', async () => {
-    const { svc, clock } = world();
-    expect(cleanHandle('@Tropa_Fan')).toBe('tropa_fan');
-    expect(cleanHandle('https://x.com/Tropa_Fan?s=20')).toBe('tropa_fan');
-    expect(cleanHandle('not a handle')).toBeNull();
-    expect(cleanHandle('a_very_long_handle_name')).toBeNull();
+  it('are retired: a handle or a claim is refused, and nothing is awarded', async () => {
+    const { svc, clock, buy, total } = world();
     clock.set(T0 + 60);
-    await expect(svc.setXHandle(A, 'bad handle!')).rejects.toThrow(/isn’t an X handle/);
-    expect(await svc.setXHandle(A, '@Fan_One')).toEqual({ handle: 'fan_one' });
-    await expect(svc.setXHandle(B, 'fan_one')).rejects.toThrow(/another wallet/);
-    expect(await svc.setXHandle(A, 'fan_two')).toEqual({ handle: 'fan_two' }); // free to change before a claim
-    expect(await svc.setXHandle(B, 'fan_one')).toEqual({ handle: 'fan_one' }); // the old one is released
-    await svc.claimSocial(A, 'follow');
-    await expect(svc.setXHandle(A, 'fan_three')).rejects.toThrow(/can’t be changed/);
-  });
-
-  it('holds claims as pending until a verified Season 1 buy, caps them at 0.25, and voids a rejected one', async () => {
-    const { svc, clock, buy, store, total } = world();
-    clock.set(SEASON1.startAt - 600);
-    await svc.setXHandle(A, 'fan_one');
-    await expect(svc.claimSocial(A, 'follow')).rejects.toThrow(/open with Season 1/);
-    clock.set(T0 + 60);
-    await expect(svc.claimSocial(A, 'like_repost')).rejects.toThrow(/post isn’t up yet/);
-    await svc.claimSocial(A, 'follow');
-    await svc.claimSocial(A, 'follow'); // once
-    await svc.claimSocial(A, 'like_repost', { postId: '2120000000000000000' });
-    await svc.claimSocial(A, 'post');
-    await svc.awardCaps();
-    expect(await total(A)).toBe(0); // no buy yet: pending
-    let s = await svc.socialOf(A);
-    expect(s.quests.map((q) => q.status)).toEqual(['pending', 'pending', 'pending']);
-    expect(s.pendingCaps).toBe(0.25);
-
+    await expect(svc.setXHandle(A, 'fan_one')).rejects.toThrow(/retired/);
+    await expect(svc.claimSocial(A, 'follow')).rejects.toThrow(/retired/);
     await buy(A, T0 + 100);
     clock.set(T0 + 200);
-    expect(await svc.awardCaps()).toMatchObject({ social: 3 });
-    expect(await total(A)).toBe(1.25); // played 1 + social 0.25
-    s = await svc.socialOf(A);
-    expect(s).toMatchObject({ handle: 'fan_one', locked: true, countedCaps: 0.25, pendingCaps: 0 });
-    const row = (await svc.capsTable()).find((r) => r.wallet === A)!;
-    expect(row).toMatchObject({ caps: 1.25, social: 0.25 });
-
-    await svc.reviewSocial(A, 'follow', 'rejected', 'not following');
-    expect(await svc.awardCaps()).toMatchObject({ voided: 1 });
-    expect(await svc.awardCaps()).toMatchObject({ voided: 0 });
-    expect(await total(A)).toBe(1.15);
-    expect((await svc.socialOf(A)).quests.find((q) => q.quest === 'follow')!.status).toBe('removed');
-    expect(await store.get<CapDoc>(CAPS_COL, `${A}__S1__social:follow__void`)).toMatchObject({ amount: -0.1, voids: `${A}__S1__social:follow` });
-    expect((await svc.listSocialClaims('rejected')).map((c) => c.wallet)).toEqual([A]);
+    expect(await svc.awardCaps()).toMatchObject({ social: 0 });
+    expect(await total(A)).toBe(1); // played only
+    expect((await svc.socialOf(A)).countedCaps).toBe(0);
   });
 });
 
@@ -146,15 +107,6 @@ describe('season 1: provisional wallets', () => {
     expect(st.rank).toBeGreaterThan(0);
   });
 
-  it('a verified buy record that is not ours earns nothing for the founder or social awards either', async () => {
-    const { svc, clock, store } = world();
-    await store.set<BuyDoc>(COL.buys, hash(0x9999), { txHash: hash(0x9999), wallet: A, verified: false } as unknown as BuyDoc);
-    clock.set(T0 + 60);
-    await svc.setXHandle(A, 'fan_one');
-    await svc.claimSocial(A, 'follow');
-    await svc.awardCaps();
-    expect((await svc.socialOf(A)).pendingCaps).toBe(0.1);
-  });
 });
 
 describe('funding from the chain: native ETH and age', () => {

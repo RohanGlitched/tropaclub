@@ -15,7 +15,7 @@ import { isListedClub, publicName } from '@tropaclub/clubs';
 import { BOARD_PAGE, BoardPager, CapsBoard, ScoutsBoard } from '@/components/club/Boards';
 import { boardNames, capsBoard, scoutsBoard } from '@/lib/server/honours';
 import { CapsCopy } from '@/components/season/CapsCopy';
-import { SEASON1, SEASON_PATH, TERMS_HREF, X_HANDLE } from '@/lib/season';
+import { SEASON1, SEASON_PATH, TERMS_HREF } from '@/lib/season';
 import { CAPS_RULES, DOCS_URL, FIXTURE_SHORT, OPENS, PLAY_USD, REAL_FAN_USD, RULE_LINE, SCOUT_COPY, SCOUT_COUNTS, SCOUT_FUNDER_RULE, SCOUT_RULES, STREAK_SHORT, LAUNCH_AT, buyState, openClubName } from '@/lib/site';
 import NowLine from '@/components/NowLine';
 import { FIXTURES_FROM_DAY, fixturesStarted, pairedLine } from '@/lib/now';
@@ -42,8 +42,8 @@ const TABS: { id: Tab; label: string; href: string }[] = [
 // Each tab has its own title.
 export async function generateMetadata({ searchParams }: Search): Promise<Metadata> {
   const t = one((await searchParams).tab);
-  if (t === 'caps') return { title: 'Season 1 points (Caps)', description: 'The Season 1 Caps table: points for buying each gameweek, still holding a week later, credited friends, founding a club and a few social quests. Season 1 Caps count toward the planned $TROPA airdrop, which may never launch.' };
-  if (t === 'scouts') return { title: 'Top referrers (Scouts)', description: 'Members whose referred friends bought through Tropa Club and still held at day 7. Each credited friend earns Caps toward the planned $TROPA airdrop. Nothing is paid in cash.' };
+  if (t === 'caps') return { title: 'Season 1 points (Caps)', description: 'The Season 1 Caps table: points for buying each gameweek, still holding a week later, credited friends and founding a club. Caps are leaderboard points for bragging rights.' };
+  if (t === 'scouts') return { title: 'Top referrers (Scouts)', description: 'Members whose referred friends bought through Tropa Club and still held at day 7. Each credited friend earns Caps, the Season 1 leaderboard points. Nothing is paid in cash.' };
   return { title: 'League: friend clubs and open clubs', description: 'Friend clubs on Tropa Club are paired each week and collect points, with a bonus for turnout. Open clubs are ranked only on how many members buy. No prize depends on returns.' };
 }
 
@@ -117,10 +117,10 @@ export default async function LeaguePage({ searchParams }: Search) {
           {season
             ? `Through ${data?.league.throughGw?.replace('GW', 'gameweek ') ?? 'the last gameweek'}.`
             : pre.length && !fixturesStarted()
-              ? 'Week 0 is a practice week: no pairings yet, so clubs are listed by turnout.'
+              ? 'Week 0 is a practice week: clubs are listed by turnout, and pairings start with GW1.'
               : preLaunch
                 ? `Week 0 starts ${OPENS}. It’s a practice week. Clubs start being paired from ${FIXTURES_FROM_DAY}.`
-                : `Week 0, the practice week, ran from ${OPENS}. ${pairedLine()}; no club has a fixture result yet.`}
+                : `Week 0, the practice week, ran from ${OPENS}. ${pairedLine()}. Fixture results post at each gameweek close.`}
         </p>
       </section>
 
@@ -165,18 +165,18 @@ export default async function LeaguePage({ searchParams }: Search) {
               ) : (
                 <>
                   {preseasonTop && <PreSeason openAt={openAt} holders={stats.realWallets} />}
-                  <p className="notice">{started.length ? 'No club has a second member yet. A club is listed here once one joins or a member buys.' : 'The first club started is listed here as club No. 1.'}</p>
+                  <p className="notice">{started.length ? 'A club is listed here once a second member joins or a member buys.' : 'The first club started is listed here as club No. 1.'}</p>
                 </>
               )}
               <p className="after-table"><Link className="btn btn-accent" href="/clubs#start">{started.length ? `Start club No. ${fmtInt(started.length + 1)}` : 'Start the first club'}</Link></p>
             </div>
             <div className="split-text example">
-              <h2 className="h3 table-title"><span className="tag">Example</span> What the rankings will look like</h2>
-              <p className="muted">Six made-up clubs, not real results. Each week, from GW1, each club is paired with one of a similar size; points add up over the season, and turnout is the share of members who bought that week.</p>
+              <h2 className="h3 table-title"><span className="tag">Sample</span> How the rankings read</h2>
+              <p className="muted">Sample layout (made-up values). Each week, from GW1, each club is paired with one of a similar size; points add up over the season, and turnout is the share of members who bought that week.</p>
               <table className="mini-table example-table">
-                <caption className="sr">Example club rankings with made-up clubs</caption>
+                <caption className="sr">Sample club rankings, made-up values</caption>
                 <thead>
-                  <tr><th scope="col">Club (example)</th><th scope="col" className="r">Points</th><th scope="col" className="r">Turnout</th><th scope="col">This week&rsquo;s pairing</th></tr>
+                  <tr><th scope="col">Club (sample)</th><th scope="col" className="r">Points</th><th scope="col" className="r">Turnout</th><th scope="col">This week&rsquo;s pairing</th></tr>
                 </thead>
                 <tbody>
                   {EXAMPLE.map((r) => (
@@ -202,7 +202,7 @@ export default async function LeaguePage({ searchParams }: Search) {
             ) : (
               <>
                 {preLaunch && !preseasonTop && <PreSeason openAt={openAt} holders={stats.realWallets} />}
-                <p className="muted">{preLaunch ? 'Open clubs are ranked once members start buying. Join one for free now and it appears here.' : 'No open club has a member yet, so there is nothing to rank. Join one for free and it appears here.'} The biggest tokens come first.</p>
+                <p className="muted">{preLaunch ? 'Open clubs are ranked once members start buying. Join one for free now and it appears here.' : 'Open-club rankings appear as members join. Joining is free.'} The biggest tokens come first.</p>
                 <StockClubList rows={stockRows} first={8} />
               </>
             )}
@@ -263,14 +263,14 @@ async function BoardPage({ tab, page, tabs }: { tab: 'caps' | 'scouts'; page: nu
         <h1>{caps ? 'Season 1 points (Caps)' : 'Top referrers (Scouts)'}</h1>
         <p className="lede">
           {caps
-            ? <>You get <Term id="caps">Caps</Term>, our season points, for buying in a <Term id="gameweek">gameweek</Term>, for still holding a week later and for friends who count. <Term id="season-1">Season 1</Term> adds a founder Cap and a few social quests. Never for the size of a buy.</>
+            ? <>You get <Term id="caps">Caps</Term>, our season points, for buying in a <Term id="gameweek">gameweek</Term>, for still holding a week later and for friends who count. <Term id="season-1">Season 1</Term> adds a founder Cap. Never for the size of a buy.</>
             : <>Members whose referred friends bought ${SCOUT_RULES.holdUsd} or more through Tropa Club and still held it on day 7 (<Term id="scout">Scouts</Term>). Ranked on friends who count and still hold, then on friends who count.</>}
         </p>
         <p className="asof">
           {caps ? (
-            <>Season 1 Caps count toward the planned $TROPA airdrop. <Link href={TERMS_HREF} prefetch={false}>See the terms.</Link> <Link href={SEASON_PATH} prefetch={false}>{SEASON1.navLabel}</Link></>
+            <>Caps are leaderboard points for bragging rights, with no cash or token value. <Link href={TERMS_HREF} prefetch={false}>The rules.</Link> <Link href={SEASON_PATH} prefetch={false}>{SEASON1.navLabel}</Link></>
           ) : (
-            <>{SCOUT_COPY} <Link href={TERMS_HREF} prefetch={false}>See the terms.</Link></>
+            <>{SCOUT_COPY} <Link href={TERMS_HREF} prefetch={false}>The rules.</Link></>
           )}
         </p>
       </section>
@@ -281,8 +281,8 @@ async function BoardPage({ tab, page, tabs }: { tab: 'caps' | 'scouts'; page: nu
         ) : !total ? (
           <p className="notice">
             {caps
-              ? buyState() === 'before' ? `No Caps yet. The first are given once week 0 buys are recorded, from ${OPENS}.` : 'No Caps yet: no buy has gone through Tropa Club so far. The first Cap is given within the hour after the first verified buy.'
-              : 'No referrer has a friend who counts yet. A credit is decided on day 7 after a friend’s first buy.'}
+              ? buyState() === 'before' ? `Caps are given once week 0 buys are recorded, from ${OPENS}.` : 'Caps are issued as verified buys are recorded, within the hour after each buy.'
+              : 'Referrers appear here as friends’ first buys reach day 7. A credit is decided on day 7 after a friend’s first buy.'}
           </p>
         ) : caps ? (
           <CapsBoard rows={(slice as { wallet: string; caps: number; social?: number; provisional?: boolean; rank: number; firstBuyAt: number | null }[]).map((r) => ({ rank: r.rank, name: names.get(r.wallet)!, caps: r.caps, social: r.social ?? 0, provisional: r.provisional === true, firstBuyAt: r.firstBuyAt }))} />
@@ -292,7 +292,7 @@ async function BoardPage({ tab, page, tabs }: { tab: 'caps' | 'scouts'; page: nu
         <BoardPager tab={tab} page={at} total={total} />
         {caps ? (
           <>
-            {total > 0 && <p className="muted small board-note">Season 1 totals, social quests included. <Term id="provisional">Provisional</Term> wallets are marked: their Caps are decided at the <Term id="snapshot">snapshot</Term>.</p>}
+            {total > 0 && <p className="muted small board-note">Season 1 totals. <Term id="provisional">Provisional</Term> wallets are marked: their Caps are decided at the <Term id="snapshot">season close</Term>.</p>}
             <p className="board-copy"><CapsCopy /></p>
           </>
         ) : (
@@ -310,7 +310,6 @@ async function BoardPage({ tab, page, tabs }: { tab: 'caps' | 'scouts'; page: nu
               <li><h3>{CAPS_RULES.scout} Caps per friend who counts</h3><p>For each friend you referred whose first buy is still held on day 7, up to {CAPS_RULES.scoutPerGw} a gameweek.</p></li>
               <li><h3>{CAPS_RULES.perGw} Caps at most</h3><p>The most you can earn in a gameweek from playing, holding and friends.</p></li>
               <li><h3>{CAPS_RULES.founder} Caps for founding a club</h3><p>{SEASON1.earn.founderRule} {SEASON1.earn.founderNote}</p></li>
-              <li><h3>Up to {SEASON1.social.max} Caps for social quests</h3><p>Follow @{X_HANDLE} ({SEASON1.social.follow}), like and repost the Season 1 post ({SEASON1.social.likeRepost}) and post your ticket ({SEASON1.social.post}). {SEASON1.earn.socialNote} Self-reported, spot-checked, and counted only after your first verified Season 1 buy. <Link href="/season#quests" prefetch={false}>The quests</Link></p></li>
               <li><h3>Nothing for sign-ups</h3><p>No Caps for signing up or joining a club, and none for history before launch. The size of a buy never counts.</p></li>
               <li><h3>Ties</h3><p>Equal totals are split by the earlier first buy through Tropa Club.</p></li>
             </ul>
@@ -331,7 +330,7 @@ async function BoardPage({ tab, page, tabs }: { tab: 'caps' | 'scouts'; page: nu
       <NextStrip
         items={[
           { title: 'Your ticket', sub: 'Your rank in every ground you are in', mine: 'ticket' },
-          caps ? { title: SEASON1.navLabel, sub: 'Your Caps, the quests and the terms', href: SEASON_PATH } : { title: 'Season 1 points (Caps)', sub: 'Points for buying, holding and friends', href: '/league?tab=caps' },
+          caps ? { title: SEASON1.navLabel, sub: 'Your Caps, the checks and the rules', href: SEASON_PATH } : { title: 'Season 1 points (Caps)', sub: 'Points for buying, holding and friends', href: '/league?tab=caps' },
         ]}
       />
     </main>

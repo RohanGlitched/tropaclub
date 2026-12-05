@@ -5,7 +5,9 @@ import { fmtDate, fmtInt } from '@/lib/format';
  * Weekly buyers: returning and first-time, stacked. Plain bars with direct labels and a table fallback.
  * `partial` is the week still running: drawn faint and labelled "so far", never scaled as if complete.
  */
-export default function WeeklyChart({ weeks, partial = null }: { weeks: StatsFile['weeklyBuyers']; partial?: StatsFile['weeklyBuyers'][number] | null }) {
+export default function WeeklyChart({ weeks, partial = null, asOf }: { weeks: StatsFile['weeklyBuyers']; partial?: StatsFile['weeklyBuyers'][number] | null; asOf?: string }) {
+  // "so far" only while the count is from today (UTC); otherwise the faint bar names its count time
+  const fresh = !asOf || asOf.slice(0, 10) === new Date().toISOString().slice(0, 10);
   const done = weeks.slice(partial ? -5 : -6);
   const data = partial ? [...done, partial] : done;
   if (!data.length) return <p className="muted">Weekly buyer counts are not published yet.</p>;
@@ -28,7 +30,7 @@ export default function WeeklyChart({ weeks, partial = null }: { weeks: StatsFil
               <rect x={x} y={H - hn + 22} width={bw} height={hn} className="bar-new" />
               <text x={x + bw / 2} y={H - h + 14} textAnchor="middle" className="bar-val">{fmtInt(w.buyers)}</text>
               <text x={x + bw / 2} y={H + 42} textAnchor="middle" className="bar-lab">{fmtDate(w.weekStart).replace(/ \d{4}$/, '')}</text>
-              {sofar && <text x={x + bw / 2} y={H + 58} textAnchor="middle" className="bar-lab">so far</text>}
+              {sofar && <text x={x + bw / 2} y={H + 58} textAnchor="middle" className="bar-lab">{fresh ? 'so far' : 'latest count'}</text>}
             </g>
           );
         })}
@@ -36,7 +38,7 @@ export default function WeeklyChart({ weeks, partial = null }: { weeks: StatsFil
       <figcaption>
         <span><i className="sw sw-ret" />Bought before</span>
         <span><i className="sw sw-new" />First-ever buy</span>
-        <span className="muted">Week starting (Monday, UTC). {partial ? 'The faint bar is this week so far. ' : ''}Bots with over 50 swaps removed. All of Base, not Tropa Club users.</span>
+        <span className="muted">Week starting (Monday, UTC). {partial ? (fresh ? 'The faint bar is this week so far. ' : `The faint bar is the running week, latest count: ${fmtDate(asOf, true)}. `) : ''}Bots with over 50 swaps removed. All of Base, not Tropa Club users.</span>
       </figcaption>
     </figure>
   );

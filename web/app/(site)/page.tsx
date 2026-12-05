@@ -27,7 +27,7 @@ import { LAUNCH_AT, PAUSED_MESSAGE, PAY_WITH, PLAY_USD, REGION_LINE, TAGLINE, TW
 // Rendered per request: the live counts and the "Now" line must never be a copy from the build.
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: { absolute: 'Tropa Club: who really holds each stock token' },
+  title: { absolute: 'Tropa Club: free investing clubs for your group chat' },
   description: TAGLINE,
 };
 
@@ -45,7 +45,6 @@ export default async function Home() {
   // The specimen's rank and its line agree: rank goes by time held, so rank 131 of 1,617 has held longer than 92%.
   const specimenRank = Math.max(1, Math.round(top.realFans * 0.081));
   const specimen: WalletTokenEntry = { symbol: top.symbol, usd: 0, kind: 'real', rank: specimenRank, of: top.realFans, bestStat: { key: 'longestHold', label: 'Longest hold', pct: Math.max(1, Math.round((specimenRank / Math.max(1, top.realFans)) * 100)) } };
-  const seats = tokens.reduce((a, t) => a + t.realFans, 0);
   const sumHeld = tokens.reduce((a, t) => a + t.holdersTotal, 0);
   // headline numbers use the last complete week; the week still running is only drawn as "so far"
   const { complete, last: lastWeek, partial } = splitWeeks(stats.weeklyBuyers, stats.asOf || index.asOf);
@@ -53,6 +52,8 @@ export default async function Home() {
   const top10 = tokens.slice(0, 7).map((t) => t.top10SharePct).filter((n) => isFinite(n));
   const rail = tokens.filter((t) => t.realFans > 0).slice(0, 12);
   const state = buyState();
+  const sameDay = (stats.asOf || index.asOf || '').slice(0, 10) === new Date().toISOString().slice(0, 10);
+  const countDate = fmtDate(index.asOf);
 
   return (
     <>
@@ -61,9 +62,9 @@ export default async function Home() {
           sections={[
             ...(seasonPhase() !== 'ended' ? [{ id: 'season', label: 'Season 1', clubsOnly: true }] : []),
             { id: 'what', label: 'What it does' },
-            { id: 'truth', label: 'Real holders' },
-            { id: 'find', label: 'Tickets' },
             { id: 'clubs', label: 'Clubs', clubsOnly: true },
+            { id: 'find', label: 'Tickets' },
+            { id: 'truth', label: 'Real holders' },
             { id: 'attendance', label: 'Stock rankings' },
             { id: 'evidence', label: 'What the count found' },
             { id: 'limits', label: 'Limits' },
@@ -77,9 +78,9 @@ export default async function Home() {
             tabs={tabs}
             initial={top.symbol}
             examples={examples}
-            pitch="Free. For Coinbase’s stock tokens on Base."
-            lede={<>Tropa Club shows who really holds each stock token, and helps your group chat each buy about $10 a week from your own wallets.</>}
-            note={<>Nothing to connect or sign. No fee. We never hold your money. A <Term id="stock-token">stock token</Term> tracks a share price, like {topName}&rsquo;s. It is not the share.</>}
+            pitch="Investing clubs for your group chat"
+            lede={<>Free investing clubs for your group chat, on Coinbase stock tokens on Base. See who really holds each stock.</>}
+            note={<>Each friend buys about $10 a week from their own wallet, and your club sees who played. No fee, and we never hold your money. Checking a wallet needs nothing to connect or sign. Stock tokens track a share price; holding one is separate from owning the share (no vote).</>}
           />
         </section>
 
@@ -92,11 +93,11 @@ export default async function Home() {
                 <p className="s1-home-when"><span className="tag">{SEASON1.name}</span>{utcDay(SEASON1.startAt)} to {utcDay(SEASON1.endAt)}</p>
                 <h2 id="season-h" className="h3">{SEASON1.headline}</h2>
                 <NowLine className="now-line-home" />
-                <p>{SEASON1.banner} Playing, holding and friends count, never the size of a buy. $TROPA is a planned token: there&rsquo;s no guarantee it launches or has any value.</p>
+                <p>{SEASON1.banner} Playing, holding and friends count, never the size of a buy.</p>
               </div>
               <p className="s1-home-go">
                 <Link className="btn" href={SEASON_PATH}>How Season 1 works</Link>
-                <Link href={TERMS_HREF}>Airdrop terms</Link>
+                <Link href={TERMS_HREF}>The rules</Link>
               </p>
             </div>
           </section>
@@ -105,58 +106,21 @@ export default async function Home() {
         <section className="wrap section" id="what" aria-labelledby="what-h">
           <div className="section-head">
             <h2 id="what-h">What Tropa Club does<Anchor id="what" label="What Tropa Club does" /></h2>
-            <p>Two things. You can use the first without the second.</p>
+            <p>Two things. Checking who holds a stock works on its own, with no club needed.</p>
           </div>
           <div className="split">
             <div className="split-text">
-              <h3>1. {TWO_THINGS[0].title}</h3>
-              <p>
-                Across all {tokens.length} stock tokens on Base, <strong className="num">{fmtInt(stats.realWallets)}</strong> wallets are <Term id="real-fan">real holders</Term>. A block explorer counts every wallet with a balance above zero; we count the ones that hold $10 or more, bought it themselves, and belong to a person, not a contract.
-              </p>
-              <p className="closing-links"><a className="btn btn-accent" href="#hero-find">Check my wallet</a><Link href="/attendance">See all {tokens.length} stock tokens</Link></p>
-            </div>
-            <div className="split-text">
-              <h3>2. {TWO_THINGS[1].title}</h3>
+              <h3>1. {TWO_THINGS[1].title}</h3>
               <p>{TWO_THINGS[1].text}</p>
               <p className="muted small clubs-only">{state === 'before' && Date.now() < Date.parse(LAUNCH_AT) ? <>Buying opens <OpensAt at={LAUNCH_AT} />. </> : state === 'paused' ? `${PAUSED_MESSAGE} ` : ''}{REGION_LINE}</p>
-              <p className="closing-links"><Link className="btn" href="/clubs#start">Start a club with friends</Link><Link href="/clubs">How clubs work</Link></p>
+              <p className="closing-links"><Link className="btn btn-accent" href="/clubs#start">Start a club with friends</Link><Link href="/clubs">How clubs work</Link></p>
             </div>
-          </div>
-        </section>
-
-        <section className="band" id="truth">
-          <div className="wrap split">
             <div className="split-text">
-              <h2>Who really holds {topName}&rsquo;s stock token<Anchor id="truth" label="Who really holds it" /></h2>
+              <h3>2. {TWO_THINGS[0].title}</h3>
               <p>
-                We draw each token as a stadium, a <Term id="ground">ground</Term>. Every holder is a seat. Lit seats are real holders: {fmtInt(top.realFans)} wallets hold at least $10 of {top.symbol}, bought it themselves, and are a person&rsquo;s wallet, not a contract. Separately, {fmtInt(top.newBuyers7d)} wallets bought {top.symbol} for the first time in the last week, and some of them are already in that count.
+                Across every Coinbase stock token on Base ({tokens.length} as of {countDate}), <strong className="num">{fmtInt(stats.realWallets)}</strong> wallets are <Term id="real-fan">real holders</Term>. A block explorer counts every wallet with a balance above zero; we count the ones that hold $10 or more, bought it themselves, and belong to a person, not a contract.
               </p>
-              <p>
-                A block explorer like Basescan counts every wallet with a balance above zero: {fmtInt(top.holdersTotal)} for {top.symbol}. Most of the difference is leftovers worth cents, giveaway recipients and contracts. Counting the real holders apart gives a real share (<Term id="attendance">attendance</Term>) of <strong className="num">{fmtPct(top.attendancePct)}</strong>, a number that only grows when real people buy and hold.
-              </p>
-              <p><Link className="tap" href="/about#method">How each type is told apart</Link></p>
-            </div>
-            <GateReport token={top} />
-          </div>
-        </section>
-
-        <section className="wrap section" id="find">
-          <div className="split split-ticket">
-            <div className="split-text">
-              <h2>Every real holder gets a shareable ticket<Anchor id="find" label="Every real holder gets a shareable ticket" /></h2>
-              <p>
-                Paste any wallet to see its rank. If it is a real holder, it gets a <Term id="ticket">ticket</Term> for each token it really holds: its seat in that ground, its rank and its best stat, like how long it has held. It is a picture to share, not an NFT.
-              </p>
-              <ul className="ticks">
-                <li>Ranked by time held, then by who bought first. Never by how much you hold.</li>
-                <li>The barcode is cut from the bytes of your address. No two are alike.</li>
-                <li>The ticket itself shows no dollar amounts. Like any wallet, its history is public on Base.</li>
-              </ul>
-              <SeatSearchBox label="Paste a wallet to see its ticket" button="Show ticket" note="Read-only. Nothing to connect or sign." />
-            </div>
-            <div className="ticket-stage">
-              <Ticket address={SPECIMEN} entry={specimen} token={top} asOf={index.asOf} specimen headingLevel={3} />
-              <p className="caption">A sample for the {topGround}. Real tickets show the wallet&rsquo;s own rank.</p>
+              <p className="closing-links"><a className="btn" href="#hero-find">Check my wallet</a><Link href="/attendance">See every stock token</Link></p>
             </div>
           </div>
         </section>
@@ -213,20 +177,57 @@ export default async function Home() {
               <Link className="btn" href="/clubs#join">Join with an invite</Link>
               <Link className="btn" href="/league">See the League</Link>
             </p>
-            <p className="muted small"><Link href={SEASON_PATH}>Earn points (we call them Caps) by playing each week and bringing friends. Season 1 Caps count toward the planned $TROPA airdrop.</Link></p>
+            <p className="muted small"><Link href={SEASON_PATH}>Earn Caps, the Season 1 leaderboard points, by playing each week and bringing friends.</Link></p>
             <p className="muted small">Checking wallets and holder counts works everywhere, including the US.</p>
+          </div>
+        </section>
+
+        <section className="wrap section" id="find">
+          <div className="split split-ticket">
+            <div className="split-text">
+              <h2>Every real holder gets a shareable ticket<Anchor id="find" label="Every real holder gets a shareable ticket" /></h2>
+              <p>
+                Paste any wallet to see its rank. If it is a real holder, it gets a <Term id="ticket">ticket</Term> for each token it really holds: its seat in that ground, its rank and its best stat, like how long it has held. It is a picture to share, not an NFT.
+              </p>
+              <ul className="ticks">
+                <li>Ranked by time held, then by who bought first. Never by how much you hold.</li>
+                <li>The barcode is cut from the bytes of your address. No two are alike.</li>
+                <li>The ticket itself shows no dollar amounts. Like any wallet, its history is public on Base.</li>
+              </ul>
+              <SeatSearchBox label="Paste a wallet to see its ticket" button="Show ticket" note="Read-only. Nothing to connect or sign." />
+            </div>
+            <div className="ticket-stage">
+              <Ticket address={SPECIMEN} entry={specimen} token={top} asOf={index.asOf} specimen headingLevel={3} />
+              <p className="caption">A sample for the {topGround}. Real tickets show the wallet&rsquo;s own rank.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="band" id="truth">
+          <div className="wrap split">
+            <div className="split-text">
+              <h2>Who really holds the {topName} stock token ({top.symbol})<Anchor id="truth" label="Who really holds it" /></h2>
+              <p>
+                We draw each token as a stadium, a <Term id="ground">ground</Term>. Every holder is a seat. Lit seats are real holders: {fmtInt(top.realFans)} wallets hold at least $10 of {top.symbol}, bought it themselves, and are a person&rsquo;s wallet, not a contract. Separately, {fmtInt(top.newBuyers7d)} wallets bought {top.symbol} for the first time in the last week, and some of them are already in that count.
+              </p>
+              <p>
+                A block explorer like Basescan counts every wallet with a balance above zero: {fmtInt(top.holdersTotal)} for {top.symbol}. Most of the difference is leftovers worth cents, giveaway recipients and contracts. Counting the real holders apart gives a real share (<Term id="attendance">attendance</Term>) of <strong className="num">{fmtPct(top.attendancePct)}</strong>, a number that only grows when real people buy and hold.
+              </p>
+              <p><Link className="tap" href="/about#method">How each type is told apart</Link></p>
+            </div>
+            <GateReport token={top} />
           </div>
         </section>
 
         <section className="wrap section" id="attendance">
           <div className="section-head">
-            <h2>Real holders of all {tokens.length} stock tokens<Anchor id="attendance" label="Stock rankings" /></h2>
+            <h2>Real holders of every stock token<Anchor id="attendance" label="Stock rankings" /></h2>
             <p>
-              Every Coinbase stock token on Base, ranked by how many real holders it has, counted again about every 6 hours. Here is the top of the list.
+              Every Coinbase stock token on Base ({tokens.length} as of {countDate}), ranked by how many real holders it has, counted again about every 6 hours. Here is the top of the list.
             </p>
           </div>
           <AttendanceTable rows={tokens.slice(0, 7)} controls={false} />
-          <p className="after-table"><Link className="btn" href="/attendance">See all {tokens.length} stock tokens</Link></p>
+          <p className="after-table"><Link className="btn" href="/attendance">See every stock token</Link></p>
         </section>
 
         <section className="band" id="evidence">
@@ -240,12 +241,12 @@ export default async function Home() {
               <div>
                 <dt>Wallets holding any stock token</dt>
                 <dd className="num">{fmtInt(stats.holdersTotal)}</dd>
-                <p>{fmtInt(sumHeld)} holdings across {tokens.length} tokens, since many wallets hold more than one.</p>
+                <p>{fmtInt(sumHeld)} holdings across {tokens.length} tokens (as of {countDate}), since many wallets hold more than one.</p>
               </div>
               <div>
                 <dt>Wallets that are real holders</dt>
                 <dd className="num">{fmtInt(stats.realWallets)}</dd>
-                <p>{fmtInt(seats)} real holdings across those wallets, since a wallet can be a real holder of several tokens. {fmtInt(stats.realWallets100)} hold $100 or more.</p>
+                <p>Each counted once, however many tokens it holds. {fmtInt(stats.realWallets100)} hold $100 or more.</p>
               </div>
               <div>
                 <dt>Median weekly buy, all tokens</dt>
@@ -263,10 +264,10 @@ export default async function Home() {
                 <h3>New buyers keep arriving</h3>
                 <p>
                   {lastWeek ? <>In the full week of {fmtDate(lastWeek.weekStart)}, {fmtInt(lastWeek.buyers)} wallets on Base bought a stock token on an exchange, and {fmtInt(lastWeek.newBuyers)} of them had never bought one before.</> : 'Weekly buyer counts will appear here.'}{' '}
-                  {partial ? <>This week so far ({fmtDate(partial.weekStart)} on): {fmtInt(partial.buyers)}. </> : null}A club is a reason to come back the week after.
+                  {partial ? (sameDay ? <>This week so far ({fmtDate(partial.weekStart)} on): {fmtInt(partial.buyers)}. </> : <>The running week ({fmtDate(partial.weekStart)} on), latest count {fmtDate(stats.asOf || index.asOf, true)}: {fmtInt(partial.buyers)}. </>) : null}A club is a reason to come back the week after.
                 </p>
               </div>
-              <WeeklyChart weeks={complete} partial={partial} />
+              <WeeklyChart weeks={complete} partial={partial} asOf={stats.asOf || index.asOf} />
             </div>
           </div>
         </section>
@@ -279,7 +280,7 @@ export default async function Home() {
             <li><h3>A token is not a share</h3><p>Stock tokens track the share price. Holding one gives economic exposure, not ownership of the share and not a vote.</p></li>
             <li><h3>A wallet is not a person</h3><p>One person can hold several wallets. &ldquo;Real holder&rdquo; means a wallet that passes the tests, nothing more.</p></li>
             <li><h3>The $10 line moves with price</h3><p>Dollar values use the exchange price at the time of the count. A wallet near the line can become, or stop being, a real holder between counts.</p></li>
-            <li><h3>Airdrop-only is a judgement</h3><p>Giveaway contracts are labelled by how they behave. The labels and the excluded wallets are published so anyone can check them.</p></li>
+            <li><h3>Giveaway-only is a judgement</h3><p>Giveaway contracts are labelled by how they behave. The labels and the excluded wallets are published so anyone can check them.</p></li>
             <li><h3>Nothing here is advice</h3><p>The real share describes who holds a token today. It says nothing about what the price will do.</p></li>
             <li><h3>Ranks can change</h3><p>The drawing is redone at every count. A ticket is a record of one count, with its date on it.</p></li>
           </ul>

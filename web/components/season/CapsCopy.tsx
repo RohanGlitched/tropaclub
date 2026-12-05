@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { CAPS_COPY, CAPS_COPY_LINK, SEASON1, SEASON_PATH } from '@/lib/season';
 
-/** "Caps are points. … count toward the planned $TROPA airdrop. See the terms." The one Caps line, always with its link. */
+/** "Caps are season points, … for bragging rights. How Caps work." The one Caps line, always with its link. */
 export function CapsCopy() {
   return (
     <>
@@ -11,7 +11,7 @@ export function CapsCopy() {
 }
 
 /**
- * The small Season 1 strip: "Season 1 · Every verified buy earns Caps toward the $TROPA airdrop. How it works".
+ * The small Season 1 strip: "Season 1 · Verified buys of $5 or more earn Caps, the Season 1 leaderboard points. How it works".
  * Server and client safe (the buy sheet uses it). `compact` drops the trailing link text to one word.
  */
 export function SeasonBanner({ compact = false, className }: { compact?: boolean; className?: string }) {

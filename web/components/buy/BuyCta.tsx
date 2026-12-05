@@ -94,7 +94,7 @@ export default function BuyCta({ token = null, symbol, clubId = null, state, ope
             )}
             <div className="buy-remind">
               <a className="btn btn-accent" href="/remind.ics" download="tropa-club-buying-opens.ics">Add to calendar</a>
-              <a className="btn" href={X_FOLLOW_URL} target="_blank" rel="noopener noreferrer">Follow @tropaclubxyz</a>
+              <a className="btn" href={X_FOLLOW_URL} target="_blank" rel="noopener noreferrer">Follow on X</a>
             </div>
             {facts}
           </>

@@ -197,7 +197,7 @@ export default function GroundStage({ mode, clubs, tabs, initial, examples = [],
   const legend: { key: Emphasis; label: string; n: number }[] = [
     { key: 'real', label: 'Real holders', n: club.realFans },
     { key: 'dust', label: 'Under $10', n: club.ghosts.dust },
-    { key: 'farmer', label: 'Airdrop-only', n: club.ghosts.farmerOnly },
+    { key: 'farmer', label: 'Giveaway-only', n: club.ghosts.farmerOnly },
     { key: 'contract', label: 'Contracts', n: club.ghosts.contracts },
   ];
 
@@ -287,7 +287,7 @@ export default function GroundStage({ mode, clubs, tabs, initial, examples = [],
         <div className="hero-head">
           {pitch && <p className="hero-pitch">{pitch}</p>}
           <h1>
-            <span className="num">{fmtInt(club.holdersTotal)}</span> wallets hold {shortName(club.name, club.symbol)}&rsquo;s stock token.{' '}
+            <span className="num">{fmtInt(club.holdersTotal)}</span> wallets hold the {shortName(club.name, club.symbol)} stock token ({club.symbol}).{' '}
             <span className="h1-fans">Only <span className="num">{fmtInt(club.realFans)}</span> are real holders.</span>
           </h1>
           <SeatStrip club={club} color={kit.primary} name={gname} />
@@ -296,8 +296,8 @@ export default function GroundStage({ mode, clubs, tabs, initial, examples = [],
           </p>
           {pitch && (
             <p className="hero-cta">
-              <a className="btn btn-accent" href="#hero-find">Check my wallet</a>
-              <Link className="btn" href="/clubs#start">Start a club with friends</Link>
+              <Link className="btn btn-accent" href="/clubs#start">Start a club with friends</Link>
+              <a className="btn" href="#hero-find">Check my wallet</a>
             </p>
           )}
           {note && <p className="muted small hero-note">{note}</p>}
@@ -306,7 +306,7 @@ export default function GroundStage({ mode, clubs, tabs, initial, examples = [],
           {stage}
           <div className="hero-under">
             <p className="caption hero-caption">
-              <span className="num">{fmtInt(club.holdersTotal)}</span> seats in the <Term id="ground">{gname}</Term>, one per wallet. <span className="num">{fmtInt(club.realFans)}</span> are real holders: the lit seats.
+              <span className="num">{fmtInt(club.holdersTotal)}</span> {club.symbol} holders drawn as seats, one per wallet. <span className="num">{fmtInt(club.realFans)}</span> are real holders: the lit seats.
             </p>
             <div className="tabs" role="group" aria-label="Choose a stock token">
               {tabClubs.map((c) => (
@@ -318,8 +318,8 @@ export default function GroundStage({ mode, clubs, tabs, initial, examples = [],
             </div>
             <p className="hero-key">
               <span><i className="sw" style={{ background: kit.primary }} /><i className="sw" style={{ background: kit.secondary }} />Real holders ({fmtPct(club.attendancePct)} of all holders)</span>
-              <span><i className="sw sw-ghost" />Other holders: under $10, airdrop-only or contracts</span>
-              <Link className="tap" href={groundPath(club.symbol)}>Open the {gname}</Link>
+              <span><i className="sw sw-ghost" />Other holders: under $10, giveaway-only or contracts</span>
+              <Link className="tap" href={groundPath(club.symbol)}>See every {club.symbol} holder</Link>
             </p>
           </div>
         </div>
