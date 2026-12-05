@@ -2,20 +2,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { DATA_DIR, OUT_DIR, CACHE_DIR, START_BLOCK, HEAD_LAG_BLOCKS, PUBLIC_PREFIX, CACHE_CONTROL, STATE_PREFIX, STATE_BUCKET } from './config.ts';
+import { DATA_DIR, OUT_DIR, CACHE_DIR, START_BLOCK, CATCHUP_MARGIN_S, HEAD_LAG_BLOCKS, PUBLIC_PREFIX, CACHE_CONTROL, STATE_PREFIX, STATE_BUCKET } from './config.ts';
 import { loadApiTokens, loadPairs, poolSet, dexPrices, referencePrices, loadDailyPrices, yahooDaily, type ApiToken } from './tokens.ts';
 import { loadState, saveLocal, mirrorState, readStateFile, type State } from './state.ts';
 import { buildHistory, writeHistory, buildCorporateActions, historyWallets, historyCounterparties } from './history.ts';
 import { updateChainlink, updatePoolAndRef, makeMarker, CHAINLINK_FEEDS } from './marks.ts';
 import { compactBuckets, type ReplayCtx } from './replay.ts';
 import { headBlock, rpcStats } from './rpc.ts';
-import { replayRange, makeTs, el } from './window.ts';
+import { replayRange, makeTs, el, fetchRange, blockAtOrBefore } from './window.ts';
+import { applyLogs } from './replay.ts';
 import { AttCollector, HOURLY_KEEP, capture, finalize, livePricer, pruneHourly, mergeBackfill, buildAttendanceHistory, serializeAttendance, buildMovers } from './attendance.ts';
 import { ensureCodes } from './codes.ts';
 import { buildOutputs, addressesNeedingCodes, type PriceInfo } from './output.ts';
 import { runChecks, printCounts, checkAttendance, publishedNvdaReal } from './checks.ts';
 import { uploadMany, download } from './gcs.ts';
 import { dayIdx } from './time.ts';
+import type { PendingToken } from '../../shared/types.ts';
+
+// Total time new-token catch-ups may take in one run (checked between requests); the rest of the run (main replay,
+// checks, publish) needs the remaining ~45 of the job's 60 minutes.
+const CATCHUP_BUDGET_MS = 12 * 60_000;
 
 function writeOutputs(out: ReturnType<typeof buildOutputs>): { tokens: [string, string][]; wallets: [string, string][]; top: [string, string][] } {
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
@@ -118,12 +124,10 @@ async function main() {
   const head = Number(process.env.END_BLOCK || rawHead - HEAD_LAG_BLOCKS);
   console.log(`[${el()}] head ${rawHead}, indexing to ${head}, state cursor ${s.cursor || '(fresh)'}`);
 
-  // tokens: keep existing order; append any newly minted ones
+  // tokens: keep existing order; newly minted ones are appended below (after their catch-up, if they need one)
   const known = new Set(s.tokens.map((t) => t.address));
   const fresh = minted.filter((t) => !known.has(t.address));
-  for (const t of fresh) { s.tokens.push({ address: t.address, symbol: t.symbol, fromBlock: START_BLOCK }); s.pairs.push(new Map()); }
   for (const tk of s.tokens) { const m = meta.get(tk.address); if (m) tk.symbol = m.symbol; }
-  const tokenIdx = new Map(s.tokens.map((t, i) => [t.address, i]));
 
   // daily prices for cost basis (only for tokens we have not loaded yet)
   const needPx = new Map([...dex].filter(([a]) => mintedSet.has(a) && !s.dailyPx[a]).map(([a, v]) => [a, { pair: v.pair }]));
@@ -158,11 +162,49 @@ async function main() {
     },
   };
 
-  // catch-up replay for tokens that appeared after the state was started
-  if (s.cursor && fresh.length) {
-    console.log(`[${el()}] catch-up for ${fresh.length} new tokens: ${fresh.map((t) => t.symbol).join(', ')}`);
-    await replayRange(s, fresh.map((t) => t.address), tokenIdx, START_BLOCK, s.cursor, { ...ctxBase, outOfOrder: true }, 'catchup');
+  // Tokens that appeared after the state was started. Each first-mint-day group is caught up from one day before its
+  // Coinbase first_mint_date to the state cursor: fetched completely first, applied only then. A group that cannot be
+  // fetched (no free RPC serves its blocks, or it runs out of time) is left out of this run and listed in index.json
+  // as pending; it never stops the main replay or the publish, and it is retried on the next run.
+  const pending: PendingToken[] = [];
+  const addToken = (t: ApiToken, fromBlock: number) => { s.tokens.push({ address: t.address, symbol: t.symbol, fromBlock }); s.pairs.push(new Map()); };
+  if (!s.cursor) for (const t of fresh) addToken(t, START_BLOCK);
+  else if (fresh.length) {
+    // one group per first-mint UTC day (Coinbase lists dozens at once), started at the earliest member's block
+    const byDay = new Map<string, { from: number; toks: ApiToken[] }>();
+    const later: ApiToken[] = []; // minted after the cursor: the main replay covers their whole history
+    for (const t of fresh) {
+      const fm = t.firstMint ? Date.parse(t.firstMint) / 1000 : NaN;
+      const b = Number.isFinite(fm) ? blockAtOrBefore(s, fm - CATCHUP_MARGIN_S) : START_BLOCK;
+      if (b === null) { later.push(t); continue; }
+      const day = Number.isFinite(fm) ? new Date(fm * 1000).toISOString().slice(0, 10) : '(no date)';
+      const g = byDay.get(day) || { from: Infinity, toks: [] };
+      g.from = Math.min(g.from, Math.max(START_BLOCK, b));
+      g.toks.push(t);
+      byDay.set(day, g);
+    }
+    const groups = [...byDay.values()].map((g) => [g.from, g.toks] as [number, ApiToken[]]);
+    const deadline = Date.now() + CATCHUP_BUDGET_MS;
+    for (const [from, toks] of groups.sort((x, y) => x[0] - y[0])) {
+      const label = `catch-up ${toks.length} tokens first minted ${toks[0].firstMint?.slice(0, 10) ?? '(no date)'}`;
+      console.log(`[${el()}] ${label}: blocks ${from}-${s.cursor}: ${toks.map((t) => t.symbol).join(', ')}`);
+      const idx = new Map(toks.map((t, k) => [t.address, s.tokens.length + k]));
+      try {
+        const r = await fetchRange(s, toks.map((t) => t.address), idx, from, s.cursor, 'catchup', deadline);
+        for (const t of toks) addToken(t, from);
+        applyLogs(s, r.logs, { ...ctxBase, ts: makeTs(s), outOfOrder: true });
+        if (r.corp.length) s.corp.push(...r.corp);
+        console.log(`[${el()}] ${label}: applied ${r.logs.length} logs`);
+      } catch (e: any) {
+        const reason = `history before block ${s.cursor + 1} could not be read from free RPCs this run: ${String(e?.message || e).slice(0, 160)}`;
+        console.warn(`WARN ${label} failed; left out of this run (retried next run): ${reason}`);
+        for (const t of toks) pending.push({ symbol: t.symbol, address: t.address, firstMint: t.firstMint, reason });
+      }
+    }
+    if (later.length) console.log(`[${el()}] ${later.length} new tokens first minted after the state cursor; the main replay covers their whole history: ${later.map((t) => t.symbol).join(', ')}`);
+    for (const t of later) addToken(t, s.cursor + 1);
   }
+  const tokenIdx = new Map(s.tokens.map((t, i) => [t.address, i]));
 
   // main incremental replay
   const from = s.cursor ? s.cursor + 1 : START_BLOCK;
@@ -182,6 +224,7 @@ async function main() {
   if (!att.caps.length) saveLocal(s);
 
   const out = buildOutputs(s, meta, prices, pools, s.cursorTs, s.cursor);
+  if (pending.length) out.index.pendingTokens = pending;
   printCounts(out);
   const errors = await runChecks(s, out, meta, s.cursor, await publishedNvdaReal());
   if (errors.length) {

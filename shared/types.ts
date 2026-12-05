@@ -27,10 +27,20 @@ export interface TokenSummary {
   priceSource?: 'dex' | 'reference' | null;
 }
 
+// A newly listed token whose history before the state cursor could not be read this run (indexer catch-up failed).
+// It is not in `tokens` at all (no partial balances are published) and is retried on every run.
+export interface PendingToken {
+  symbol: string;
+  address: string;
+  firstMint: string | null;  // Coinbase first_mint_date
+  reason: string;
+}
+
 export interface IndexFile {
   asOf: string;              // ISO time of the snapshot
   block: number;             // last indexed Base block
   tokens: TokenSummary[];    // sorted by realFans desc
+  pendingTokens?: PendingToken[]; // only present when some new token could not be caught up this run
 }
 
 export interface Seat {

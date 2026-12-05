@@ -16,6 +16,9 @@ export const CACHE_CONTROL = 'public, max-age=300';
 
 // Block of the first B20 mint (Aug 12 2026 04:35 UTC). Nothing earlier carries stock-token transfers.
 export const START_BLOCK = 49_860_000;
+// A token that joins after the state started is caught up from one day before its Coinbase first_mint_date
+// (block found from the state's timestamp grid), not from START_BLOCK. The supply check proves nothing was missed.
+export const CATCHUP_MARGIN_S = 86_400;
 // Stay a little behind head so we never index a block that could still reorg.
 export const HEAD_LAG_BLOCKS = 150;
 
@@ -47,8 +50,12 @@ export interface Provider {
 // - publicnode: <=10 addresses, <=50k blocks, no archive before ~51.0M.
 // - bloXroute: any address count, <=20k results, pruned below 52.5M (returned 0 logs right at the edge, so we start later).
 // - Tenderly public gateway: <=1000 blocks without a key, full history.
+// Re-measured Dec 5 2026: publicnode's edge moved to ~52.50M ("Archive requests require a personal token" below it);
+// bloXroute answered 503 to every call; Tenderly unchanged. mainnet.base.org rate-limits eth_getLogs, 1rpc caps at 50
+// blocks, dRPC free at 100, Blast at 10: none of those are useful here. Edges are only a starting point: rpc.ts
+// raises a provider's minBlock when it refuses an old block, and skips a provider that keeps failing.
 export const PROVIDERS: Provider[] = [
-  { name: 'publicnode', url: 'https://base-rpc.publicnode.com', maxAddr: 10, maxRange: 50_000, minBlock: 51_050_000, conc: 4 },
+  { name: 'publicnode', url: 'https://base-rpc.publicnode.com', maxAddr: 10, maxRange: 50_000, minBlock: 52_510_000, conc: 4 },
   { name: 'blxr', url: 'https://base.rpc.blxrbdn.com', maxAddr: 1000, maxRange: 1_000_000, minBlock: 52_700_000, conc: 3 },
   { name: 'tenderly', url: 'https://base.gateway.tenderly.co', maxAddr: 1000, maxRange: 1000, minBlock: 0, conc: 3 },
 ];

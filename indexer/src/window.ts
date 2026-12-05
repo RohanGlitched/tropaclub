@@ -38,6 +38,36 @@ export function makeTs(s: State): (b: number) => number {
   };
 }
 
+// Last block with timestamp <= t, from the grid (null when t is past the grid's last sample).
+export function blockAtOrBefore(s: State, t: number): number | null {
+  const keys = [...s.grid.keys()].sort((x, y) => x - y);
+  if (!keys.length || t >= s.grid.get(keys[keys.length - 1])!) return null;
+  if (t < s.grid.get(keys[0])!) return keys[0];
+  const ts = makeTs(s);
+  let lo = keys[0], hi = keys[keys.length - 1];
+  while (lo < hi) { const m = Math.ceil((lo + hi) / 2); if (ts(m) <= t) lo = m; else hi = m - 1; }
+  return lo;
+}
+
+// Fetch every log of [from, to] for `addrs` WITHOUT touching balances (all-or-nothing catch-up: a failure leaves the
+// state as it was). Only the block-timestamp grid is extended.
+export async function fetchRange(s: State, addrs: string[], tokenIdx: Map<string, number>, from: number, to: number, label: string, deadline = Infinity): Promise<{ logs: Log[]; corp: CorpLog[] }> {
+  const logs: Log[] = [], corp: CorpLog[] = [];
+  let density = 0.5;
+  for (let a = from; a <= to;) {
+    const b = Math.min(to, a + clamp(Math.round(TARGET_WINDOW_LOGS / Math.max(density, 0.005)), 2_000, 400_000) - 1);
+    const unit = clamp(Math.round(TARGET_UNIT_LOGS / Math.max(density, 0.005)), 200, 50_000);
+    if (Date.now() > deadline) throw new Error('time budget used up');
+    const [r] = await Promise.all([fetchWindow(addrs, tokenIdx, a, b, unit, deadline), ensureGrid(s, a, b)]);
+    density = 0.5 * density + 0.5 * (r.logs.length / (b - a + 1));
+    for (const l of r.logs) logs.push(l);
+    for (const c of r.corp) corp.push(c);
+    console.log(`[${el()}] ${label} fetch ${a}-${b} logs ${r.logs.length} total ${logs.length} req ${fetchStats.requests} retries ${fetchStats.retries}`);
+    a = b + 1;
+  }
+  return { logs, corp };
+}
+
 export interface BoundaryHook {
   wanted: (H: number) => boolean;            // which hour boundaries (unix s, multiple of 3600) to snapshot
   at: (H: number, block: number) => void;    // state now reflects every log with block time < H; block = last such block

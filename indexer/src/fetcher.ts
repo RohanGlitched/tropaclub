@@ -2,7 +2,7 @@
 // Completeness: every (address, block) of a window is covered by exactly one successful request.
 import { PROVIDERS, TRANSFER_TOPIC, CORP_TOPICS, type Provider } from './config.ts';
 import type { CorpLog } from './state.ts';
-import { rpcOn, RpcError, sleep } from './rpc.ts';
+import { rpcOn, RpcError, sleep, raiseEdge, deadProviders, alive } from './rpc.ts';
 
 export interface Log { b: number; ti: number; li: number; t: number; f: string; to: string; v: number; h: string }
 
@@ -13,8 +13,10 @@ const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
 export const fetchStats = { requests: 0, splits: 0, retries: 0, logs: 0 };
 const providerPenalty = new Map<string, number>(); // provider -> time until which it backs off
+const DEAD_AFTER = 8; // consecutive failed requests (not rate limits) before a provider sits out the run
+const consecFail = new Map<string, number>();
 
-export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>, a: number, b: number, unitSpan: number): Promise<{ logs: Log[]; corp: CorpLog[] }> {
+export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>, a: number, b: number, unitSpan: number, deadline = Infinity): Promise<{ logs: Log[]; corp: CorpLog[] }> {
   const queue: Unit[] = [];
   for (let s = a; s <= b; s += unitSpan) queue.push({ addrs, from: s, to: Math.min(b, s + unitSpan - 1), tries: 0 });
   const out: Log[] = [];
@@ -22,8 +24,14 @@ export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>
   let inflight = 0;
   let fatal: Error | null = null;
 
+  // Blocks x addresses one request of `q` covers for unit `u`.
+  const cap = (q: Provider, u: Unit) => Math.min(q.maxRange, u.to - u.from + 1) * Math.min(q.maxAddr, u.addrs.length);
   const take = (p: Provider): Unit | null => {
-    const i = queue.findIndex((u) => u.from >= p.minBlock);
+    // A narrow provider (Tenderly: 1k blocks per request) only takes a unit that no wider, working provider can serve
+    // now; otherwise it chops publicnode-servable ranges into hundreds of tiny requests (Dec 5: ~220 per new token).
+    const now = Date.now();
+    const wider = alive().filter((q) => q !== p && (providerPenalty.get(q.name) || 0) <= now);
+    const i = queue.findIndex((u) => u.from >= p.minBlock && !wider.some((q) => u.from >= q.minBlock && cap(q, u) > cap(p, u)));
     if (i < 0) return null;
     let u = queue.splice(i, 1)[0];
     if (u.addrs.length > p.maxAddr) {
@@ -55,12 +63,14 @@ export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>
 
   async function worker(p: Provider) {
     while (!fatal) {
+      if (deadProviders.has(p.name)) return;
+      if (Date.now() > deadline) { fatal ||= new Error('time budget used up'); return; }
       const pen = providerPenalty.get(p.name) || 0;
       if (pen > Date.now()) { await sleep(Math.min(2000, pen - Date.now())); continue; }
       const u = take(p);
       if (!u) {
         if (inflight === 0 && !queue.some((q) => true)) return;
-        if (inflight === 0 && !queue.some((q) => PROVIDERS.some((pp) => q.from >= pp.minBlock))) { fatal = new Error(`no provider serves block ${queue[0].from}`); return; }
+        if (inflight === 0 && !queue.some((q) => alive().some((pp) => q.from >= pp.minBlock))) { fatal = new Error(`no provider serves block ${queue[0].from}`); return; }
         await sleep(100);
         continue;
       }
@@ -71,9 +81,13 @@ export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>
         if (!Array.isArray(res)) throw new RpcError(`${p.name} getLogs non-array`, p.name, 'other');
         parse(res);
         fetchStats.logs += res.length;
+        consecFail.set(p.name, 0);
       } catch (e: any) {
         const kind: string = e instanceof RpcError ? e.kind : 'other';
-        if (kind === 'range' && u.to > u.from) {
+        if (kind === 'archive') {
+          raiseEdge(p, u.to + 1, String(e?.message));
+          queue.unshift(u); // same unit, untouched tries: another provider takes it
+        } else if (kind === 'range' && u.to > u.from) {
           fetchStats.splits++;
           const m = Math.floor((u.from + u.to) / 2);
           queue.unshift({ ...u, from: m + 1, tries: 0 }, { ...u, to: m, tries: 0 });
@@ -84,6 +98,13 @@ export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>
         } else {
           fetchStats.retries++;
           u.tries++;
+          const n = kind === 'rate' ? 0 : (consecFail.get(p.name) || 0) + 1;
+          consecFail.set(p.name, n);
+          if (n >= DEAD_AFTER && alive().length > 1) {
+            deadProviders.add(p.name);
+            u.tries = Math.max(0, u.tries - 1); // not the unit's fault
+            console.warn(`rpc: ${p.name} failed ${n} requests in a row; skipped for the rest of this run (${String(e?.message).slice(0, 120)})`);
+          }
           if (u.tries > 12) { fatal = new Error(`giving up on ${u.from}-${u.to}: ${e?.message}`); }
           else queue.push(u);
           providerPenalty.set(p.name, Date.now() + (kind === 'rate' ? 5000 : 1500) * Math.min(u.tries, 4));
@@ -93,7 +114,7 @@ export async function fetchWindow(addrs: string[], tokenIdx: Map<string, number>
     }
   }
 
-  await Promise.all(PROVIDERS.flatMap((p) => Array.from({ length: p.conc }, () => worker(p))));
+  await Promise.all(alive().flatMap((p) => Array.from({ length: p.conc }, () => worker(p))));
   if (fatal) throw fatal;
   out.sort((x, y) => x.b - y.b || x.li - y.li);
   // drop exact duplicates (same block + logIndex), should never happen
