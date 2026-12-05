@@ -57,18 +57,18 @@
 <div class="layout">
   <nav class="sidebar" id="sidebar" aria-label="Documentation">
     <div class="search" id="ms" role="search"><label class="search-field"><span class="sr-only" style="position:absolute;left:-9999px">Search the docs</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="ms-list" aria-autocomplete="list"><kbd aria-hidden="true">/</kbd></label><ul class="search-results" id="ms-list" role="listbox" aria-label="Search results" hidden></ul></div>
-    <div class="nav-group"><h2>Get started</h2><ul><li><a href="index.html">Overview</a></li></ul></div><div class="nav-group"><h2>Data</h2><ul><li><a href="the-ground.html" aria-current="page">The Ground and Real Holders</a></li><li><a href="data-feed.html">Public data feed</a></li></ul></div><div class="nav-group"><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-airdrop.html">Season 1 airdrop</a></li></ul></div><div class="nav-group"><h2>Evidence and partners</h2><ul><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="partners.html">For partners</a></li></ul></div><div class="nav-group"><h2>Policy and history</h2><ul><li><a href="compliance.html">Compliance and limits</a></li><li><a href="changelog.html">Changelog</a></li></ul></div><div class="nav-extra"><a href="https://tropaclub.xyz">tropaclub.xyz</a><a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz on X</a><a href="https://storage.googleapis.com/tropaclub-data/public/index.json" rel="noopener">index.json (live feed)</a></div>
+    <div class="nav-group"><h2>Get started</h2><ul><li><a href="index.html">Overview</a></li></ul></div><div class="nav-group"><h2>Data</h2><ul><li><a href="the-ground.html" aria-current="page">The Ground and Real Holders</a></li><li><a href="data-feed.html">Public data feed</a></li></ul></div><div class="nav-group"><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-caps.html">Season 1 Caps</a></li></ul></div><div class="nav-group"><h2>Evidence and partners</h2><ul><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="partners.html">For partners</a></li></ul></div><div class="nav-group"><h2>Policy and history</h2><ul><li><a href="compliance.html">Compliance and limits</a></li><li><a href="changelog.html">Changelog</a></li></ul></div><div class="nav-extra"><a href="https://tropaclub.xyz">tropaclub.xyz</a><a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz on X</a><a href="https://storage.googleapis.com/tropaclub-data/public/index.json" rel="noopener">index.json (live feed)</a></div>
   </nav>
   <main class="doc" id="main">
     <article class="article">
       <h1>The Ground and the Real Holders method</h1>
       <p class="lede">A holder count is not a crowd. Stock tokens on Base report tens of thousands of holders, and most of those wallets hold cents. Tropa Club counts the real holders of every token and draws each token&rsquo;s holders as a ground, one seat per wallet.</p>
-      <p class="page-meta">Updated Nov 30 2026</p>
+      <p class="page-meta">Updated Dec 5 2026</p>
       <nav class="toc-inline" aria-label="On this page"><h2>On this page</h2><ol><li class=""><a href="#idea">The Ground</a></li><li class=""><a href="#example">Worked example: 17,685 against 1,613</a></li><li class=""><a href="#method">The method, step by step</a></li><li class=""><a href="#thresholds">Thresholds and classification order</a></li><li class="sub"><a href="#contracts">Contract detection</a></li><li class="sub"><a href="#farmers">The farmer-distributor heuristic</a></li><li class="sub"><a href="#dust">Dust</a></li><li class=""><a href="#ranking">Ranking rules</a></li><li class="sub"><a href="#weekly">Buyer counts</a></li><li class=""><a href="#cadence">Update cadence</a></li><li class=""><a href="#limits">Known approximations</a></li><li class=""><a href="#find-seat">Check your wallet</a></li></ol></nav>
       
 <h2 id="idea">The Ground<a class="anchor" href="#idea" aria-label="Link to The Ground">#</a></h2>
-<p>Each stock token gets a <strong>ground</strong>: a drawing of its holders as a football stadium, such as the NVIDIA ground. Each wallet that holds the token is one seat. <strong>Real holders</strong> are lit in the token&rsquo;s colours. <strong>Ghost seats</strong> are faint: under $10 (dust), airdrop-only (farmer) wallets and contracts. The ranking of all minted tokens by real holders is the <strong>stock rankings</strong> page (also called The Attendance).</p>
-<p>The picture makes one point with numbers behind it. At the Nov 21 2026 count, 17,685 wallets held NVIDIA&rsquo;s token, and only 1,613 were real holders. The NVIDIA ground draws that as 17,685 seats with 1,613 lit.</p>
+<p>Each stock token gets a <strong>ground</strong>: a drawing of its holders as a football stadium, such as the NVIDIA ground. Each wallet that holds the token is one seat. <strong>Real holders</strong> are lit in the token&rsquo;s colours. <strong>Ghost seats</strong> are faint: under $10 (dust), giveaway-only (farmer) wallets and contracts. The ranking of every Coinbase stock token on Base (173 as of Dec 2 2026) by real holders is the <strong>stock rankings</strong> page (also called The Attendance).</p>
+<p>The picture makes one point with numbers behind it. At the Nov 21 2026 count, 17,685 wallets held the NVIDIA stock token (NVDAc), and 1,613 were real holders. The NVIDIA ground draws that as 17,685 seats with 1,613 lit.</p>
 
 <h2 id="example">Worked example: 17,685 against 1,613<a class="anchor" href="#example" aria-label="Link to Worked example: 17,685 against 1,613">#</a></h2>
 <div class="callout note" role="note"><p class="callout-title">Example from the 21 Nov count</p>
@@ -89,8 +89,8 @@
     <tr><td>Hold $10 or more</td><td class="num">1,934</td><td>The starting point for real holders.</td></tr>
     <tr><td>Liquidity pools</td><td class="num">&minus;12</td><td>Contracts that make the market, not fans.</td></tr>
     <tr><td>Other contracts</td><td class="num">&minus;219</td><td>Vaults, routers, multisigs and the like, found by checking for contract code.</td></tr>
-    <tr><td>Airdrop-only (farmer) wallets</td><td class="num">&minus;90</td><td>Every incoming transfer came from a giveaway distributor and the wallet never bought.</td></tr>
-    <tr><td><strong>Real holders</strong></td><td class="num"><strong>1,613</strong></td><td>$10 or more, a person&rsquo;s wallet, not airdrop-only.</td></tr>
+    <tr><td>Giveaway-only (farmer) wallets</td><td class="num">&minus;90</td><td>Every incoming transfer came from a giveaway distributor and the wallet never bought.</td></tr>
+    <tr><td><strong>Real holders</strong></td><td class="num"><strong>1,613</strong></td><td>$10 or more, a person&rsquo;s wallet, not giveaway-only.</td></tr>
   </tbody>
 </table></div>
 <p>Across all 90 minted tokens at that count, 39,746 wallets held something. 4,968 of them were real holders of at least one token, and 2,117 of those held $100 or more.</p>
@@ -101,7 +101,7 @@
   <li><strong>Check the totals.</strong>Replayed balances are compared with the total supply each token reports. In the Nov 21 run they matched within 0.6% for every token, with no negative balances.</li>
   <li><strong>Price each balance.</strong>A balance is valued at the DEX price of the token&rsquo;s deepest pool with at least $1,000 of liquidity. That price already contains the token&rsquo;s split and dividend multiplier. If there is no such pool, the underlying stock&rsquo;s last price times the multiplier is used and the token is marked <code>priceSource: "reference"</code>. If neither exists the token is unpriced and every seat shows $0.</li>
   <li><strong>Tell people from code.</strong>Each address is checked for contract code. Plain wallets, EIP-7702 delegated wallets and smart wallets (Coinbase Smart Wallet and Safe style proxies, the kind wallet apps create) count as people. Liquidity pools and every other contract are ghost seats.</li>
-  <li><strong>Set giveaways aside.</strong>Some contracts send small amounts to thousands of wallets. A wallet is <em>airdrop-only</em> (<code>farmer</code> in the feed) if every incoming transfer came from one of those distributors, with no DEX purchase, no router delivery and no mint of its own.</li>
+  <li><strong>Set giveaways aside.</strong>Some contracts send small amounts to thousands of wallets. A wallet is <em>giveaway-only</em> (<code>farmer</code> in the feed) if every incoming transfer came from one of those distributors, with no DEX purchase, no router delivery and no mint of its own.</li>
   <li><strong>Count the real holders.</strong>A wallet that clears all the tests is a real holder. Attendance is real holders divided by holders.</li>
 </ol>
 
@@ -112,7 +112,7 @@
   <tbody>
     <tr><td>1</td><td><code>pool</code></td><td>A labelled liquidity pool or venue address.</td></tr>
     <tr><td>2</td><td><code>contract</code></td><td>The address has contract code and is not a smart wallet or a delegated wallet.</td></tr>
-    <tr><td>3</td><td><code>farmer</code></td><td>The airdrop-only (farmer) test below, whatever the balance.</td></tr>
+    <tr><td>3</td><td><code>farmer</code></td><td>The giveaway-only (farmer) test below, whatever the balance.</td></tr>
     <tr><td>4</td><td><code>real</code></td><td>Balance worth <strong>$10 or more</strong> at the token&rsquo;s current price.</td></tr>
     <tr><td>5</td><td><code>dust</code></td><td>Everything else: a person&rsquo;s wallet holding under $10.</td></tr>
   </tbody>
@@ -130,7 +130,7 @@
   <li>it sends out at least twice what it takes in;</li>
   <li>its median transfer is under $15.</li>
 </ul>
-<p>Contracts with a pass-through ratio of 0.4 or more are treated as <strong>routers</strong>, which deliver purchases, and a delivery from a router counts as the wallet&rsquo;s own buy. Two named gift-box contracts are added to the distributor list by hand. A wallet is airdrop-only when all of its incoming transfers across every token came from distributors. In the Nov 21 count 11,597 wallets met that test for at least one token.</p>
+<p>Contracts with a pass-through ratio of 0.4 or more are treated as <strong>routers</strong>, which deliver purchases, and a delivery from a router counts as the wallet&rsquo;s own buy. Two named gift-box contracts are added to the distributor list by hand. A wallet is giveaway-only when all of its incoming transfers across every token came from distributors. In the Nov 21 count 11,597 wallets met that test for at least one token.</p>
 <div class="callout note" role="note"><p class="callout-title">Why a heuristic</p>
 <p>A giveaway recipient is a real person, and some of them later buy for themselves. That is why the rule is about <em>every</em> incoming transfer: one purchase of their own makes a wallet a normal wallet, and it can become a real holder.</p>
 </div>
@@ -157,12 +157,12 @@
 <p>The indexer runs <strong>every six hours</strong>, at 17 minutes past 00:00, 06:00, 12:00 and 18:00 UTC. Each run publishes the files described in the <a href="data-feed.html">data feed</a> and stamps them with <code>asOf</code> (the time of the snapshot) and <code>block</code> (the last Base block applied). The files are cached for five minutes, so a page can be up to six hours and five minutes behind the chain.</p>
 
 <h2 id="limits">Known approximations<a class="anchor" href="#limits" aria-label="Link to Known approximations">#</a></h2>
-<p>The count is public chain data run through rules we publish. It is accurate about what the chain shows and honest about what it cannot see.</p>
+<p>The count is public chain data run through rules we publish. It is accurate about what the chain shows and clear about what it cannot see.</p>
 <ul>
   <li><strong>A wallet is not a person.</strong> One person with several wallets is several seats, and a shared wallet is one. We do not cluster wallets by owner.</li>
   <li><strong>Prices are spot prices.</strong> A seat&rsquo;s <code>usd</code> value is the balance at the current DEX price, not what the wallet paid. A wallet at $9.80 today is dust and may be a fan tomorrow. DEX prices trade around the clock and can sit a little off the underlying stock when the market is closed.</li>
   <li><strong>Unpriced tokens have no fans.</strong> A token with no liquid pool and no reference price has no dollar line. At the Nov 21 count, 38 of the 90 minted tokens were unpriced.</li>
-  <li><strong>The airdrop-only (farmer) rule is a label, not a verdict.</strong> It is built from observed behaviour. A wallet that received only giveaways and never bought is set aside. A wallet that hides a purchase inside a transfer from a friend is counted as a normal wallet.</li>
+  <li><strong>The giveaway-only (farmer) rule is a label, not a verdict.</strong> It is built from observed behaviour. A wallet that received only giveaways and never bought is set aside. A wallet that hides a purchase inside a transfer from a friend is counted as a normal wallet.</li>
   <li><strong>Hold time resets when a wallet empties or moves.</strong> Moving tokens to a fresh wallet starts a new hold in that wallet and ends the old one.</li>
   <li><strong>Entry price is estimated.</strong> Entry is the daily average DEX price on the day of each buy, weighted by size. Transfers in and giveaways have no entry price.</li>
   <li><strong>Counts lag by design.</strong> The six-hour cadence and the 150-block lag mean a purchase made a minute ago will not be visible yet.</li>
@@ -193,13 +193,13 @@
     <div class="footer-cols">
       <div><h2>Tropa Club</h2><ul><li><a href="https://tropaclub.xyz">tropaclub.xyz</a></li><li><a href="https://tropaclub.xyz/attendance">Stock rankings</a></li><li><a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz on X</a></li></ul></div>
       <div><h2>Docs</h2><ul><li><a href="index.html">Overview</a></li><li><a href="the-ground.html">Grounds and real holders</a></li><li><a href="data-feed.html">Public data feed</a></li></ul></div>
-      <div><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-airdrop.html">Season 1 airdrop</a></li><li><a href="compliance.html">Compliance and limits</a></li></ul></div>
+      <div><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-caps.html">Season 1 Caps</a></li><li><a href="compliance.html">Compliance and limits</a></li></ul></div>
       <div><h2>Work with us</h2><ul><li><a href="partners.html">For partners</a></li><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="https://x.com/tropaclubxyz" rel="noopener">DM @tropaclubxyz</a></li></ul></div>
     </div>
     <div class="footer-fine">
-      <p>Not investment advice. Stock tokens track the share price. They are not shares, carry no vote and give no claim on the company. Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders. Tropa Club is not affiliated with or endorsed by the companies.</p>
-      <p>Not affiliated with or endorsed by Base or Coinbase.</p>
-      <p>Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere. &copy; 2026 Tropa Club.</p>
+      <p>Stock tokens track a share price; holding one is separate from owning the share (no vote). Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders.</p>
+      <p>Independent project built on Base; not affiliated with or endorsed by Base, Coinbase or any listed company. Not financial advice.</p>
+      <p>Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere. &copy; 2026 Tropa Club.</p>
     </div>
   </div>
 </footer>

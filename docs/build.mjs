@@ -57,7 +57,7 @@ const fillRules = (t) =>
 const NAV = [
   { group: 'Get started', items: ['index'] },
   { group: 'Data', items: ['the-ground', 'data-feed'] },
-  { group: 'Product', items: ['buying-and-safety', 'scoring-and-seasons', 'season-1-airdrop'] },
+  { group: 'Product', items: ['buying-and-safety', 'scoring-and-seasons', 'season-1-caps'] },
   { group: 'Evidence and partners', items: ['retention-evidence', 'partners'] },
   { group: 'Policy and history', items: ['compliance', 'changelog'] },
 ];
@@ -242,7 +242,7 @@ function shell(pages, p, content, toc) {
     <article class="article">
       <h1>${esc(p.title)}</h1>
       <p class="lede">${p.lede}</p>
-      <p class="page-meta">Updated ${esc(p.updated || 'Nov 30 2026')}</p>
+      <p class="page-meta">Updated ${esc(p.updated || 'Dec 5 2026')}</p>
       ${tocInline}
       ${content}
       ${pager}
@@ -259,12 +259,12 @@ function shell(pages, p, content, toc) {
     <div class="footer-cols">
       <div><h2>Tropa Club</h2><ul><li><a href="${MAIN_SITE}">tropaclub.xyz</a></li><li><a href="${MAIN_SITE}/attendance">Stock rankings</a></li><li><a href="${X_URL}" rel="noopener">@tropaclubxyz on X</a></li></ul></div>
       <div><h2>Docs</h2><ul><li><a href="index.html">Overview</a></li><li><a href="the-ground.html">Grounds and real holders</a></li><li><a href="data-feed.html">Public data feed</a></li></ul></div>
-      <div><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-airdrop.html">Season 1 airdrop</a></li><li><a href="compliance.html">Compliance and limits</a></li></ul></div>
+      <div><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-caps.html">Season 1 Caps</a></li><li><a href="compliance.html">Compliance and limits</a></li></ul></div>
       <div><h2>Work with us</h2><ul><li><a href="partners.html">For partners</a></li><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="${X_URL}" rel="noopener">DM @tropaclubxyz</a></li></ul></div>
     </div>
     <div class="footer-fine">
-      <p>Not investment advice. Stock tokens track the share price. They are not shares, carry no vote and give no claim on the company. Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders. Tropa Club is not affiliated with or endorsed by the companies.</p>
-      <p>Not affiliated with or endorsed by Base or Coinbase.</p>
+      <p>Stock tokens track a share price; holding one is separate from owning the share (no vote). Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders.</p>
+      <p>Independent project built on Base; not affiliated with or endorsed by Base, Coinbase or any listed company. Not financial advice.</p>
       <p>${fillRules('{{regionLine}}')} &copy; 2026 Tropa Club.</p>
     </div>
   </div>
@@ -305,7 +305,7 @@ function build() {
     title: 'Page not found',
     description: 'This page does not exist in the Tropa Club docs.',
     lede: 'The page you asked for is not here. Try the search, or start from the overview.',
-    updated: 'Nov 30 2026',
+    updated: 'Dec 5 2026',
     body: '<p><a href="index.html">Go to the overview</a>, or pick a page from the menu.</p>',
   };
   const nfp = { ...pages, '404': nf };

@@ -1,4 +1,4 @@
-<!--meta {"slug":"scoring-and-seasons","nav":"Scoring and seasons","title":"Scoring and seasons","description":"Gameweeks on the NYSE calendar, what counts as played, weekly fixtures and points, open club rankings, streaks, Caps (season points) and the Season 1 airdrop, Scouts and the Founders' Pennant crest. Nothing is tied to returns.","updated":"Nov 30 2026"}-->
+<!--meta {"slug":"scoring-and-seasons","nav":"Scoring and seasons","title":"Scoring and seasons","description":"Gameweeks on the NYSE calendar, what counts as played, weekly fixtures and points, open club rankings, streaks, Caps (season points) and Season 1, Scouts and the Founders' Pennant crest. Nothing is tied to returns.","updated":"Dec 5 2026"}-->
 <p class="lede">Tropa Club keeps score in gameweeks: trading weeks that follow the New York Stock Exchange calendar. You played a gameweek if you bought ${{playUsd}} or more through Tropa Club inside it. Clubs are scored on how many members bought, with one fixture a week from week 1 (GW1, Mon Nov 30).</p>
 
 <h2 id="clubs">Club types</h2>
@@ -24,7 +24,7 @@
   <li><strong>Buy window.</strong> A buy counts for the gameweek whose window it falls in. A window opens at the previous gameweek&rsquo;s final close and shuts at its own final close. A buy on Saturday counts for the <em>next</em> gameweek.</li>
   <li><strong>Matchday card.</strong> Your club&rsquo;s weekly card: who has bought this gameweek, who hasn&rsquo;t, and the turnout. It is refreshed after each US trading day closes (4:00 pm ET, or 1:00 pm ET on a half-day).</li>
   <li><strong>GW0 is the practice week.</strong> Its window opened on Tue Nov 24 2026 at 00:00 ET, and buying opened on Tue Nov 24, 14:30 UTC. It has a table but no fixtures.</li>
-  <li><strong>Season 1</strong> is the first Caps season: {{season1.startAt|utc}} to {{season1.endAt|utc}}, covering GW0, GW1 and GW2. It was extended on Nov 30 to add GW2. See <a href="season-1-airdrop.html">Season 1 airdrop</a>.</li>
+  <li><strong>Season 1</strong> is the first Caps season: {{season1.startAt|utc}} to {{season1.endAt|utc}}, covering GW0, GW1 and GW2. See <a href="season-1-caps.html">Season 1 Caps</a>.</li>
   <li><strong>Season 0</strong> runs from Nov 24 2026 to the close on Fri Jan 29 2027: GW0 to GW9.</li>
 </ul>
 <table class="wide">
@@ -112,7 +112,7 @@
 <p><strong>Not the same as a ticket&rsquo;s &ldquo;weeks in a row&rdquo;.</strong> {{weeklyRunRule}}</p>
 
 <h2 id="caps">Points (Caps)</h2>
-<p><strong>Caps (season points)</strong> are points. Caps are earned only by a verified stock-token buy of $5 or more and holding it; they can&rsquo;t be bought directly or transferred. You get Caps for buying each gameweek, for still holding a week later and for friends who count. They are earned from verified onchain actions, a buy through Tropa Club that passed every check above, at small fixed values with a fixed most per wallet per gameweek. Season 1 adds a founder Cap and a few social quests. Season 1 Caps count toward the planned $TROPA airdrop: see <a href="season-1-airdrop.html">Season 1 airdrop</a> for the terms. The table is on <a href="https://tropaclub.xyz/league?tab=caps">the league page</a>.</p>
+<p><strong>Caps (season points)</strong> are points. Caps are earned only by a verified stock-token buy of $5 or more and holding it; they can&rsquo;t be bought directly or transferred. You get Caps for buying each gameweek, for still holding a week later and for friends who count. They are earned from verified onchain actions, a buy through Tropa Club that passed every check above, at small fixed values with a fixed most per wallet per gameweek. Season 1 adds a founder Cap. Caps rank the Season 1 leaderboard, for bragging rights, and have no cash or token value: see <a href="season-1-caps.html">Season 1 Caps</a> for the rules. The table is on <a href="https://tropaclub.xyz/league?tab=caps">the league page</a>.</p>
 <table>
   <thead><tr><th>For</th><th class="num">Caps</th></tr></thead>
   <tbody>
@@ -121,20 +121,16 @@
     <tr><td>Each credited scout referral (see <a href="#scouts">Scouts</a>), up to {{caps.scoutPerGw}} a gameweek</td><td class="num">{{caps.scout:2}}</td></tr>
     <tr><td>Most you can earn per wallet per gameweek from the three above</td><td class="num">{{caps.perGw:2}}</td></tr>
     <tr><td>Founder Cap, Season 1: {{season1.earn.founderRule}} {{season1.earn.founderNote}}</td><td class="num">{{caps.founder:2}}</td></tr>
-    <tr><td>Social quest, Season 1: follow @{{season1.social.handle}} on X</td><td class="num">{{season1.social.follow:2}}</td></tr>
-    <tr><td>Social quest, Season 1: like and repost the Season 1 post</td><td class="num">{{season1.social.likeRepost:2}}</td></tr>
-    <tr><td>Social quest, Season 1: post your ticket on X</td><td class="num">{{season1.social.post:2}}</td></tr>
-    <tr><td>Most from social quests per wallet for the whole season. {{season1.earn.socialNote}}</td><td class="num">{{season1.social.max:2}}</td></tr>
   </tbody>
 </table>
 <ul>
-  <li>Nothing for signing up or joining a club. The one thing off chain is the social quests: self-reported, spot-checked, at most {{season1.social.max:2}} a season, and counted only after the wallet&rsquo;s first verified Season 1 buy. See <a href="season-1-airdrop.html#quests">social quests</a>.</li>
+  <li>Nothing for signing up or joining a club: every Cap comes from a verified buy through Tropa Club.</li>
   <li>None for history before launch: Caps start with GW0.</li>
   <li>Equal totals are split by the earlier first verified buy. The size of a buy plays no part.</li>
   <li>Every award is written once to an append-only ledger, so a total is the sum of what was earned and is never recalculated upward.</li>
 </ul>
-<callout title="Caps and the airdrop">
-<p>{{caps.copy}} <a href="https://tropaclub.xyz/season#terms">See the terms.</a></p>
+<callout title="What Caps are">
+<p>{{caps.copy}} <a href="https://tropaclub.xyz/season#rules">See the rules.</a></p>
 </callout>
 
 <h2 id="scouts">Scouts</h2>
@@ -148,14 +144,14 @@
   <li><strong>First 1,000 stamp.</strong> The first {{scouts.foundersLimit}} wallets whose first verified buy was still held at ${{scouts.holdUsd}} or more at D+7 get a &ldquo;First 1,000&rdquo; stamp on their ticket. It is separate from the Founders&rsquo; Pennant crest below.</li>
 </ul>
 <callout title="Caps for friends">
-<p>Each credited friend earns the scout {{caps.scout:2}} Caps, up to {{caps.scoutPerGw}} a gameweek. {{scouts.copy}} <a href="https://tropaclub.xyz/season#terms">See the terms.</a></p>
+<p>Each credited friend earns the scout {{caps.scout:2}} Caps, up to {{caps.scoutPerGw}} a gameweek. {{scouts.copy}} <a href="https://tropaclub.xyz/season#rules">See the rules.</a></p>
 </callout>
 
 <h2 id="prizes">Nothing tied to returns</h2>
 <callout title="The rule">
-<p>Returns can appear as a status on a Matchday card. <strong>Nothing depends on them</strong>: no fixture, no table, no Caps, no prize, rebate, fee or access. Fixture points are bragging rights. Season 1 Caps count toward the planned $TROPA airdrop, and they go by turnout and holding, never by returns or by the amount bought. Fixtures, the bonus point and every table go by turnout. The brand never uses odds, bets, jackpots or &ldquo;win&rdquo; language around money: a fixture is described as more or fewer of a club playing, and the points it takes.</p>
+<p>Returns can appear as a status on a Matchday card. <strong>Nothing depends on them</strong>: no fixture, no table, no Caps, no prize, rebate, fee or access. Fixture points are bragging rights. Season 1 Caps are leaderboard points too, and they go by turnout and holding, never by returns or by the amount bought. Fixtures, the bonus point and every table go by turnout. The brand never uses odds, bets, jackpots or &ldquo;win&rdquo; language around money: a fixture is described as more or fewer of a club playing, and the points it takes.</p>
 </callout>
 
 <h2 id="pennant">Founders&rsquo; Pennant</h2>
-<p>The <strong>Founders&rsquo; Pennant</strong> is an onchain crest, an attestation on Base through the Ethereum Attestation Service, with no money in it. It is planned and has not been issued yet. It goes to every member who bought in GW0 (Nov 24 to Nov 27) and still held the position seven days after their first buy. Every eligible member gets the same crest, with no ranking.</p>
+<p>The <strong>Founders&rsquo; Pennant</strong> is an onchain crest, an attestation on Base through the Ethereum Attestation Service, with no money in it. It is planned, and it goes to every member who bought in GW0 (Nov 24 to Nov 27) and still held the position seven days after their first buy. Every eligible member gets the same crest, with no ranking.</p>
 <p>No partner perk is shown here or on the site until one is signed. If a partner perk is agreed, it is paid by the partner through its own tool to an eligibility list we publish, and Tropa Club never holds those funds. Crests for table positions in later gameweeks and seasons are planned, and they carry no money either.</p>

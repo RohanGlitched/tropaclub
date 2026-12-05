@@ -78,4 +78,14 @@ Do people who play GW0 in a Tropa Club club still hold their first stock-token b
 ## Deviation log
 | Date | Change | Reason |
 |---|---|---|
-| (none yet) | | |
+| Dec 5 2026 | Amendment 1: the treated group widens from GW0 joiners to club members whose first qualifying buy falls in GW0, GW1 or GW2. Baseline candidates come from the gameweek of each treated wallet's first buy. Outcome, comparison, matching, bootstrap and thresholds are unchanged. | GW0 closed on Nov 27, so a GW0-only group is fixed in size; Season 1 runs to Dec 11. Recorded before any club member's day 7 was scored. |
+
+## Amendment 1, Dec 5 2026
+
+Everything above is the first version, pre-registered on Nov 22 2026 in commit `0d0e31b`, and stays as written. This amendment changes only the treated window.
+
+- **Treated group (amended):** wallets whose first qualifying Tropa buy falls inside the buy window of GW0, GW1 or GW2: Tue Nov 24 00:00 ET to Fri Dec 11 16:00 ET (the whole of Season 1). The definition of a qualifying buy and the exclusions are unchanged.
+- **Baselines:** candidates for baseline (a) and baseline (b) are drawn with the same filters, from the gameweek window of each treated wallet's first buy instead of the GW0 window.
+- **Unchanged:** the outcome (held at D+7, 50% of the raw first buy), the matching rules (same token, size within a factor of 1.5, up to 3 controls, deterministic order), the statistic and its bootstrap seeds, the reporting rules, and the bar (lower 95% bound above 1.0×, on 100 or more treated wallets who bought).
+- **Why:** GW0 closed on Fri Nov 27, so a GW0-only group is fixed in size. Widening it to Season 1 lets the treated group grow with the season while keeping every other part of the method.
+- **When:** recorded on Dec 5 2026, before any club member's day 7 was scored.

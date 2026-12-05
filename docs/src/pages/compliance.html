@@ -1,4 +1,4 @@
-<!--meta {"slug":"compliance","nav":"Compliance and limits","title":"Compliance and limits","description":"What Tropa Club is not, where buying is unavailable, the limits of its data, the risks of stock tokens such as weekend gaps, corporate actions and issuer pauses, and how it handles privacy.","updated":"Nov 30 2026"}-->
+<!--meta {"slug":"compliance","nav":"Compliance and limits","title":"Compliance and limits","description":"What Tropa Club is not, where buying is unavailable, the limits of its data, the risks of stock tokens such as weekend gaps, corporate actions and issuer pauses, and how it handles privacy.","updated":"Dec 5 2026"}-->
 <p class="lede">This page lists what Tropa Club will not do, where it will not let you buy, what its numbers cannot tell you, and the risks of the tokens themselves. Read it before you put money in.</p>
 
 <h2 id="what-we-are-not">What Tropa Club is not</h2>
@@ -6,11 +6,12 @@
   <li><strong>Not investment advice.</strong> Nothing in the app or these docs tells you what to buy, sell or hold. No stock is picked, tipped or scored. The app does not know your situation.</li>
   <li><strong>Not a broker or a custodian.</strong> Tropa Club holds no money, no tokens and no keys. Every transaction is signed in your own wallet. No Tropa Club contract is in the path of your funds. See <a href="buying-and-safety.html#non-custodial">non-custodial, 0% fee</a>.</li>
   <li><strong>Not an issuer.</strong> The tokens are issued by Coinbase&rsquo;s onchain SPV. Tropa Club does not mint, redeem or guarantee them.</li>
-  <li><strong>Not affiliated with the companies named.</strong> Names such as &ldquo;the NVIDIA ground&rdquo; or &ldquo;the NVIDIA open club&rdquo; describe a token&rsquo;s holders or a club on Tropa Club. The companies have nothing to do with them.</li>
+  <li><strong>Not affiliated with the companies named.</strong> Names such as &ldquo;the NVIDIA ground&rdquo; or &ldquo;the NVIDIA open club&rdquo; describe a token&rsquo;s holders or a club on Tropa Club. The companies are not involved with them.</li>
+  <li><strong>Independent.</strong> Independent project built on Base; not affiliated with or endorsed by Base, Coinbase or any listed company. Not financial advice.</li>
 </ul>
 
 <h2 id="no-prizes">Nothing tied to returns</h2>
-<p>No prize, rebate, fee reduction, access or Caps depends on how well anyone&rsquo;s holdings did. {{fixtureRule}} Fixture points are bragging rights. Season 1 Caps count toward the planned $TROPA airdrop, and they are earned by turnout and holding, never by returns or by the amount bought. $TROPA is a planned token with no guarantee that it launches or has any value; its terms are on the <a href="season-1-airdrop.html#terms">Season 1 airdrop</a> page. The brand does not use odds, bets, jackpots, arrows or &ldquo;win&rdquo; language around money: a fixture is described as more or fewer of a club playing, and the points it takes. Every card and table that shows history says that past results don&rsquo;t predict future results and that nothing here is advice. See <a href="scoring-and-seasons.html#prizes">the rule</a>.</p>
+<p>No prize, rebate, fee reduction, access or Caps depends on how well anyone&rsquo;s holdings did. {{fixtureRule}} Fixture points are bragging rights. Season 1 Caps are leaderboard points for bragging rights, with no cash or token value, earned by turnout and holding, never by returns or by the amount bought; the rules are on the <a href="season-1-caps.html#rules">Season 1 Caps</a> page. The brand does not use odds, bets, jackpots, arrows or &ldquo;win&rdquo; language around money: a fixture is described as more or fewer of a club playing, and the points it takes. Every card and table that shows history says that past results don&rsquo;t predict future results and that nothing here is advice. See <a href="scoring-and-seasons.html#prizes">the rule</a>.</p>
 
 <h2 id="region">Region rule</h2>
 <callout kind="warn" title="Region rule">
@@ -29,14 +30,14 @@
   <li>A wallet is not a person, and we do not link wallets to owners.</li>
   <li>Values are spot DEX prices at the time of a snapshot, six hours old at worst, not what anyone paid.</li>
   <li>Tokens with no liquid pool are unpriced and have no real holders.</li>
-  <li>The airdrop-only (farmer) rule and the bot rule are heuristics. They can mislabel a wallet.</li>
+  <li>The giveaway-only (farmer) rule and the bot rule are heuristics, and a heuristic can mislabel a wallet.</li>
   <li>Returns on Matchday cards are time-weighted percentages on Tropa Club buys only. They are a status, not a performance record, and they are not tax or accounting advice.</li>
   <li>The cost-basis statement is labelled as an estimate: first in, first out, in US dollars, a record and not tax advice. It adjusts for splits and stock dividends. Tokens that were transferred in show &ldquo;basis unknown&rdquo;.</li>
   <li>Retention figures are descriptive, not causal. See <a href="retention-evidence.html">Retention evidence</a>.</li>
 </ul>
 
 <h2 id="token-risks">Risks of stock tokens</h2>
-<p>A stock token follows a share price, and it can lose value. It also has risks a share in a brokerage account does not.</p>
+<p>Stock tokens track a share price; holding one is separate from owning the share (no vote). A stock token can lose value. It also has risks a share in a brokerage account does not.</p>
 
 <h3 id="weekend-gaps">Weekend and after-hours gaps</h3>
 <p>Stock tokens trade on DEXs every hour of every day. The company&rsquo;s shares trade on weekdays during market hours. Price feeds for the tokens hold the last close on weekends and holidays. In between, the DEX price is the market&rsquo;s own guess and can sit above or below the frozen reference. On Sat Nov 21 2026 the gaps ranged from about 2% above the frozen NAV (net asset value: the last official share price) (MSTRc +1.98%, ANTc +1.83%) to about 1% below it (SNDKc &minus;0.96%). When the market reopens, the price can jump to meet the stock: across the weekends we measured, the reopen gap ran from &minus;5.4% to +2.6%. This is why the buy guard holds a buy when the pool has drifted too far from the last close.</p>

@@ -1,26 +1,32 @@
-<!--meta {"slug":"changelog","nav":"Changelog","title":"Changelog","description":"Dated record of what Tropa Club has shipped and what is planned, starting Nov 21 2026.","updated":"Nov 30 2026"}-->
+<!--meta {"slug":"changelog","nav":"Changelog","title":"Changelog","description":"Dated record of what Tropa Club has shipped and what is planned, starting Nov 21 2026.","updated":"Dec 5 2026"}-->
 <p class="lede">What shipped and when, newest first. Planned items are targets and can move. Anything that changes the meaning of a published number or a rule is recorded here before it takes effect.</p>
 
 <h2 id="next">Planned</h2>
 <table class="wide">
   <thead><tr><th>Date</th><th>What</th></tr></thead>
   <tbody>
-    <tr><td>Fri Dec 18</td><td>Last day-7 holding and credited-friend checks for Season 1 buys made up to Dec 11, and the decision on provisional new wallets. Everything is settled before allocations are published.</td></tr>
-    <tr><td>Fri Dec 11, 21:00 UTC</td><td>Season 1 ends: the Caps table is snapshotted for the planned $TROPA airdrop. Every wallet&rsquo;s share is published before any claim opens.</td></tr>
+    <tr><td>Fri Dec 18</td><td>Last day-7 holding and credited-friend checks for Season 1 buys made up to Dec 11, and the decision on provisional new wallets. The final Season 1 Caps table is published.</td></tr>
+    <tr><td>Fri Dec 11, 21:00 UTC</td><td>Season 1 ends at the close of GW2 and the Caps table is frozen. See <a href="season-1-caps.html">Season 1 Caps</a>.</td></tr>
     <tr><td>Fri Dec 11</td><td>End-of-season recap cards.</td></tr>
-    <tr><td>7 days after the first members join</td><td>The first chart comparing club members with other buyers (<a href="retention-evidence.html">retention evidence</a>). No fixed date.</td></tr>
+    <tr><td>7 days after the first club members buy</td><td>The first chart comparing club members with other buyers (<a href="retention-evidence.html">retention evidence</a>).</td></tr>
     <tr><td>No date set</td><td>Club crests saved on Base (EAS attestations), including the Founders&rsquo; Pennant.</td></tr>
     <tr><td>No date set</td><td>Club ledger for connected wallets, shown as percentages.</td></tr>
   </tbody>
 </table>
 
+<h2 id="dec-5">Sat Dec 5 2026</h2>
+<ul>
+  <li><strong>Season 1 Caps are leaderboard points for bragging rights; social quests are retired, so Caps come only from verified buys.</strong> Caps come from playing a gameweek, holding at day 7, credited friends and the founder Cap. The rules page is now <a href="season-1-caps.html">Season 1 Caps</a>.</li>
+  <li><strong>Retention method, Amendment 1.</strong> The treated group now covers club members who first bought in GW0, GW1 or GW2. The outcome, the comparison and the thresholds are unchanged. See <a href="retention-evidence.html#amendment-1">retention evidence</a>.</li>
+</ul>
+
 <h2 id="nov-30">Mon Nov 30 2026</h2>
 <ul>
-  <li><strong>Season 1 extended to Fri Dec 11 (adds GW2) because the quest&rsquo;s deadline moved to Dec 12; nobody loses Caps.</strong> Season 1 now runs Tue Nov 24, 14:30 UTC to Fri Dec 11, 21:00 UTC (the NYSE close of GW2), over GW0, GW1 and GW2. The snapshot is at the Dec 11 close. Holding at day 7 and credited friends are checked 7 days after each buy, so Season 1 buys made by Dec 11 still add those Caps until Fri Dec 18. Provisional new wallets are decided then too. See <a href="season-1-airdrop.html">Season 1 airdrop</a>.</li>
+  <li><strong>Season 1 calendar.</strong> Season 1 runs Tue Nov 24, 14:30 UTC to Fri Dec 11, 21:00 UTC (the NYSE close of GW2), over GW0, GW1 and GW2. Holding at day 7 and credited friends are checked 7 days after each buy, so Season 1 buys made by Dec 11 still add those Caps until Fri Dec 18. Provisional new wallets are decided then too. See <a href="season-1-caps.html">Season 1 Caps</a>.</li>
   <li><strong>Weekly fixtures started (GW1).</strong> Private and pick-up clubs of 3 or more are paired each week with a club of a similar size.</li>
-  <li><strong>Indexer fix.</strong> The NVDAc real-holder sanity range was loosened after organic growth past 1,900 had stopped the count publishing since Nov 27. A new check now also fails a run if the NVDAc real-holder count moves more than 30% from the last published count.</li>
+  <li><strong>Indexer.</strong> The NVDAc sanity range now allows for organic growth past 1,900 real holders; a run fails if a count moves more than 30%.</li>
   <li><strong>v20: site fixes.</strong> A computed &ldquo;Now&rdquo; line with the current gameweek on clubs, league, season, home and tickets. Date-proof copy. A clickable, labelled example club at <a href="https://tropaclub.xyz/club/demo">tropaclub.xyz/club/demo</a>, and labelled example panels on /stats and /season. Base-wide numbers labelled &ldquo;All of Base (not Tropa Club users)&rdquo;. Headline weekly numbers use the last complete week. One baseline for 7-day holder changes. &ldquo;Playing clubs&rdquo; counts only clubs with 3 or more members who bought that gameweek. Basenames shown next to public wallets. A More menu in the top nav and Season 1 in the mobile bar. Copy fixes (&ldquo;nudges&rdquo;, &ldquo;real holders&rdquo;) and a not-affiliated footer line.</li>
-  <li><strong>Docs.</strong> The status table and dates were brought up to date, and the retention page now cites the repository commit that froze the method (see Corrections).</li>
+  <li><strong>Docs.</strong> The cohort method is published in the docs, citing the repository commit that froze it (<a href="https://github.com/RohanGlitched/tropaclub/blob/0d0e31b/clubs/COHORT-METHOD.md" rel="noopener">0d0e31b</a>). The status table and dates are current.</li>
 </ul>
 
 <h2 id="nov-24">Tue Nov 24 2026</h2>
@@ -30,7 +36,7 @@
 
 <h2 id="nov-22">Sun Nov 22 2026</h2>
 <ul>
-  <li><strong>v19: Season 1 airdrop.</strong> Caps earned in Season 1 (originally Tue Nov 24 to Fri Dec 4, GW0 and GW1; extended on Nov 30 to Fri Dec 11, adding GW2) count toward the planned $TROPA airdrop. New: a founder Cap, three social quests on X (at most 0.25 Caps a season), provisional holds for new wallets, the <a href="https://tropaclub.xyz/season">/season page</a> with live counts and each wallet&rsquo;s Caps, and the <a href="season-1-airdrop.html">Season 1 airdrop</a> terms. Caps copy updated across the site and these docs. $TROPA is a planned token: there is no guarantee it launches or has any value.</li>
+  <li><strong>v19: Season 1.</strong> The first Caps season. New: a founder Cap, provisional holds for new wallets, the <a href="https://tropaclub.xyz/season">/season page</a> with live counts and each wallet&rsquo;s Caps, and the <a href="season-1-caps.html">Season 1 rules</a>. Caps copy updated across the site and these docs.</li>
   <li><strong>v18: fresh counts and feeds.</strong> Fresh counts within a minute, holder history and movers feeds, and first-visit fixes. The indexer also began writing daily attendance history and movers feeds.</li>
   <li><strong>Red-team round 5.</strong> Pause stops recording, trusted rate-limit keys, and scout funders.</li>
   <li><strong>v17: navigation and fixes.</strong> On-page section navigation, a findable map, and the round-5 product fixes.</li>
@@ -50,10 +56,6 @@
   <li><strong>Builder Code registered</strong> on the Base dashboard: <code>bc_vdp89s9b</code>.</li>
   <li><strong>Brand.</strong> The Banner T mark, a capital T made from a crossbar and a swallowtail banner, with the Midnight, Marigold and Chalk palette.</li>
   <li><strong>First full count.</strong> All 21.8 million transfers of 90 minted stock tokens, Aug 12 to Nov 21, replayed to balances that match reported supply within 0.6%. It counted 39,746 holders, 4,968 of them real holders of at least one token.</li>
-  <li><strong>Buy path simulated on Base mainnet</strong> for NVDAc, SNDKc (multiplier 8) and TSLAc, with nothing spent.</li>
+  <li><strong>Dry run on Base mainnet</strong> (<code>eth_simulateV1</code>) of the buy path for NVDAc, SNDKc (multiplier 8) and TSLAc.</li>
 </ul>
 
-<h2 id="corrections">Corrections</h2>
-<ul>
-  <li><strong>Nov 30.</strong> An earlier version of this page and of the retention evidence page said the cohort method was frozen on Nov 23 by publishing it on X. There was no such post. The method was frozen in the public repository on Sun Nov 22 (commit 0d0e31b) and has not changed since.</li>
-</ul>

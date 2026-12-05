@@ -57,17 +57,17 @@
 <div class="layout">
   <nav class="sidebar" id="sidebar" aria-label="Documentation">
     <div class="search" id="ms" role="search"><label class="search-field"><span class="sr-only" style="position:absolute;left:-9999px">Search the docs</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="ms-list" aria-autocomplete="list"><kbd aria-hidden="true">/</kbd></label><ul class="search-results" id="ms-list" role="listbox" aria-label="Search results" hidden></ul></div>
-    <div class="nav-group"><h2>Get started</h2><ul><li><a href="index.html">Overview</a></li></ul></div><div class="nav-group"><h2>Data</h2><ul><li><a href="the-ground.html">The Ground and Real Holders</a></li><li><a href="data-feed.html" aria-current="page">Public data feed</a></li></ul></div><div class="nav-group"><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-airdrop.html">Season 1 airdrop</a></li></ul></div><div class="nav-group"><h2>Evidence and partners</h2><ul><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="partners.html">For partners</a></li></ul></div><div class="nav-group"><h2>Policy and history</h2><ul><li><a href="compliance.html">Compliance and limits</a></li><li><a href="changelog.html">Changelog</a></li></ul></div><div class="nav-extra"><a href="https://tropaclub.xyz">tropaclub.xyz</a><a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz on X</a><a href="https://storage.googleapis.com/tropaclub-data/public/index.json" rel="noopener">index.json (live feed)</a></div>
+    <div class="nav-group"><h2>Get started</h2><ul><li><a href="index.html">Overview</a></li></ul></div><div class="nav-group"><h2>Data</h2><ul><li><a href="the-ground.html">The Ground and Real Holders</a></li><li><a href="data-feed.html" aria-current="page">Public data feed</a></li></ul></div><div class="nav-group"><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-caps.html">Season 1 Caps</a></li></ul></div><div class="nav-group"><h2>Evidence and partners</h2><ul><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="partners.html">For partners</a></li></ul></div><div class="nav-group"><h2>Policy and history</h2><ul><li><a href="compliance.html">Compliance and limits</a></li><li><a href="changelog.html">Changelog</a></li></ul></div><div class="nav-extra"><a href="https://tropaclub.xyz">tropaclub.xyz</a><a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz on X</a><a href="https://storage.googleapis.com/tropaclub-data/public/index.json" rel="noopener">index.json (live feed)</a></div>
   </nav>
   <main class="doc" id="main">
     <article class="article">
       <h1>Public data feed</h1>
       <p class="lede">Everything on the grounds and stock rankings is read from four kinds of static JSON file. They are public, need no key and are refreshed every six hours.</p>
-      <p class="page-meta">Updated Nov 30 2026</p>
+      <p class="page-meta">Updated Dec 5 2026</p>
       <nav class="toc-inline" aria-label="On this page"><h2>On this page</h2><ol><li class=""><a href="#urls">Base URL and files</a></li><li class=""><a href="#example">Example fetch</a></li><li class=""><a href="#caching">Caching and freshness</a></li><li class=""><a href="#schema">Schema</a></li><li class="sub"><a href="#index-fields">index.json fields</a></li><li class="sub"><a href="#seat-fields">tokens/&lt;symbol&gt;.json fields</a></li><li class="sub"><a href="#wallet-fields">wallets/&lt;2hex&gt;.json fields</a></li><li class="sub"><a href="#stats-fields">stats.json fields</a></li><li class="sub"><a href="#sample">Sample shapes</a></li><li class=""><a href="#stability">Versioning and stability</a></li><li class=""><a href="#licence">Licence</a></li></ol></nav>
       
-<div class="callout soon" role="note"><p class="callout-title">Status</p>
-<p>The files are published on a schedule. If a run has not finished, a URL below can return <code>404</code>. <code>index.json</code> carries the time of the last snapshot in <code>asOf</code>.</p>
+<div class="callout note" role="note"><p class="callout-title">Schedule</p>
+<p>The files are published every six hours. <code>index.json</code> carries the time of the last snapshot in <code>asOf</code>.</p>
 </div>
 
 <h2 id="urls">Base URL and files<a class="anchor" href="#urls" aria-label="Link to Base URL and files">#</a></h2>
@@ -104,7 +104,7 @@
   <li>Files are served with <code>Cache-Control: public, max-age=300</code>, so any cache may hold a file for up to five minutes.</li>
   <li>The indexer replaces the files every six hours (see <a href="the-ground.html#cadence">update cadence</a>). Poll no more often than that. Compare <code>asOf</code> and <code>block</code> in <code>index.json</code> to see whether anything changed.</li>
   <li>All four kinds of file in one run share the same <code>asOf</code>, except <code>wallets/</code> shards, which carry no timestamp of their own. Read <code>index.json</code> first if you need to know which snapshot a shard belongs to.</li>
-  <li>Browser requests from other origins depend on the storage service&rsquo;s cross-origin headers. If a browser blocks a request, fetch from a server instead. Cross-origin behaviour is not part of the feed&rsquo;s contract yet.</li>
+  <li>Browser requests from other origins depend on the storage service&rsquo;s cross-origin headers. If a browser blocks a request, fetch from a server instead. Cross-origin behaviour is outside the feed&rsquo;s contract.</li>
 </ul>
 
 <h2 id="schema">Schema<a class="anchor" href="#schema" aria-label="Link to Schema">#</a></h2>
@@ -120,7 +120,7 @@
   navUsd: <span class="tk-k">number</span> | <span class="tk-k">null</span>;     <span class="tk-c">// Coinbase API nav_price if present</span>
   multiplier: <span class="tk-k">number</span>;        <span class="tk-c">// ERC-8056 uiMultiplier</span>
   holdersTotal: <span class="tk-k">number</span>;      <span class="tk-c">// nonzero balances (all holders)</span>
-  realFans: <span class="tk-k">number</span>;          <span class="tk-c">// &gt;= $10, EOA/smart wallet, not airdrop-only (farmer): the real holders</span>
+  realFans: <span class="tk-k">number</span>;          <span class="tk-c">// &gt;= $10, EOA/smart wallet, not giveaway-only (farmer): the real holders</span>
   ghosts: { dust: <span class="tk-k">number</span>; farmerOnly: <span class="tk-k">number</span>; contracts: <span class="tk-k">number</span> };
   attendancePct: <span class="tk-k">number</span>;     <span class="tk-c">// realFans / holdersTotal * 100</span>
   top10SharePct: <span class="tk-k">number</span>;
@@ -324,13 +324,13 @@
     <div class="footer-cols">
       <div><h2>Tropa Club</h2><ul><li><a href="https://tropaclub.xyz">tropaclub.xyz</a></li><li><a href="https://tropaclub.xyz/attendance">Stock rankings</a></li><li><a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz on X</a></li></ul></div>
       <div><h2>Docs</h2><ul><li><a href="index.html">Overview</a></li><li><a href="the-ground.html">Grounds and real holders</a></li><li><a href="data-feed.html">Public data feed</a></li></ul></div>
-      <div><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-airdrop.html">Season 1 airdrop</a></li><li><a href="compliance.html">Compliance and limits</a></li></ul></div>
+      <div><h2>Product</h2><ul><li><a href="buying-and-safety.html">Buying and safety</a></li><li><a href="scoring-and-seasons.html">Scoring and seasons</a></li><li><a href="season-1-caps.html">Season 1 Caps</a></li><li><a href="compliance.html">Compliance and limits</a></li></ul></div>
       <div><h2>Work with us</h2><ul><li><a href="partners.html">For partners</a></li><li><a href="retention-evidence.html">Retention evidence</a></li><li><a href="https://x.com/tropaclubxyz" rel="noopener">DM @tropaclubxyz</a></li></ul></div>
     </div>
     <div class="footer-fine">
-      <p>Not investment advice. Stock tokens track the share price. They are not shares, carry no vote and give no claim on the company. Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders. Tropa Club is not affiliated with or endorsed by the companies.</p>
-      <p>Not affiliated with or endorsed by Base or Coinbase.</p>
-      <p>Buying, clubs and nudges aren't available to US persons or in sanctioned regions. Checking a wallet works everywhere. &copy; 2026 Tropa Club.</p>
+      <p>Stock tokens track a share price; holding one is separate from owning the share (no vote). Past performance does not predict future results. A ground such as the &ldquo;NVIDIA ground&rdquo; is a drawing of a token&rsquo;s holders.</p>
+      <p>Independent project built on Base; not affiliated with or endorsed by Base, Coinbase or any listed company. Not financial advice.</p>
+      <p>Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere. &copy; 2026 Tropa Club.</p>
     </div>
   </div>
 </footer>

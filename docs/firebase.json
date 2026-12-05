@@ -4,6 +4,11 @@
     "cleanUrls": true,
     "trailingSlash": false,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/for-partners", "destination": "/partners", "type": 301 },
+      { "source": "/season-1-airdrop", "destination": "/season-1-caps", "type": 301 },
+      { "source": "/season-1-airdrop.html", "destination": "/season-1-caps", "type": 301 }
+    ],
     "headers": [
       {
         "source": "**/*.@(woff|woff2)",

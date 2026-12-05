@@ -4,7 +4,7 @@
 
 Tropa Club is a free place to invest with friends. People start a club in a group chat, pick stocks together, and follow the club through weekly gameweeks, a league table and a Matchday card. The stocks are Coinbase B20 stock tokens on Base. Everyone buys from their own wallet, and Tropa Club never holds anyone's funds.
 
-Not affiliated with or endorsed by Base or Coinbase.
+Independent project built on Base; not affiliated with or endorsed by Base, Coinbase or any listed company. Not financial advice.
 
 - Site: https://tropaclub.xyz
 - Docs: https://docs.tropaclub.xyz
@@ -13,23 +13,64 @@ Not affiliated with or endorsed by Base or Coinbase.
 
 ## How it works
 
-1. **Indexer** (`indexer/`). Every 6 hours it counts every holder of each B20 stock token on Base, sorts real holders from dust, giveaway wallets, contracts and pools, and publishes the result as public JSON.
+1. **Indexer** (`indexer/`). Every 6 hours it counts every holder of every Coinbase stock token on Base (173 as of Dec 2 2026), sorts real holders from dust, giveaway wallets, contracts and pools, and publishes the result as public JSON.
 2. **The Ground** (`web/`). Each stock gets a ground: one seat per holder wallet, real fans lit up, and a matchday ticket for each wallet.
 3. **Clubs** (`clubs/`). Group-chat clubs with seats, weekly gameweeks, fixtures, the league, Matchday and payday streaks. State lives in Firestore.
-4. **Buying and attribution** (`buy/`). A buy goes through the KyberSwap router into Aerodrome Slipstream pools. Each transaction carries our Builder Code (`bc_vdp89s9b`) as an ERC-8021 data suffix. A buy only counts for a club once its receipt checks out:
+4. **Buying and attribution** (`buy/`). A buy goes through the KyberSwap router into Aerodrome Slipstream pools. Every buy carries Builder Code `bc_vdp89s9b` as an ERC-8021 data suffix.
+
+### Two price checks
+
+Every buy passes two separate price checks, one before the wallet signs and one after the fill:
+
+1. **Pre-sign price guard, 1.5%.** Before the wallet is asked to sign, the quote is compared with a reference price (a fresh Chainlink feed, else Coinbase's `nav_price`, else a 30-minute pool average). The swap's minimum output is set to the reference less 1.5%, in raw token units, so the swap reverts on-chain rather than fill worse than that. A quote already worse than the guard is never offered.
+2. **Post-fill check, 10% / 20%.** After the transaction confirms, the server reads the receipt and checks the price actually paid against the Chainlink mark at that block: within 10% in NYSE market hours, within 20% outside them (when the mark is the last close and pools drift). A buy only counts for a club when this and the rest of the receipt check out:
    - the pinned router logged a `Swapped` event for the wallet;
    - the payment went to the router side, and the stock came out of a verified Aerodrome pool;
-   - the fill was within 10% of the Chainlink mark in market hours, or 20% outside them;
    - the cost basis recorded is the higher of the mark and the fill, so a stale mark can never inflate a return.
+
+The buy flow was proven with a **dry run on Base mainnet** (`eth_simulateV1`, approve plus swap) for NVDAc, SNDKc and TSLAc: `cd buy && npm run test:live`.
 
 ## Season 1 and Caps
 
-Caps are points. They are earned only by a verified stock-token buy of $5 or more and holding it; they can't be bought directly or transferred. Credited friends, a founder Cap and a few small, capped social quests also earn Caps, and the social quests only count once the wallet has a verified buy.
+Caps are the Season 1 leaderboard points, for bragging rights, with no cash or token value. They are earned only by verified stock-token buys of $5 or more through Tropa Club: playing a gameweek, still holding at day 7, credited friends and a founder Cap. They can't be bought, sold or transferred.
 
-Season 1 runs Tue Nov 24 to Fri Dec 11 2026 (GW0 to GW2). Season 1 Caps count toward a planned $TROPA airdrop. $TROPA has not launched and may never launch or have any value. Nothing here is financial advice. Not for US persons or sanctioned regions.
+Season 1 runs Tue Nov 24 to Fri Dec 11 2026 (GW0, GW1 and GW2). The final table is published on Fri Dec 18, after the day-7 checks.
 
-- Live table and terms: https://tropaclub.xyz/season
-- Rules in full: https://docs.tropaclub.xyz/season-1-airdrop
+- Live table and rules: https://tropaclub.xyz/season
+- Rules in full: https://docs.tropaclub.xyz/season-1-caps
+
+Buying and clubs are offered outside the US and sanctioned regions; checking a wallet works everywhere.
+
+Stock tokens track a share price; holding one is separate from owning the share (no vote).
+
+## Built during Stocks Maxxing (Nov 21 onward)
+
+- **Nov 21:** specs and research: the idea, the Builder Code (`bc_vdp89s9b`), the brand, a full replay of every stock-token transfer on Base, and the buy path checked in a dry run on Base mainnet.
+- **Nov 22:** the first commit, `0d0e31b`, bundles the first night's build: The Ground, The Attendance, clubs, the buy engine, the indexer and the docs. The same day shipped grounds, the public index and feed, a ticket for every real holder, the cost-basis statement, verified buys only on a pinned router swap at the market price (v8, v9), smart-wallet attribution and the region gate (v10), red-team fixes, Scouts and Caps (v12), fixtures by turnout (v14), the kill switch and quote freshness (v16), navigation (v17), fresh counts within a minute and holder history (v18), and Season 1 (v19). The retention method was pre-registered in `clubs/COHORT-METHOD.md`.
+- **Nov 24:** buying and clubs opened at 14:30 UTC, in GW0.
+- **Nov 30:** GW1 fixtures between clubs of 3 or more; the Season 1 calendar to Fri Dec 11 (GW2); indexer sanity checks for organic growth; v20 (a "Now" line with the current gameweek, an example club, date-proof copy, Basenames, a More menu) and v20b.
+- **Dec 5:** Season 1 Caps as leaderboard points; retention method Amendment 1 (treated group GW0 to GW2).
+
+The full dated record is in the [changelog](https://docs.tropaclub.xyz/changelog).
+
+### Open-source dependencies
+
+| Package | Used for |
+|---|---|
+| [Next.js](https://nextjs.org) | The web app, its pages and API routes (`web/`). |
+| [React](https://react.dev) | The user interface. |
+| [viem](https://viem.sh) | Reading Base, building swap calls, checking receipts (`web/`, `buy/`, `clubs/`). |
+| [wagmi](https://wagmi.sh) | Wallet connection and sending calls from the browser. |
+| [TanStack Query](https://tanstack.com/query) | Request caching for wagmi. |
+| [ox](https://oxlib.sh) | Low-level Ethereum encoding, including the ERC-8021 suffix. |
+| [firebase-admin](https://github.com/firebase/firebase-admin-node) | Firestore, where club state lives. |
+| [@google-cloud/storage](https://github.com/googleapis/nodejs-storage) | Writing and reading the public JSON feed. |
+| [maxmind](https://github.com/runk/node-maxmind) | The country lookup behind the region gate. |
+| [sharp](https://sharp.pixelplumbing.com) | Share images for tickets. |
+| [tsx](https://tsx.is), [TypeScript](https://www.typescriptlang.org), [Vitest](https://vitest.dev) | Running the indexer, type checks and tests. |
+| [firebase-tools](https://github.com/firebase/firebase-tools) | The Firestore emulator for the clubs tests. |
+
+External services: KyberSwap's aggregator API for routes, Aerodrome Slipstream pools for fills, Chainlink price feeds for marks, and Base's public RPC.
 
 ## Repository layout
 

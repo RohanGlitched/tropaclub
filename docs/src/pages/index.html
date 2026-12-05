@@ -1,14 +1,14 @@
-<!--meta {"slug":"index","nav":"Overview","title":"Tropa Club documentation","description":"What Tropa Club does: it counts the real holders of every Coinbase stock token on Base, it runs free clubs, open since Tue Nov 24 2026, where friends each buy about $10 a week from their own wallets.","updated":"Nov 30 2026"}-->
+<!--meta {"slug":"index","nav":"Overview","title":"Tropa Club documentation","description":"What Tropa Club does: it counts the real holders of every Coinbase stock token on Base, it runs free clubs, open since Tue Nov 24 2026, where friends each buy about $10 a week from their own wallets.","updated":"Dec 5 2026"}-->
 <p class="lede">Tropa Club does two things. It counts who really holds each Coinbase stock token on Base, and it runs free clubs, open since Tue Nov 24, 14:30 UTC, where friends each buy about $10 of stock tokens a week from their own wallets, with the streaks and everyone&rsquo;s cost basis kept for them.</p>
 
 <p class="big-line">Real holders of every stock token. Clubs for your group chat.</p>
 
 <h2 id="what-it-is">What Tropa Club is</h2>
-<p>Tropa Club is a free app for friends who each want to buy stock tokens from their own wallets, and keep each other going, without a brokerage in the middle. A club is a group chat&rsquo;s worth of people who each buy about $10 of stock tokens a week, every purchase signed from the member&rsquo;s own wallet. There is no shared pot. Tropa Club never holds the money. It finds the route, checks the price against a guard, tags the transaction with a Builder Code so Base can count it, and records who bought. It charges no fee.</p>
+<p>Tropa Club covers every Coinbase stock token on Base (173 as of Dec 2 2026). It is a free app for friends who each want to buy stock tokens from their own wallets, and keep each other going, without a brokerage in the middle. A club is a group chat&rsquo;s worth of people who each buy about $10 of stock tokens a week, every purchase signed from the member&rsquo;s own wallet. There is no shared pot. Tropa Club never holds the money. It finds the route, checks the price against a guard, tags the transaction with a Builder Code so Base can count it, and records who bought. It charges no fee.</p>
 <p>The name is everyday speech in Brazil, Mexico and the Philippines: &ldquo;join my tropa&rdquo; means &ldquo;join my crew&rdquo;. Some words in the product come from football. The <a href="#glossary">glossary</a> below says what each one means.</p>
 
 <callout title="What a stock token is">
-<p>A stock token tracks the price of a share. You do not own the share: there is no vote and no claim on the company. Coinbase&rsquo;s tokens are issued on Base by a Coinbase special-purpose company (an SPV, a company set up only to issue and back them) and are described as an onchain certificate that provides economic exposure. Tropa Club calls them &ldquo;stock tokens&rdquo; everywhere and never &ldquo;shares&rdquo;. See <a href="buying-and-safety.html#what-you-hold">what you hold</a>.</p>
+<p>Stock tokens track a share price; holding one is separate from owning the share (no vote). Coinbase&rsquo;s tokens are issued on Base by a Coinbase special-purpose company (an SPV, a company set up only to issue and back them) and are described as an onchain certificate that provides economic exposure. Tropa Club calls them &ldquo;stock tokens&rdquo; everywhere and never &ldquo;shares&rdquo;. See <a href="buying-and-safety.html#what-you-hold">what you hold</a>.</p>
 </callout>
 
 <h2 id="how-it-works">How it works</h2>
@@ -36,11 +36,11 @@
 <table>
   <thead><tr><th>Term</th><th>What it means</th></tr></thead>
   <tbody>
-    <tr><td><strong>Stock token</strong></td><td>A Coinbase token on Base that tracks a share price, like NVIDIA&rsquo;s. It is not the share and gives no vote.</td></tr>
+    <tr><td><strong>Stock token</strong></td><td>A Coinbase token on Base that tracks a share price, like the NVIDIA stock token (NVDAc). It is not the share and gives no vote.</td></tr>
     <tr><td><strong>Ground</strong></td><td>A drawing of one stock token&rsquo;s holders as a football stadium, such as the NVIDIA ground. Every holder wallet is one seat.</td></tr>
     <tr><td><strong>Holders</strong></td><td>All wallets holding any amount of a token. It is the number a block explorer calls &ldquo;holders&rdquo;.</td></tr>
     <tr><td><strong>Real holder</strong></td><td>A wallet that holds ${{realFanUsd}} or more of the token, bought it itself, and belongs to a person, not a contract.</td></tr>
-    <tr><td><strong>Ghost seat</strong></td><td>A holder that is not a real holder: under ${{realFanUsd}} (dust), airdrop-only (farmer), or a contract.</td></tr>
+    <tr><td><strong>Ghost seat</strong></td><td>A holder that is not a real holder: under ${{realFanUsd}} (dust), giveaway-only (farmer), or a contract.</td></tr>
     <tr><td><strong>Attendance</strong></td><td>Real holders divided by all holders, as a percent.</td></tr>
     <tr><td><strong>Ticket</strong></td><td>A shareable card showing a real holder&rsquo;s rank and best stat for one token. No dollar amounts, and not an NFT.</td></tr>
     <tr><td><strong>Club</strong></td><td>A group of friends who each buy about ${{habitUsd}} of stock tokens a week from their own wallets. No shared pot.</td></tr>
@@ -49,14 +49,14 @@
     <tr><td><strong>Played / Bench</strong></td><td>Played: you bought ${{playUsd}} or more through Tropa Club that gameweek. Bench: club members who have not bought yet this gameweek.</td></tr>
     <tr><td><strong>Matchday card</strong></td><td>Your club&rsquo;s weekly card: who bought, who hasn&rsquo;t, and turnout.</td></tr>
     <tr><td><strong>Fixture</strong></td><td>Your club is paired each week with a club of a similar size. {{fixtureShort}} Bragging rights only.</td></tr>
-    <tr><td><strong>Caps (season points)</strong></td><td>Points you earn for buying and holding each week and for friends who count. {{caps.copy}} <a href="https://tropaclub.xyz/season#terms">See the terms.</a></td></tr>
+    <tr><td><strong>Caps (season points)</strong></td><td>Points you earn for buying and holding each week and for friends who count. {{caps.copy}} <a href="https://tropaclub.xyz/season#rules">See the rules.</a></td></tr>
     <tr><td><strong>Scouts</strong></td><td>Members who refer friends. A credit needs the friend&rsquo;s first buy through Tropa Club to be still held at ${{scouts.holdUsd}} or more on day 7, and earns the scout {{caps.scout:2}} Caps.</td></tr>
-    <tr><td><strong>Season 1</strong></td><td>The first Caps season, {{season1.startAt|utc}} to {{season1.endAt|utc}}. Its Caps count toward the planned $TROPA airdrop, which may never launch. See <a href="season-1-airdrop.html">Season 1 airdrop</a>.</td></tr>
+    <tr><td><strong>Season 1</strong></td><td>The first Caps season, {{season1.startAt|utc}} to {{season1.endAt|utc}} (GW0, GW1 and GW2). Its Caps rank the Season 1 leaderboard. See <a href="season-1-caps.html">Season 1 Caps</a>.</td></tr>
   </tbody>
 </table>
 
 <h2 id="status">What is live and what is planned</h2>
-<p>The read-only side of Tropa Club went live first, on Sun Nov 22. Clubs and buying opened on Tue Nov 24, 14:30 UTC, in gameweek zero (GW0), the practice week, and weekly fixtures started on Mon Nov 30. Items marked Planned are not live yet. A date is shown only where one is set.</p>
+<p>The read-only side of Tropa Club went live first, on Sun Nov 22. Clubs and buying opened on Tue Nov 24, 14:30 UTC, in gameweek zero (GW0), the practice week, and weekly fixtures started on Mon Nov 30. Items marked Planned are on the roadmap, with a date where one is set.</p>
 <table>
   <thead><tr><th>When</th><th>What</th><th>Status</th></tr></thead>
   <tbody>
@@ -66,8 +66,8 @@
     <tr><td>Mon Nov 30 (GW1)</td><td>Weekly fixtures between private and pick-up clubs of 3 or more</td><td><span class="tag tag-live">Live</span></td></tr>
     <tr><td>No date set</td><td>Club ledger for connected wallets, shown as percentages</td><td><span class="tag tag-soon">Planned</span></td></tr>
     <tr><td>No date set</td><td>Club crests saved on Base, including the Founders&rsquo; Pennant</td><td><span class="tag tag-soon">Planned</span></td></tr>
-    <tr><td>7 days after the first members join</td><td>The first chart comparing club members with other buyers (<a href="retention-evidence.html">retention evidence</a>)</td><td><span class="tag tag-soon">Planned</span></td></tr>
-    <tr><td>Fri Dec 11, 21:00 UTC</td><td>Season 1 ends: the Caps snapshot for the planned $TROPA airdrop (<a href="season-1-airdrop.html">terms</a>)</td><td><span class="tag tag-soon">Planned</span></td></tr>
+    <tr><td>7 days after the first club members buy</td><td>The first chart comparing club members with other buyers (<a href="retention-evidence.html">retention evidence</a>)</td><td><span class="tag tag-soon">Planned</span></td></tr>
+    <tr><td>Fri Dec 11, 21:00 UTC</td><td>Season 1 ends and the Caps table is frozen; the final table is published Fri Dec 18 (<a href="season-1-caps.html">Season 1 Caps</a>)</td><td><span class="tag tag-soon">Planned</span></td></tr>
     <tr><td>Fri Dec 11</td><td>End-of-season recap cards</td><td><span class="tag tag-soon">Planned</span></td></tr>
   </tbody>
 </table>
@@ -86,7 +86,7 @@
 <ul>
   <li>How we tell real holders from ghost wallets: <a href="the-ground.html">The Ground and the Real Holders method</a>.</li>
   <li>Building on the data: <a href="data-feed.html">Public data feed</a>.</li>
-  <li>Evidence that clubs help people hold: <a href="retention-evidence.html">Retention evidence</a>.</li>
+  <li>Evidence on whether clubs help people hold, published as it comes in: <a href="retention-evidence.html">Retention evidence</a>.</li>
   <li>Running a pilot with us: <a href="partners.html">For partners</a>.</li>
   <li>Questions and corrections: DM <a href="https://x.com/tropaclubxyz" rel="noopener">@tropaclubxyz</a> on X.</li>
 </ul>

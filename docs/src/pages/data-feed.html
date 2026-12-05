@@ -1,8 +1,8 @@
-<!--meta {"slug":"data-feed","nav":"Public data feed","title":"Public data feed","description":"The free JSON files behind the grounds and stock rankings: URLs, full schema with field descriptions, caching, an example fetch and the licence.","updated":"Nov 30 2026"}-->
+<!--meta {"slug":"data-feed","nav":"Public data feed","title":"Public data feed","description":"The free JSON files behind the grounds and stock rankings: URLs, full schema with field descriptions, caching, an example fetch and the licence.","updated":"Dec 5 2026"}-->
 <p class="lede">Everything on the grounds and stock rankings is read from four kinds of static JSON file. They are public, need no key and are refreshed every six hours.</p>
 
-<callout kind="soon" title="Status">
-<p>The files are published on a schedule. If a run has not finished, a URL below can return <code>404</code>. <code>index.json</code> carries the time of the last snapshot in <code>asOf</code>.</p>
+<callout kind="note" title="Schedule">
+<p>The files are published every six hours. <code>index.json</code> carries the time of the last snapshot in <code>asOf</code>.</p>
 </callout>
 
 <h2 id="urls">Base URL and files</h2>
@@ -39,7 +39,7 @@ async function lookup(address: string) {
   <li>Files are served with <code>Cache-Control: public, max-age=300</code>, so any cache may hold a file for up to five minutes.</li>
   <li>The indexer replaces the files every six hours (see <a href="the-ground.html#cadence">update cadence</a>). Poll no more often than that. Compare <code>asOf</code> and <code>block</code> in <code>index.json</code> to see whether anything changed.</li>
   <li>All four kinds of file in one run share the same <code>asOf</code>, except <code>wallets/</code> shards, which carry no timestamp of their own. Read <code>index.json</code> first if you need to know which snapshot a shard belongs to.</li>
-  <li>Browser requests from other origins depend on the storage service&rsquo;s cross-origin headers. If a browser blocks a request, fetch from a server instead. Cross-origin behaviour is not part of the feed&rsquo;s contract yet.</li>
+  <li>Browser requests from other origins depend on the storage service&rsquo;s cross-origin headers. If a browser blocks a request, fetch from a server instead. Cross-origin behaviour is outside the feed&rsquo;s contract.</li>
 </ul>
 
 <h2 id="schema">Schema</h2>
@@ -55,7 +55,7 @@ export interface TokenSummary {
   navUsd: number | null;     // Coinbase API nav_price if present
   multiplier: number;        // ERC-8056 uiMultiplier
   holdersTotal: number;      // nonzero balances (all holders)
-  realFans: number;          // >= $10, EOA/smart wallet, not airdrop-only (farmer): the real holders
+  realFans: number;          // >= $10, EOA/smart wallet, not giveaway-only (farmer): the real holders
   ghosts: { dust: number; farmerOnly: number; contracts: number };
   attendancePct: number;     // realFans / holdersTotal * 100
   top10SharePct: number;
