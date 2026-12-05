@@ -51,7 +51,14 @@ export class StaticPriceSource implements PriceSource {
   }
 }
 
-/** Marks captured into Firestore (`marks`) at every matchday close and at every recorded buy. */
+/** Prefix StoreMarkSource puts on what it reads back. A mark with it is a copy, never an observation. */
+export const STORED = 'stored:';
+export const isStoredCopy = (source: string) => source.startsWith(STORED);
+
+/**
+ * Marks captured into Firestore (`marks`) at every matchday close. Reads only: what it returns is
+ * labelled `stored:<original source>`, and captureMarks never writes such a mark back.
+ */
 export class StoreMarkSource implements PriceSource {
   private cache = new Map<string, { at: number; rows: MarkDoc[] }>();
   constructor(
@@ -63,8 +70,10 @@ export class StoreMarkSource implements PriceSource {
     const k = token.toLowerCase();
     let c = this.cache.get(k);
     if (!c || Date.now() - c.at > this.cacheMs) {
-      // marks written from single buys (older versions did this) are never trusted
-      const rows = (await this.store.query<MarkDoc>(COL.marks, { where: [['token', '==', k]] })).filter((r) => r.source !== 'buy');
+      // marks written from single buys (older versions did this) are never trusted, and neither are
+      // copies of an earlier stored mark (older cut captures did this): a copy carries the new cut's
+      // time but an old price, so it would keep a mark alive past maxAgeSec forever
+      const rows = (await this.store.query<MarkDoc>(COL.marks, { where: [['token', '==', k]] })).filter((r) => r.source !== 'buy' && !isStoredCopy(r.source));
       rows.sort((a, b) => a.t - b.t);
       c = { at: Date.now(), rows };
       this.cache.set(k, c);
@@ -72,7 +81,7 @@ export class StoreMarkSource implements PriceSource {
     let hit: MarkDoc | null = null;
     for (const r of c.rows) if (r.t <= t) hit = r;
     if (!hit || t - hit.t > this.maxAgeSec) return null;
-    return { usd: hit.usd, at: hit.t, source: `stored:${hit.source}` };
+    return { usd: hit.usd, at: hit.t, source: `${STORED}${hit.source}` };
   }
   invalidate() {
     this.cache.clear();
@@ -133,38 +142,39 @@ export class ChainlinkHistorySource implements PriceSource {
 }
 
 /**
- * Indexer files: current DEX price from public index.json (for t within `liveWindowSec` of now) and
- * optional daily average prices (indexer state `dailyPx`: token -> unix day -> USD per token).
+ * Indexer files: the DEX price from public index.json, as of its `asOf`, for a t within
+ * `liveWindowSec` of that asOf (an index.json days old is never "now"), and optional daily average
+ * prices (indexer state `dailyPx`: token -> unix day -> USD per token).
  */
 export class IndexerPriceSource implements PriceSource {
-  private index: { at: number; prices: Map<string, number> } | null = null;
+  private index: { fetchedAt: number; asOf: number | null; prices: Map<string, number> } | null = null;
   constructor(
     private opts: {
       indexUrl?: string;
       dailyPx?: Record<string, Record<number, number>>;
       liveWindowSec?: number;
       fetchImpl?: typeof fetch;
-      now?: () => number;
     } = {},
   ) {}
-  private async live(): Promise<Map<string, number>> {
-    if (this.index && Date.now() - this.index.at < 5 * 60_000) return this.index.prices;
+  private async live(): Promise<{ asOf: number | null; prices: Map<string, number> }> {
+    if (this.index && Date.now() - this.index.fetchedAt < 5 * 60_000) return this.index;
     const url = this.opts.indexUrl ?? `${process.env.DATA_BASE_URL ?? 'https://storage.googleapis.com/tropaclub-data/public'}/index.json`;
     const res = await (this.opts.fetchImpl ?? fetch)(url);
     if (!res.ok) throw new Error(`index.json ${res.status}`);
-    const j = (await res.json()) as { tokens: { address: string; priceUsd: number | null }[] };
+    const j = (await res.json()) as { asOf?: string; tokens: { address: string; priceUsd: number | null }[] };
     const prices = new Map<string, number>();
     for (const t of j.tokens) if (t.priceUsd) prices.set(t.address.toLowerCase(), t.priceUsd);
-    this.index = { at: Date.now(), prices };
-    return prices;
+    const ms = typeof j.asOf === 'string' ? Date.parse(j.asOf) : NaN;
+    this.index = { fetchedAt: Date.now(), asOf: Number.isFinite(ms) ? Math.floor(ms / 1000) : null, prices };
+    return this.index;
   }
   async markAt(token: string, t: number): Promise<PriceMark | null> {
     const k = token.toLowerCase();
-    const now = (this.opts.now ?? (() => Math.floor(Date.now() / 1000)))();
-    if (t >= now - (this.opts.liveWindowSec ?? 2 * HOUR)) {
-      const p = await this.live().catch(() => null);
-      const v = p?.get(k);
-      if (v) return { usd: v, at: now, source: 'indexer:dex' };
+    const idx = await this.live().catch(() => null);
+    // no asOf: the price's time is unknown, so it is not a mark at any t
+    if (idx?.asOf != null && Math.abs(t - idx.asOf) <= (this.opts.liveWindowSec ?? 2 * HOUR)) {
+      const v = idx.prices.get(k);
+      if (v) return { usd: v, at: idx.asOf, source: 'indexer:dex' };
     }
     const days = this.opts.dailyPx?.[k];
     if (days) {
@@ -176,7 +186,7 @@ export class IndexerPriceSource implements PriceSource {
 }
 
 export class CompositePriceSource implements PriceSource {
-  constructor(private sources: PriceSource[]) {}
+  constructor(readonly sources: PriceSource[]) {}
   async markAt(token: string, t: number): Promise<PriceMark | null> {
     for (const s of this.sources) {
       const m = await s.markAt(token, t).catch(() => null);
@@ -186,12 +196,32 @@ export class CompositePriceSource implements PriceSource {
   }
 }
 
-/** Cron helper: capture a mark per token at a cut (called after every matchday close). */
+/**
+ * The same source with every stored-mark reader taken out (composites included), for capturing: a cut
+ * mark must be observed at that cut (Chainlink, or an index.json fresh at the cut), never copied from
+ * an earlier stored mark.
+ */
+export function withoutStored(source: PriceSource): PriceSource | null {
+  if (source instanceof StoreMarkSource) return null;
+  if (source instanceof CompositePriceSource) {
+    const rest = source.sources.map(withoutStored).filter((s): s is PriceSource => s != null);
+    return rest.length ? new CompositePriceSource(rest) : null;
+  }
+  return source;
+}
+
+/**
+ * Cron helper: capture a mark per token at a cut (called after every matchday close). Stored marks
+ * are never a source, and a token with no fresh price at t gets no mark (readers then fall back to
+ * the last real one, until it is older than their max age).
+ */
 export async function captureMarks(store: DocStore, source: PriceSource, tokens: string[], t: number): Promise<MarkDoc[]> {
   const out: MarkDoc[] = [];
+  const fresh = withoutStored(source);
+  if (!fresh) return out;
   for (const token of tokens) {
-    const m = await source.markAt(token, t);
-    if (!m) continue;
+    const m = await fresh.markAt(token, t).catch(() => null);
+    if (!m || !Number.isFinite(m.usd) || !(m.usd > 0) || isStoredCopy(m.source)) continue;
     const doc: MarkDoc = { id: `${token.toLowerCase()}_${t}`, token: token.toLowerCase(), t, usd: m.usd, source: m.source };
     await store.set(COL.marks, doc.id, doc);
     out.push(doc);

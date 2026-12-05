@@ -26,6 +26,7 @@ import { type ClubsContext, need } from './context';
 import { gameweekForBuy } from './calendar';
 import { buyGate } from './geo';
 import { isExcluded, loadLedger } from './ledger';
+import { isStoredCopy } from './prices';
 import { WASH_WINDOW_SEC, washBuys } from './lots';
 import { parseTransfers, receiptOk } from './chain/receipt';
 import { fillCheck, poolCandidates, routerSwaps, verifyRouterBuy } from './chain/swap';
@@ -154,7 +155,7 @@ async function retryLater(ctx: ClubsContext, txHash: string, wallet: string, clu
  */
 async function fallbackMark(ctx: ClubsContext, token: string, t: number): Promise<{ usd: number; source: string } | null> {
   const ms = await ctx.store.query<MarkDoc>(COL.marks, { where: [['token', '==', token]] }).catch(() => [] as MarkDoc[]);
-  const next = ms.filter((m) => m.source !== 'buy' && m.t >= t && m.t - t <= 86_400 && m.usd > 0).sort((a, b) => a.t - b.t)[0];
+  const next = ms.filter((m) => m.source !== 'buy' && !isStoredCopy(m.source) && m.t >= t && m.t - t <= 86_400 && m.usd > 0).sort((a, b) => a.t - b.t)[0];
   return next ? { usd: next.usd, source: `${next.source} (next mark)` } : null;
 }
 

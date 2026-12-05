@@ -140,13 +140,17 @@ export function createClubsService(deps: ClubsDeps) {
     });
   }
 
-  /** Cron at each close: store the mark of every token a member holds through Tropa (feeds the scorer). */
+  /**
+   * Cron at each close: store the mark of every token a member holds through Tropa (feeds the scorer).
+   * Only fresh prices are written (Chainlink, or index.json fresh at the cut): captureMarks drops the
+   * stored-mark reader from the source, so a token with no fresh price gets no mark at this cut.
+   */
   async function captureCutMarks(at = ctx.now(), source?: PriceSource): Promise<number> {
     const gw = currentGameweek(at) ?? SEASON[0]!;
     const day = latestMatchdayCut(gw, at);
     const t = day?.closeAt ?? at;
     // every known token, not only those already bought: a token with no Chainlink feed then has a
-    // stored mark from each close, which buys checked later fall back to
+    // stored mark from each close where the indexer was fresh, which buys checked later fall back to
     const tokens = [...new Set([...ctx.config.tokens.keys(), ...(await ctx.store.query<BuyDoc>(COL.buys)).map((b) => b.token)])];
     return (await captureMarks(ctx.store, source ?? need(ctx.prices, 'price source'), tokens, t)).length;
   }
@@ -251,7 +255,8 @@ export async function loadTokenMap(indexUrl?: string, fetchImpl: typeof fetch = 
 
 /**
  * Production wiring (Cloud Run): Firestore default DB, Base RPC (BASE_RPC_URL first), marks
- * (Chainlink rounds -> stored marks -> indexer DEX price), Etherscan history/funding if
+ * (Chainlink rounds -> stored marks -> indexer DEX price as of index.json asOf; cut captures skip
+ * stored marks), Etherscan history/funding if
  * ETHERSCAN_API_KEY is set, else RPC history.
  */
 export async function createProductionClubs(opts: { indexUrl?: string } = {}): Promise<ClubsService> {
