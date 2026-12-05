@@ -7,6 +7,7 @@ import { loadApiTokens, loadPairs, poolSet, dexPrices, referencePrices, loadDail
 import { loadState, saveLocal, mirrorState, readStateFile, type State } from './state.ts';
 import { buildHistory, writeHistory, buildCorporateActions, historyWallets, historyCounterparties } from './history.ts';
 import { updateChainlink, updatePoolAndRef, makeMarker, CHAINLINK_FEEDS } from './marks.ts';
+import { pickLiveMark, type Observation } from './livemark.ts';
 import { compactBuckets, type ReplayCtx } from './replay.ts';
 import { headBlock, rpcStats } from './rpc.ts';
 import { replayRange, makeTs, el, fetchRange, blockAtOrBefore } from './window.ts';
@@ -109,15 +110,16 @@ async function main() {
 
   // pools + prices
   const pairs = await loadPairs(minted.map((t) => t.address));
+  const pairsAt = Math.floor(Date.now() / 1000); // DEX prices are as of this read
   const pools = poolSet(pairs);
   for (const p of s.pools) pools.add(p);
   s.pools = [...pools];
   const mintedSet = new Set(minted.map((t) => t.address));
   const dex = dexPrices(pairs);
   const prices = new Map<string, PriceInfo>();
-  for (const t of minted) { const d = dex.get(t.address); if (d) prices.set(t.address, { price: d.price, source: 'dex' }); }
+  for (const t of minted) { const d = dex.get(t.address); if (d) prices.set(t.address, { price: d.price, source: 'dex', at: pairsAt }); }
   const refs = await referencePrices(minted.filter((t) => !prices.has(t.address)));
-  for (const [a, px] of refs) prices.set(a, { price: px, source: 'reference' });
+  for (const [a, r] of refs) prices.set(a, { price: r.price, source: 'reference', at: r.at });
   console.log(`[${el()}] pools ${pools.size}, DEX-priced ${[...prices.values()].filter((p) => p.source === 'dex').length}, reference-priced ${refs.size}, unpriced ${minted.length - prices.size}`);
 
   const rawHead = await headBlock();
@@ -253,6 +255,26 @@ async function main() {
   const liveDex = new Map([...prices].filter(([, p]) => p.source === 'dex' && p.price).map(([a, p]) => [a, p.price!]));
   await updatePoolAndRef(s, minted, dex, markStart, liveDex);
   const marker = makeMarker(s, meta, corpFile.tokens.flatMap((t) => t.multiplierEvents));
+  // index.json marks: what buys are checked against, each with its own source and observation time
+  const nowTs = Math.floor(Date.now() / 1000);
+  const markCount: Record<string, number> = {};
+  for (const tk of out.index.tokens) {
+    const a = tk.address.toLowerCase();
+    let chainlink: Observation | null = null;
+    const cl = CHAINLINK_FEEDS[a] ? s.cl[a] : undefined;
+    if (cl) for (const d of Object.keys(cl).map(Number).sort((x, y) => y - x)) { const [ans, upd] = cl[d]; if (ans > 0 && upd > 0) { chainlink = { usd: ans, at: upd }; break; } }
+    const m = meta.get(a), pi = prices.get(a), ref = refs.get(a);
+    const at = (x: number | null | undefined) => x ?? NaN;
+    tk.mark = pickLiveMark({
+      chainlink,
+      nav: m?.navUsd ? { usd: m.navUsd, at: at(m.navAt) } : null,
+      dex: pi?.source === 'dex' && pi.price ? { usd: pi.price, at: at(pi.at) } : null,
+      reference: ref?.via === 'yahoo' ? { usd: ref.price, at: at(ref.at) } : null,
+    }, nowTs);
+    const k = tk.mark ? tk.mark.source + (tk.mark.stale ? ' (stale)' : '') : 'none';
+    markCount[k] = (markCount[k] || 0) + 1;
+  }
+  console.log(`[${el()}] index.json marks: ${Object.entries(markCount).map(([k, v]) => `${k} ${v}`).join(', ')}`);
   const tAtt = Date.now();
   const committed = att.commit(s.att, marker);
   pruneHourly(s.att, s.cursorTs);

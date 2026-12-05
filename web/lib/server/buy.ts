@@ -16,7 +16,7 @@ import {
   isBuyable,
   type BuyableResult,
 } from '@tropaclub/buy';
-import { fillDeviation, inRegularSession, maxFillDeviation } from '@tropaclub/clubs';
+import { fillDeviation, inRegularSession, maxFillDeviation, preferMark, type PriceMark } from '@tropaclub/clubs';
 import { baseClient, within } from './chain';
 import { getClubs } from './clubs';
 import { getIndex } from './data';
@@ -109,10 +109,18 @@ export interface QuoteOk {
   pricePerShareUsd: number;
   paying: string; // "10 USDC" / "0.00321 ETH"
   markSource: 'chainlink' | 'nav' | 'twap';
+  /** What the price checks were measured against, with each price's own time (unix s). */
+  priceCheck: PriceCheck;
   referencePrice: boolean;
   reopenGapRisk: boolean;
   venues: string[];
   expiresAt: number; // ms
+}
+export interface PriceCheck {
+  /** The 1.5% guard's mark: live Chainlink, Coinbase NAV, or the 30-minute pool average. */
+  guard: { source: 'chainlink' | 'nav' | 'twap'; usd: number; at: number };
+  /** The mark the club count check used (Chainlink where there is a feed, else the freshest fresh mark). */
+  club: { source: string; usd: number; at: number } | null;
 }
 export interface QuoteHold {
   ok: false;
@@ -121,6 +129,8 @@ export interface QuoteHold {
   retry: boolean;
   /** The wallet does not hold enough of what it pays with: the sheet shows how to add funds. */
   needsFunds?: Pay;
+  /** Present when the price checks passed and only the funds are short. */
+  priceCheck?: PriceCheck;
 }
 
 const hold = (message: string, retry = true): QuoteHold => ({ ok: false, message, retry });
@@ -139,7 +149,7 @@ export function quoteBuy(p: { token: string; pay: Pay; usd: number; taker: strin
 
 function friendly(e: unknown): string {
   if (e instanceof GuardError) {
-    if (e.code === 'NO_MARK') return 'There is no reference price for this stock right now, so buys are on hold.';
+    if (e.code === 'NO_MARK') return 'Price check unavailable for this token right now; try again shortly.';
     if (e.code === 'QUOTE_BELOW_GUARD') return 'The best price on offer is outside the 1.5% guard right now. Try again in a minute.';
     return 'The price check did not pass, so the buy is on hold.';
   }
@@ -155,13 +165,21 @@ function friendly(e: unknown): string {
  * 20% outside them), run on the quote before anything is signed: the quoted amount and the minimum
  * the router enforces must both pass, at the stricter limit of now and two minutes from now. Returns
  * the sentence to show when the buy would not count, or null.
- * Without a mark nothing is refused here: recordBuy keeps such a buy and the sweep checks it later.
+ * The mark is the one recordBuy will use: Chainlink where the token has a feed, else the freshest of
+ * the price sources' mark (never a stale one) and `live`, the mark this quote's 1.5% guard was
+ * measured against (stored on the quote, so recordBuy finds it). Without any mark nothing is signed.
  */
-export async function clubCountCheck(token: string, usd: number, outs: bigint[], nowSec = Math.floor(Date.now() / 1000)): Promise<string | null> {
+export async function clubCountCheck(
+  token: string,
+  usd: number,
+  outs: bigint[],
+  nowSec = Math.floor(Date.now() / 1000),
+  live?: PriceMark | null,
+): Promise<{ hold: string | null; mark: PriceMark | null }> {
   const prices = (await getClubs().catch(() => null))?.ctx.prices;
-  if (!prices) return null;
-  const mark = await within(prices.markAt(token.toLowerCase(), nowSec), 8000, 'market price').catch(() => null);
-  if (!mark || !(mark.usd > 0)) return null;
+  const stored = prices ? await within(prices.markAt(token.toLowerCase(), nowSec), 8000, 'market price').catch(() => null) : null;
+  const mark = preferMark(stored, live);
+  if (!mark) return { hold: 'Price check unavailable for this token right now; try again shortly.', mark: null };
   const limit = Math.min(maxFillDeviation(nowSec), maxFillDeviation(nowSec + 120));
   let worst = 0;
   for (const raw of outs) {
@@ -170,9 +188,9 @@ export async function clubCountCheck(token: string, usd: number, outs: bigint[],
     const off = fillDeviation(usd / (Number(raw) / 1e8), mark.usd);
     if (Math.abs(off) > Math.abs(worst)) worst = off;
   }
-  if (Math.abs(worst) <= limit) return null;
+  if (Math.abs(worst) <= limit) return { hold: null, mark };
   const pct = Math.round(Math.abs(worst) * 100);
-  return `The pool price is ${pct}% away from the market price right now, so this buy wouldn't count for your club. ${inRegularSession(nowSec) ? 'Try again in a few minutes.' : 'Try again during market hours.'}`;
+  return { hold: `The pool price is ${pct}% away from the market price right now, so this buy wouldn't count for your club. ${inRegularSession(nowSec) ? 'Try again in a few minutes.' : 'Try again during market hours.'}`, mark };
 }
 
 async function makeQuote(p: { token: string; pay: Pay; usd: number; taker: string; remember?: boolean }): Promise<QuoteOk | QuoteHold> {
@@ -191,26 +209,31 @@ async function makeQuote(p: { token: string; pay: Pay; usd: number; taker: strin
   }
   const sellToken = p.pay === 'USDC' ? USDC : NATIVE_ETH;
 
-  // the wallet must hold what it pays with: say so before anything is signed
-  const balance = p.pay === 'USDC' ? await client.readContract({ address: USDC, abi: erc20Abi, functionName: 'balanceOf', args: [taker] }) : await client.getBalance({ address: taker });
-  if (balance < sellAmount) {
-    const have = p.pay === 'USDC' ? `${Number(formatUnits(balance, 6)).toFixed(2)} USDC` : `${Number(formatUnits(balance, 18)).toFixed(5)} ETH`;
-    return { ...hold(`This wallet holds ${have} on Base, which is less than the $${p.usd} this buy needs${p.pay === 'ETH' ? ' plus network fees' : ''}.`, false), needsFunds: p.pay };
-  }
-
   const quote = await getQuote({ sellToken: p.pay, buyToken: token, sellAmount, taker });
   const guard = await guardMinOut({ token, quotedOut: quote.amountOut, sellToken, sellAmount }, { client, info: ok.info, mark: ok.mark });
   if (!guard.unitCheck.ok) return hold('The price check did not pass, so the buy is on hold.');
   if (!guard.quoteOk) return hold('The best price on offer is outside the 1.5% guard right now. Try again in a minute.');
   // nobody signs a buy their club would then refuse to count
-  const wouldNotCount = await clubCountCheck(p.token, p.usd, [quote.amountOut, guard.amountOutMin]);
-  if (wouldNotCount) return hold(wouldNotCount);
+  const guardMark: PriceMark = { usd: Number(guard.mark.usdPerToken8) / 1e8, source: `quote:${guard.mark.source}`, at: guard.mark.updatedAt };
+  const club = await clubCountCheck(p.token, p.usd, [quote.amountOut, guard.amountOutMin], Math.floor(Date.now() / 1000), guardMark);
+  if (club.hold) return hold(club.hold);
+  const priceCheck: PriceCheck = {
+    guard: { source: guard.mark.source, usd: guardMark.usd, at: guardMark.at },
+    club: club.mark ? { source: club.mark.source, usd: club.mark.usd, at: club.mark.at } : null,
+  };
+
+  // the wallet must hold what it pays with: say so before anything is signed
+  const balance = p.pay === 'USDC' ? await client.readContract({ address: USDC, abi: erc20Abi, functionName: 'balanceOf', args: [taker] }) : await client.getBalance({ address: taker });
+  if (balance < sellAmount) {
+    const have = p.pay === 'USDC' ? `${Number(formatUnits(balance, 6)).toFixed(2)} USDC` : `${Number(formatUnits(balance, 18)).toFixed(5)} ETH`;
+    return { ...hold(`This wallet holds ${have} on Base, which is less than the $${p.usd} this buy needs${p.pay === 'ETH' ? ' plus network fees' : ''}.`, false), needsFunds: p.pay, priceCheck };
+  }
   const swap = await buildSwap(quote, { amountOutMin: guard.amountOutMin, executors: (process.env.KYBER_EXECUTORS ?? '').split(',').map((a) => a.trim()).filter(Boolean) });
   // the sweep counts a buy it finds only when the site quoted it (region gate and not-a-US-person passed)
   // only a quote for the signed-in wallet is kept: the sweep counts a found buy against it
   if (p.remember) {
     await getClubs()
-    .then((svc) => svc.recordQuote({ wallet: taker, token: p.token, usd: p.usd }))
+    .then((svc) => svc.recordQuote({ wallet: taker, token: p.token, usd: p.usd, mark: guardMark }))
     .catch((e) => console.warn('[buy] quote not remembered:', (e as Error).message?.slice(0, 120)));
   }
   const allowance = p.pay === 'USDC' ? await client.readContract({ address: USDC, abi: erc20Abi, functionName: 'allowance', args: [taker, swap.to] }) : 0n;
@@ -230,6 +253,7 @@ async function makeQuote(p: { token: string; pay: Pay; usd: number; taker: strin
     pricePerShareUsd: Number(guard.usdPerShare8) / 1e8,
     paying: p.pay === 'USDC' ? `${p.usd} USDC` : `${Number(formatUnits(sellAmount, 18)).toFixed(5)} ETH`,
     markSource: guard.mark.source,
+    priceCheck,
     referencePrice: p.token.toLowerCase() in STOCK_FEEDS,
     reopenGapRisk: guard.reopenGapRisk,
     venues: quote.venues,

@@ -26,7 +26,8 @@ import { type ClubsContext, need } from './context';
 import { gameweekForBuy } from './calendar';
 import { buyGate } from './geo';
 import { isExcluded, loadLedger } from './ledger';
-import { isStoredCopy } from './prices';
+import { isStoredCopy, preferMark, type PriceMark } from './prices';
+import { isStaleMark } from './calendar';
 import { WASH_WINDOW_SEC, washBuys } from './lots';
 import { parseTransfers, receiptOk } from './chain/receipt';
 import { fillCheck, poolCandidates, routerSwaps, verifyRouterBuy } from './chain/swap';
@@ -110,17 +111,33 @@ export const QUOTE_WINDOW_SEC = 30 * 60;
  * Remember a quote the site issued (after the region gate and the not-a-US-person answer). A buy
  * the sweep finds counts only when it matches one, or was recorded by its buyer through the site.
  */
-export async function recordQuote(ctx: ClubsContext, q: { wallet: string; token: string; usd: number; at?: number }): Promise<void> {
+export async function recordQuote(ctx: ClubsContext, q: { wallet: string; token: string; usd: number; at?: number; mark?: PriceMark | null }): Promise<void> {
   const at = q.at ?? ctx.now();
   const wallet = normAddr(q.wallet);
   const token = q.token.toLowerCase();
   const id = `${wallet}_${token}_${at}`;
-  await ctx.store.set<QuoteDoc>(COL.quotes, id, { id, wallet, token, at, usd: q.usd });
+  const mark = q.mark && Number.isFinite(q.mark.usd) && q.mark.usd > 0 ? { usd: q.mark.usd, source: q.mark.source, at: q.mark.at } : null;
+  await ctx.store.set<QuoteDoc>(COL.quotes, id, { id, wallet, token, at, usd: q.usd, ...(mark ? { mark } : {}) });
+}
+
+/** The site's quotes of this token to this wallet that a buy at blockTime can belong to, latest first. */
+async function quotesFor(ctx: ClubsContext, wallet: string, token: string, blockTime: number): Promise<QuoteDoc[]> {
+  const qs = await ctx.store.query<QuoteDoc>(COL.quotes, { where: [['wallet', '==', wallet]] });
+  return qs.filter((q) => q.token === token && q.at <= blockTime + 120 && blockTime - q.at <= QUOTE_WINDOW_SEC).sort((a, b) => b.at - a.at);
 }
 
 async function quotedBefore(ctx: ClubsContext, wallet: string, token: string, blockTime: number): Promise<boolean> {
-  const qs = await ctx.store.query<QuoteDoc>(COL.quotes, { where: [['wallet', '==', wallet]] });
-  return qs.some((q) => q.token === token && q.at <= blockTime + 120 && blockTime - q.at <= QUOTE_WINDOW_SEC);
+  return (await quotesFor(ctx, wallet, token, blockTime)).length > 0;
+}
+
+/**
+ * The live mark the buy's own quote was guarded with (its amountOutMin is 1.5% under it), when the
+ * buy landed inside that quote's window. Labelled `quote:<source>`.
+ */
+async function quoteMark(ctx: ClubsContext, wallet: string, token: string, blockTime: number): Promise<PriceMark | null> {
+  const q = (await quotesFor(ctx, wallet, token, blockTime).catch(() => [] as QuoteDoc[])).find((x) => x.mark && x.mark.usd > 0);
+  if (!q?.mark || isStaleMark(q.mark.at, blockTime)) return null;
+  return { usd: q.mark.usd, at: q.mark.at, source: q.mark.source.startsWith('quote:') ? q.mark.source : `quote:${q.mark.source}` };
 }
 
 /** Keep a buy that could not be checked yet, so the sweep tries it again. Nothing about it is decided. */
@@ -153,10 +170,12 @@ async function retryLater(ctx: ClubsContext, txHash: string, wallet: string, clu
  * checked long after it landed): the next mark stored within a day after the buy (marks are
  * captured for every token at each close).
  */
-async function fallbackMark(ctx: ClubsContext, token: string, t: number): Promise<{ usd: number; source: string } | null> {
+async function fallbackMark(ctx: ClubsContext, token: string, t: number): Promise<PriceMark | null> {
   const ms = await ctx.store.query<MarkDoc>(COL.marks, { where: [['token', '==', token]] }).catch(() => [] as MarkDoc[]);
-  const next = ms.filter((m) => m.source !== 'buy' && !isStoredCopy(m.source) && m.t >= t && m.t - t <= 86_400 && m.usd > 0).sort((a, b) => a.t - b.t)[0];
-  return next ? { usd: next.usd, source: `${next.source} (next mark)` } : null;
+  const next = ms
+    .filter((m) => m.source !== 'buy' && !isStoredCopy(m.source) && m.t >= t && m.t - t <= 86_400 && m.usd > 0 && !isStaleMark(m.observedAt ?? m.t, t))
+    .sort((a, b) => a.t - b.t)[0];
+  return next ? { usd: next.usd, at: next.observedAt ?? next.t, source: `${next.source} (next mark)` } : null;
 }
 
 export async function logGeoDecision(ctx: ClubsContext, d: Omit<GeoLogDoc, 'at'>): Promise<void> {
@@ -245,9 +264,12 @@ export async function recordBuy(
     const ethUsd = await chain.ethUsd(blockNumber);
     usdIn = ethUsd == null ? null : (Number(swap.spent) / 1e18) * ethUsd;
   }
-  // The price check. Without a mark, or an ETH price, nothing can be compared yet: the sweep tries again.
-  const primary = ctx.prices ? await ctx.prices.markAt(leg.token, blockTime) : null;
-  const mark = primary && primary.usd > 0 ? primary : await fallbackMark(ctx, leg.token, blockTime);
+  // The price check. Every source drops a mark that is stale at the block (3 NYSE sessions old), so
+  // an old price never decides a buy. The mark is Chainlink where the token has a feed, else the
+  // freshest of the indexer's price, the last close's capture and the live mark this buy's quote was
+  // guarded with. Without any, or without an ETH price, nothing can be compared yet: the sweep tries again.
+  const primary = ctx.prices ? await ctx.prices.markAt(leg.token, blockTime).catch(() => null) : null;
+  const mark = preferMark(primary, await quoteMark(ctx, wallet, leg.token, blockTime)) ?? (await fallbackMark(ctx, leg.token, blockTime));
   if (!(tokens > 0)) return reject(ctx, txHash, wallet, 'no_stock_received', true, true, 'the router returned nothing');
   if (usdIn == null) return retryLater(ctx, txHash, wallet, input.clubId, 'no ETH price for that block', source);
   if (!mark || !(mark.usd > 0)) return retryLater(ctx, txHash, wallet, input.clubId, 'no usable mark for that block', source);
@@ -304,6 +326,7 @@ export async function recordBuy(
     priceAtBuy: priceAtBuy == null ? null : round(priceAtBuy, 8),
     fillPrice: round(fillPrice, 8),
     markSource: mark.source,
+    markAt: mark.at,
     verified: true,
     blockNumber: Number(blockNumber),
     blockTime,

@@ -8,7 +8,7 @@ export { isSink };
 import { coversGap, DAY, weekIdx, weekStartTs, hourIdx } from './time.ts';
 import type { ApiToken } from './tokens.ts';
 
-export interface PriceInfo { price: number | null; source: 'dex' | 'reference' | null }
+export interface PriceInfo { price: number | null; source: 'dex' | 'reference' | null; /** when the price was observed, unix s */ at?: number | null }
 
 export interface Outputs {
   index: IndexFile;

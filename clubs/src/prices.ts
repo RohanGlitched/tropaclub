@@ -10,6 +10,7 @@ import { type PublicClient, getAddress, parseAbi } from 'viem';
 import type { DocStore } from './store/docstore';
 import { COL, type MarkDoc } from './types';
 import { DAY, HOUR } from './util';
+import { isStaleMark } from './calendar';
 
 export interface PriceMark {
   usd: number;
@@ -80,8 +81,11 @@ export class StoreMarkSource implements PriceSource {
     }
     let hit: MarkDoc | null = null;
     for (const r of c.rows) if (r.t <= t) hit = r;
-    if (!hit || t - hit.t > this.maxAgeSec) return null;
-    return { usd: hit.usd, at: hit.t, source: `${STORED}${hit.source}` };
+    if (!hit) return null;
+    // the price's own time: when it was observed (captures since Dec 5 keep it), else the cut it was stored at
+    const seen = Math.min(hit.observedAt ?? hit.t, hit.t);
+    if (t - seen > this.maxAgeSec || isStaleMark(seen, t)) return null;
+    return { usd: hit.usd, at: seen, source: `${STORED}${hit.source}` };
   }
   invalidate() {
     this.cache.clear();
@@ -135,46 +139,70 @@ export class ChainlinkHistorySource implements PriceSource {
       }
       if (best) result = { usd: Number(best[1]) / 1e8, at: Number(best[3]), source: 'chainlink' };
     }
-    if (result && t - result.at > this.maxAgeSec) result = null;
+    if (result && (t - result.at > this.maxAgeSec || isStaleMark(result.at, t))) result = null;
     this.memo.set(key, result);
     return result;
   }
 }
 
+/** A token's mark in index.json (indexer, Dec 5 2026 on): the price buys are checked against, its source and time. */
+export interface IndexMark {
+  usd: number;
+  source: 'chainlink' | 'nav' | 'dex' | 'reference';
+  /** ISO time the price was observed (feed updatedAt, nav_price_updated_at, DEX read, last stock trade). */
+  at: string;
+  stale: boolean;
+}
+
 /**
- * Indexer files: the DEX price from public index.json, as of its `asOf`, for a t within
- * `liveWindowSec` of that asOf (an index.json days old is never "now"), and optional daily average
- * prices (indexer state `dailyPx`: token -> unix day -> USD per token).
+ * Indexer files. index.json carries, per token, a mark with its own source and as-of time (`mark`):
+ * it answers for a t at or after that time until it goes stale (isStaleMark), and for a t up to
+ * `liveWindowSec` before it. An older index.json without per-token marks: the price as of `asOf`, for a
+ * t within `liveWindowSec` of that asOf (an index.json days old is never "now"). Optional daily
+ * average prices (indexer state `dailyPx`: token -> unix day -> USD per token).
  */
 export class IndexerPriceSource implements PriceSource {
-  private index: { fetchedAt: number; asOf: number | null; prices: Map<string, number> } | null = null;
+  private index: { fetchedAt: number; asOf: number | null; prices: Map<string, { usd: number; source: string }>; marks: Map<string, { usd: number; at: number; source: string }> } | null = null;
   constructor(
     private opts: {
       indexUrl?: string;
       dailyPx?: Record<string, Record<number, number>>;
       liveWindowSec?: number;
+      maxAgeSec?: number;
       fetchImpl?: typeof fetch;
     } = {},
   ) {}
-  private async live(): Promise<{ asOf: number | null; prices: Map<string, number> }> {
+  private async live() {
     if (this.index && Date.now() - this.index.fetchedAt < 5 * 60_000) return this.index;
     const url = this.opts.indexUrl ?? `${process.env.DATA_BASE_URL ?? 'https://storage.googleapis.com/tropaclub-data/public'}/index.json`;
     const res = await (this.opts.fetchImpl ?? fetch)(url);
     if (!res.ok) throw new Error(`index.json ${res.status}`);
-    const j = (await res.json()) as { asOf?: string; tokens: { address: string; priceUsd: number | null }[] };
-    const prices = new Map<string, number>();
-    for (const t of j.tokens) if (t.priceUsd) prices.set(t.address.toLowerCase(), t.priceUsd);
+    const j = (await res.json()) as { asOf?: string; tokens: { address: string; priceUsd: number | null; priceSource?: string | null; mark?: IndexMark | null }[] };
+    const prices = new Map<string, { usd: number; source: string }>();
+    const marks = new Map<string, { usd: number; at: number; source: string }>();
+    for (const t of j.tokens) {
+      const k = t.address.toLowerCase();
+      if (t.priceUsd) prices.set(k, { usd: t.priceUsd, source: t.priceSource === 'reference' ? 'reference' : 'dex' });
+      const m = t.mark;
+      const at = m ? Math.floor(Date.parse(m.at) / 1000) : NaN;
+      if (m && Number.isFinite(m.usd) && m.usd > 0 && Number.isFinite(at)) marks.set(k, { usd: m.usd, at, source: m.source });
+    }
     const ms = typeof j.asOf === 'string' ? Date.parse(j.asOf) : NaN;
-    this.index = { fetchedAt: Date.now(), asOf: Number.isFinite(ms) ? Math.floor(ms / 1000) : null, prices };
+    this.index = { fetchedAt: Date.now(), asOf: Number.isFinite(ms) ? Math.floor(ms / 1000) : null, prices, marks };
     return this.index;
   }
   async markAt(token: string, t: number): Promise<PriceMark | null> {
     const k = token.toLowerCase();
     const idx = await this.live().catch(() => null);
-    // no asOf: the price's time is unknown, so it is not a mark at any t
-    if (idx?.asOf != null && Math.abs(t - idx.asOf) <= (this.opts.liveWindowSec ?? 2 * HOUR)) {
+    const win = this.opts.liveWindowSec ?? 2 * HOUR;
+    const m = idx?.marks.get(k);
+    if (m) {
+      // observed at m.at: a mark from then until it goes stale (never a price observed long after t)
+      if (m.at - t <= win && t - m.at <= (this.opts.maxAgeSec ?? 5 * DAY) && !isStaleMark(m.at, t)) return { usd: m.usd, at: m.at, source: `indexer:${m.source}` };
+    } else if (idx?.asOf != null && Math.abs(t - idx.asOf) <= win) {
+      // no asOf: the price's time is unknown, so it is not a mark at any t
       const v = idx.prices.get(k);
-      if (v) return { usd: v, at: idx.asOf, source: 'indexer:dex' };
+      if (v) return { usd: v.usd, at: idx.asOf, source: `indexer:${v.source}` };
     }
     const days = this.opts.dailyPx?.[k];
     if (days) {
@@ -197,12 +225,46 @@ export class CompositePriceSource implements PriceSource {
 }
 
 /**
+ * Of several sources, the mark observed last (each source has already dropped what is stale at t).
+ * For tokens with no Chainlink feed: a capture stored at the last close and the indexer's latest
+ * price both answer, and the newer one is the better mark.
+ */
+export class FreshestPriceSource implements PriceSource {
+  constructor(readonly sources: PriceSource[]) {}
+  async markAt(token: string, t: number): Promise<PriceMark | null> {
+    const all = await Promise.all(this.sources.map((s) => s.markAt(token, t).catch(() => null)));
+    let best: PriceMark | null = null;
+    for (const m of all) if (m && Number.isFinite(m.usd) && m.usd > 0 && (!best || m.at > best.at)) best = m;
+    return best;
+  }
+}
+
+const isChainlink = (m: PriceMark) => /(^|:)chainlink$/.test(m.source);
+
+/**
+ * The mark a buy is checked against, from the price sources' mark and the mark the quote was guarded
+ * with (a live Chainlink, Coinbase NAV or 30-minute pool average read when the quote was made). A
+ * Chainlink observation wins where the token has a feed; otherwise the one observed last.
+ */
+export function preferMark(a: PriceMark | null | undefined, b: PriceMark | null | undefined): PriceMark | null {
+  const ok = (m: PriceMark | null | undefined): m is PriceMark => !!m && Number.isFinite(m.usd) && m.usd > 0;
+  if (!ok(a)) return ok(b) ? b : null;
+  if (!ok(b)) return a;
+  if (isChainlink(a) !== isChainlink(b)) return isChainlink(a) ? a : b;
+  return b.at > a.at ? b : a;
+}
+
+/**
  * The same source with every stored-mark reader taken out (composites included), for capturing: a cut
  * mark must be observed at that cut (Chainlink, or an index.json fresh at the cut), never copied from
  * an earlier stored mark.
  */
 export function withoutStored(source: PriceSource): PriceSource | null {
   if (source instanceof StoreMarkSource) return null;
+  if (source instanceof FreshestPriceSource) {
+    const rest = source.sources.map(withoutStored).filter((s): s is PriceSource => s != null);
+    return rest.length ? new FreshestPriceSource(rest) : null;
+  }
   if (source instanceof CompositePriceSource) {
     const rest = source.sources.map(withoutStored).filter((s): s is PriceSource => s != null);
     return rest.length ? new CompositePriceSource(rest) : null;
@@ -221,8 +283,9 @@ export async function captureMarks(store: DocStore, source: PriceSource, tokens:
   if (!fresh) return out;
   for (const token of tokens) {
     const m = await fresh.markAt(token, t).catch(() => null);
-    if (!m || !Number.isFinite(m.usd) || !(m.usd > 0) || isStoredCopy(m.source)) continue;
-    const doc: MarkDoc = { id: `${token.toLowerCase()}_${t}`, token: token.toLowerCase(), t, usd: m.usd, source: m.source };
+    if (!m || !Number.isFinite(m.usd) || !(m.usd > 0) || isStoredCopy(m.source) || isStaleMark(m.at, t)) continue;
+    // stored at the cut, with the time the price was really observed
+    const doc: MarkDoc = { id: `${token.toLowerCase()}_${t}`, token: token.toLowerCase(), t, usd: m.usd, source: m.source, ...(m.at < t ? { observedAt: m.at } : {}) };
     await store.set(COL.marks, doc.id, doc);
     out.push(doc);
   }

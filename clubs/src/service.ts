@@ -7,7 +7,7 @@
  * Every method validates input and throws ClubsError (code, message, status) for user errors.
  */
 import { buyGate, countryFromHeaders, type GeoPolicy } from './geo';
-import { captureMarks, ChainlinkHistorySource, CompositePriceSource, IndexerPriceSource, type PriceSource, StoreMarkSource } from './prices';
+import { captureMarks, ChainlinkHistorySource, CompositePriceSource, FreshestPriceSource, IndexerPriceSource, type PriceSource, StoreMarkSource } from './prices';
 import { type ClubsConfig, type ClubsContext, defaultConfig, makeContext, need } from './context';
 import * as clubs from './clubs';
 import * as buys from './buys';
@@ -254,9 +254,17 @@ export async function loadTokenMap(indexUrl?: string, fetchImpl: typeof fetch = 
 }
 
 /**
+ * Marks for checking and scoring buys: Chainlink where the token has a feed, else the freshest of the
+ * indexer's per-token mark (Coinbase NAV, DEX or last stock price, with its own time) and the capture
+ * stored at the last close. Every source drops a mark that is stale (3 NYSE sessions old).
+ */
+export function productionPrices(client: import('viem').PublicClient, store: DocStore, indexUrl?: string): PriceSource {
+  return new CompositePriceSource([new ChainlinkHistorySource(client), new FreshestPriceSource([new IndexerPriceSource({ indexUrl }), new StoreMarkSource(store)])]);
+}
+
+/**
  * Production wiring (Cloud Run): Firestore default DB, Base RPC (BASE_RPC_URL first), marks
- * (Chainlink rounds -> stored marks -> indexer DEX price as of index.json asOf; cut captures skip
- * stored marks), Etherscan history/funding if
+ * (productionPrices; cut captures skip stored marks), Etherscan history/funding if
  * ETHERSCAN_API_KEY is set, else RPC history.
  */
 export async function createProductionClubs(opts: { indexUrl?: string } = {}): Promise<ClubsService> {
@@ -271,7 +279,7 @@ export async function createProductionClubs(opts: { indexUrl?: string } = {}): P
   const client = createBaseClient();
   const chain = createViemChainReader({ client });
   const tokens = await loadTokenMap(opts.indexUrl).catch(() => new Map<string, string>());
-  const prices = new CompositePriceSource([new ChainlinkHistorySource(client), new StoreMarkSource(store), new IndexerPriceSource({ indexUrl: opts.indexUrl })]);
+  const prices = productionPrices(client, store, opts.indexUrl);
   const hasEs = !!process.env.ETHERSCAN_API_KEY;
   const history = hasEs
     ? new hist.EtherscanHistorySource({ ethUsd: (bn) => chain.ethUsd(BigInt(bn)) })

@@ -25,6 +25,11 @@ export interface TokenSummary {
   // 'dex' = deepest DEX pair with >= $1k liquidity; 'reference' = no such pair, underlying stock's last
   // price x multiplier (Yahoo chart API, else nav_price); null = unpriced (all seats usd 0).
   priceSource?: 'dex' | 'reference' | null;
+  // Added by the indexer (Dec 5 2026, optional): the mark buys are checked against, its source and the time that
+  // price was observed. chainlink = Chainlink feed (tokens with a feed); else the most recent fresh one of
+  // nav = Coinbase nav_price, dex = deepest DEX pair, reference = underlying's last trade x multiplier.
+  // stale = 3 NYSE sessions have opened since `at`: the clubs engine does not check or score buys against it.
+  mark?: { usd: number; source: 'chainlink' | 'nav' | 'dex' | 'reference'; at: string; stale: boolean } | null;
 }
 
 // A newly listed token whose history before the state cursor could not be read this run (indexer catch-up failed).

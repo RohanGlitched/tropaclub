@@ -7,6 +7,8 @@ import { sleep } from './rpc.ts';
 export interface ApiToken {
   address: string; symbol: string; name: string; logo?: string; decimals: number;
   totalSupply: number | null; multiplier: number; navUsd: number | null; firstMint: string | null;
+  /** nav_price_updated_at, unix seconds */
+  navAt?: number | null;
 }
 
 async function getJson(url: string, tries = 5): Promise<any> {
@@ -32,6 +34,7 @@ export async function loadApiTokens(): Promise<ApiToken[]> {
         address: String(t.contract_address).toLowerCase(), symbol: t.symbol, name: t.name, logo: t.icon_url || undefined,
         decimals: t.decimals ?? 8, totalSupply: t.total_supply ?? null, multiplier: Number(t.multiplier ?? 1),
         navUsd: t.nav_price != null ? Number(t.nav_price) : null, firstMint: t.first_mint_date || null,
+        navAt: t.nav_price_updated_at ? Math.floor(Date.parse(t.nav_price_updated_at) / 1000) || null : null,
       });
     }
     tok = j.next_page_token;
@@ -80,19 +83,24 @@ export function dexPrices(pairs: Pair[]): Map<string, { price: number; pair: str
   return m;
 }
 
-// Fallback for tokens with no DEX pair >= $1k liquidity: underlying stock's last price (Yahoo chart API, keyless) x multiplier.
-export async function referencePrices(tokens: ApiToken[]): Promise<Map<string, number>> {
-  const out = new Map<string, number>();
+// Fallback for tokens with no DEX pair >= $1k liquidity: underlying stock's last price (Yahoo chart API, keyless) x multiplier,
+// as of its last trade (regularMarketTime); else the Coinbase nav_price as of nav_price_updated_at.
+export interface RefPrice { price: number; at: number | null; via: 'yahoo' | 'nav' }
+export async function referencePrices(tokens: ApiToken[]): Promise<Map<string, RefPrice>> {
+  const out = new Map<string, RefPrice>();
+  const nav = (t: ApiToken) => { if (t.navUsd) out.set(t.address, { price: t.navUsd, at: t.navAt ?? null, via: 'nav' }); };
   for (const t of tokens) {
     const ticker = t.symbol.replace(/c$/, '').replace('.', '-');
     try {
       const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15_000) });
       const j: any = await r.json();
-      const px = j?.chart?.result?.[0]?.meta?.regularMarketPrice;
-      if (typeof px === 'number' && px > 0) out.set(t.address, px * (t.multiplier || 1));
-      else if (t.navUsd) out.set(t.address, t.navUsd);
+      const meta = j?.chart?.result?.[0]?.meta;
+      const px = meta?.regularMarketPrice;
+      const at = typeof meta?.regularMarketTime === 'number' && meta.regularMarketTime > 0 ? meta.regularMarketTime : null;
+      if (typeof px === 'number' && px > 0) out.set(t.address, { price: px * (t.multiplier || 1), at, via: 'yahoo' });
+      else nav(t);
     } catch {
-      if (t.navUsd) out.set(t.address, t.navUsd);
+      nav(t);
     }
     await sleep(300);
   }

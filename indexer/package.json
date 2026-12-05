@@ -8,7 +8,8 @@
   "scripts": {
     "start": "tsx src/main.ts",
     "backfill-attendance": "node --max-old-space-size=8192 --import tsx src/backfill-attendance.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/livemark.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "7.14.0",

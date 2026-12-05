@@ -186,3 +186,25 @@ export function nextCut(t: number): { gw: Gameweek; day: Matchday } | null {
 }
 
 export const daysBetween = (a: number, b: number) => (b - a) / DAY;
+
+/** NYSE regular sessions that opened after `a` and at or before `b` (0 when b <= a). */
+export function sessionsOpenedBetween(a: number, b: number): number {
+  if (!(b > a)) return 0;
+  let n = 0;
+  // whole calendar days between them are counted one by one; marks are never more than weeks apart
+  const last = etDate(b);
+  for (let d = etDate(a), i = 0; d <= last && i < 400; d = addDays(d, 1), i++) {
+    if (!isTradingDay(d)) continue;
+    const o = openOf(d);
+    if (o > a && o <= b) n++;
+  }
+  return n;
+}
+
+/**
+ * A mark observed at `at` is stale at `t` once 3 NYSE sessions have opened since: the price has had
+ * three trading days to move. A Friday close used over the weekend and on Monday is still fresh; one
+ * that is still the latest on Wednesday's open is not. A stale mark is never used to check or score a buy.
+ */
+export const MARK_STALE_AFTER_SESSIONS = 3;
+export const isStaleMark = (at: number, t: number) => sessionsOpenedBetween(at, t) >= MARK_STALE_AFTER_SESSIONS;

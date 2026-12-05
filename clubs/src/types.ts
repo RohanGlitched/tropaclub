@@ -114,8 +114,10 @@ export interface BuyDoc {
   priceAtBuy: number | null;
   /** USD per whole raw token the buyer actually paid (usdIn / tokens). Within 3% of the mark, or the buy was refused. */
   fillPrice?: number | null;
-  /** Where the mark came from, e.g. "chainlink". */
+  /** Where the mark came from, e.g. "chainlink", "indexer:dex", "quote:twap". */
   markSource?: string | null;
+  /** When that mark's price was observed (unix seconds). */
+  markAt?: number | null;
   /**
    * The receipt showed our swap: the pinned router's Swapped log for this wallet, payment leaving
    * the wallet, the stock coming out of a real Aerodrome pool, at a price within 3% of the mark.
@@ -189,6 +191,8 @@ export interface QuoteDoc {
   token: string;
   at: number;
   usd: number;
+  /** The mark the quote's 1.5% guard was measured against (live Chainlink, Coinbase NAV or pool TWAP). */
+  mark?: { usd: number; source: string; at: number };
 }
 
 export interface TransferDoc {
@@ -245,6 +249,8 @@ export interface MarkDoc {
   t: number;
   usd: number; // USD per whole raw token
   source: string;
+  /** When the price was observed, if before the cut `t` (e.g. the indexer's latest DEX read). */
+  observedAt?: number;
 }
 
 /** Public docs show a short address ("0x12ab…cd34") or nickname, never the full wallet. */

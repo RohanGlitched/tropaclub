@@ -37,6 +37,7 @@ import {
   COL,
   ChainlinkHistorySource,
   CompositePriceSource,
+  FreshestPriceSource,
   IndexerPriceSource,
   RpcHistorySource,
   StoreMarkSource,
@@ -190,7 +191,8 @@ let stmtPrices: PriceSource | null = null;
 async function statementPrices(): Promise<PriceSource> {
   if (stmtPrices) return stmtPrices;
   const svc = await getClubs();
-  stmtPrices = new CompositePriceSource([new ChainlinkHistorySource(statementClient()), new StoreMarkSource(svc.ctx.store), new IndexerPriceSource()]);
+  // the clubs engine's order (productionPrices), on the statement's own RPC client
+  stmtPrices = new CompositePriceSource([new ChainlinkHistorySource(statementClient()), new FreshestPriceSource([new IndexerPriceSource(), new StoreMarkSource(svc.ctx.store)])]);
   return stmtPrices;
 }
 
